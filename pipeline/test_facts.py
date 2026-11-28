@@ -7390,6 +7390,32 @@ def test_the_product_itself_is_still_not_a_speaker(product, lead):
     assert facts._speaker_is_product(product, [lead], "", f"{lead} launches next month") is True
 
 
+SILKSONG_SOURCE = "Team Cherry announced a release date for Silksong's first expansion after nearly a year of vague promises."
+
+
+def test_a_studio_saved_to_the_entity_file_still_speaks_when_its_source_shows_it_announcing(monkeypatch):
+    # From the 2026-11-28 runs: the SEO step saved "Team Cherry" to data/entities.json at 15:14,
+    # and at 16:23 every Team Cherry claim was rejected as "speaker is a product", so the
+    # Silksong expansion story confirmed at 15:07 was unconfirmed an hour later.
+    monkeypatch.setattr(facts, "_product_entity_names", lambda path=None: frozenset({"team cherry", "steam deck"}))
+    title = "Hollow Knight Silksong Sea of Sorrow arrives December 11"
+    lead = ["Hollow Knight: Silksong"]
+    assert facts._speaker_is_product("Team Cherry", lead, "", title, SILKSONG_SOURCE) is False
+
+
+def test_a_name_from_the_entity_file_with_no_cue_in_its_source_is_still_a_product(monkeypatch):
+    monkeypatch.setattr(facts, "_product_entity_names", lambda path=None: frozenset({"team cherry", "steam deck"}))
+    assert facts._speaker_is_product("Steam Deck", [], "", "Valve ships an update", "The handheld ships next month.") is True
+    assert facts._speaker_is_product("Team Cherry", [], "", "Silksong update", "Silksong arrives on December 11.") is True
+
+
+def test_a_cue_in_the_source_never_rescues_the_story_own_subject():
+    # The lead entity or title stays a product unless orgs.json or the claim's own
+    # attribution quote shows it speaking; a cue elsewhere in the source is not enough.
+    title = "Zyxel Nova controller arrives"
+    assert facts._speaker_is_product("Zyxel", ["Zyxel Nova"], "", title, "Zyxel has announced the Nova.") is True
+
+
 def test_an_unlisted_company_named_in_the_headline_is_still_treated_as_a_product():
     # The guard stays strict: a company only speaks once it is in data/orgs.json
     # or the sentence itself shows it speaking.

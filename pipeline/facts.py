@@ -3020,6 +3020,7 @@ def _speaker_is_product(
     entities: list[str] | None,
     attribution: object,
     story_title: object = "",
+    source_text: object = "",
 ) -> bool:
     """True when the speaker names the story's lead entity, its title or a product.
 
@@ -3033,19 +3034,28 @@ def _speaker_is_product(
     Sony and Valve lead stories of their own -- and a name that is the subject
     of an attribution cue inside the claim's own attribution quote ("Rebel
     Wolves has announced"), where the sentence itself proves the name speaks.
+    A name that is only in ``data/entities.json`` (not the lead entity or title)
+    is also kept when it is the subject of an attribution cue in ``source_text``.
     """
     key = _grounding_normalize(speaker)
     if not key:
         return False
     lead = _grounding_normalize((entities or [""])[0])
     haystacks = [value for value in (lead, _grounding_normalize(story_title)) if value]
-    if not any(_grounding_term_in(value, key) for value in haystacks):
-        if key not in _product_entity_names():
-            return False
+    names_the_subject = any(_grounding_term_in(value, key) for value in haystacks)
+    if not names_the_subject and key not in _product_entity_names():
+        return False
     speaker_key = _origin_key(speaker)
     if speaker_key in load_organizations() or speaker_key in load_organization_aliases():
         return False
-    return not _is_cue_subject(attribution, speaker)
+    if _is_cue_subject(attribution, speaker):
+        return False
+    # A name that is only in the shared entity file -- not this story's lead entity or
+    # title -- speaks when its own source says it does ("Team Cherry announced ..."): the
+    # SEO step saves studios and people there too, and one article naming Team Cherry
+    # must not stop every later Team Cherry announcement from counting (PLAN.md stage 6:
+    # the subject of an announcement verb is an organization, never a product).
+    return names_the_subject or not _is_cue_subject(source_text, speaker)
 
 
 #: Corporate suffixes: a name whose last word is one of these is an organization
@@ -3734,7 +3744,7 @@ def verify_evidence(
             # Even labelled an organization, a speaker that names the story's
             # lead entity or a known product names the subject, not a voice.
             or _speaker_is_product(
-                speaker, entities, claim.get("attribution_quote"), story_title
+                speaker, entities, claim.get("attribution_quote"), story_title, source_text
             )
         )
     )
