@@ -201,3 +201,26 @@ def test_a_long_section_with_a_single_sentence_is_still_thin():
 def test_folded_text_is_separated_from_the_section_it_joins_by_one_blank_line():
     folded, _ = gaterepair.fold_thin_sections(article(("What happened", LONG), ("Why gamers should care", SHORT_A)))
     assert f"{LONG}\n\n{SHORT_A}" in folded
+
+
+# --- the "full"/"complete" gate names only the word ----------------------------------------------
+
+WORD_BODY = (
+    "## What happened\n\n"
+    "Team Cherry dated the Sea of Sorrow expansion for December 11, 2026. "
+    "It adds a complete new region to Pharloom.\n\n"
+    "It is out on [Xbox](/news/nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027) and PC.\n"
+)
+
+
+def test_a_completeness_failure_maps_to_the_sentence_a_reader_sees_the_word_in():
+    requests, unfixable = requests_for(["body adds the word 'complete' that no fact states"], body=WORD_BODY)
+    assert unfixable == []
+    assert [r["clause"] for r in requests] == ["It adds a complete new region to Pharloom."]
+    assert '"complete"' in requests[0]["reason"]
+
+
+def test_a_completeness_word_only_in_a_link_address_or_the_title_is_unfixable():
+    body = "## What happened\n\nIt is out on [Xbox](/news/nioh-3-and-complete-edition) and PC.\n"
+    requests, unfixable = requests_for(["body adds the word 'complete' that no fact states"], body=body)
+    assert requests == [] and unfixable == ["body adds the word 'complete' that no fact states"]

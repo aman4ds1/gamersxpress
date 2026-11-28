@@ -24,6 +24,13 @@ import verify as verify_stage
 #: Why a sentence is flagged when a gate named it only by a quoted fragment.
 GATE_REASON = "fails a publish check ({check}); rewrite it so the check passes, keeping every fact, date and name"
 
+#: The "full"/"complete" gate names only the word, so the sentences are found by the word itself.
+_ADDS_WORD_RE = re.compile(r"body adds the word '([^']+)' that no fact states")
+COMPLETENESS_REASON = (
+    "uses the word \"{word}\", which no fact states; reword the sentence without it, "
+    "keeping every fact, date and name"
+)
+
 _QUOTED_RE = re.compile(r"'([^'\n]{8,})'|\"([^\"\n]{8,})\"")
 _LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 
@@ -85,6 +92,14 @@ def repair_requests(
             found = [
                 (item["sentence"], verify_stage.OVERLAP_REASON.format(count=item["copied"], ngram=ngram))
                 for item in gates.overlap_sentences(body, source_texts, ngram, limit * verify_stage.OVERLAP_MARGIN)
+            ]
+        elif word_match := _ADDS_WORD_RE.match(message):
+            word = word_match.group(1)
+            pattern = re.compile(rf"\b{re.escape(word)}\b", re.IGNORECASE)
+            found = [
+                (sentence, COMPLETENESS_REASON.format(word=word))
+                for sentence in sentences
+                if pattern.search(gates.reader_text(sentence)) and not sentence.lstrip().startswith("#")
             ]
         else:
             found = [(sentence, GATE_REASON.format(check=message)) for sentence in _quoted_sentences(message, sentences)]

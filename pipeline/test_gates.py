@@ -621,6 +621,30 @@ def test_completeness_word_without_a_fact_fails():
     assert any("complete" in failure for failure in result.checks["completeness"]["failures"])
 
 
+SILKSONG_LINKS = (
+    "It is available on [PlayStation](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), "
+    "[Xbox](/news/nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027), Nintendo Switch, and Switch 2."
+)
+
+
+def test_a_link_address_never_counts_as_a_word_in_the_body():
+    # From the 2026-11-28 15:07 run: the Silksong article failed because a link to the Nioh
+    # "Complete Edition" story put "complete" in the raw text, though no reader sees it.
+    body = "## What happened\n\n" + filler() + "\n\n" + SILKSONG_LINKS + "\n"
+    result = run(make_article(body=body)[0])
+    assert result.checks["completeness"]["failures"] == []
+
+
+def test_a_link_whose_text_uses_the_word_still_fails():
+    body = "## What happened\n\n" + filler() + "\n\nSee the [complete roster](/news/roster) for details.\n"
+    result = run(make_article(body=body)[0])
+    assert any("complete" in failure for failure in result.checks["completeness"]["failures"])
+
+
+def test_reader_text_keeps_link_and_image_text_and_drops_addresses():
+    assert gates.reader_text("[Xbox](/news/x-complete) and ![a cover](/c/full.webp)") == "Xbox and a cover"
+
+
 def test_completeness_word_is_allowed_when_a_fact_states_it():
     facts = make_facts()
     facts["claims"] = [{

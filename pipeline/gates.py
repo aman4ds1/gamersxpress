@@ -595,6 +595,14 @@ def _date_token(sentence: str) -> str | None:
     return None
 
 
+_MARKDOWN_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
+
+
+def reader_text(text: str) -> str:
+    """``text`` as a reader sees it: every Markdown link or image reduced to its text, the address dropped."""
+    return _MARKDOWN_LINK_RE.sub(r"\1", str(text or ""))
+
+
 def _has_fact_calendar_date(body: str, facts_text: str) -> bool:
     """Whether ``body`` names a month or ISO date that the (lowercased) facts text also states."""
     text = _FENCE_BLOCK_RE.sub(" ", body or "")
@@ -1476,7 +1484,9 @@ def run_gates(
 
     # 5. banned phrases
     banned_failures: list[str] = []
-    haystack = f"{title}\n{description}\n{body}".lower()
+    # What a reader sees: a Markdown link keeps its text and loses its address, so an internal
+    # link to "/news/nioh-3-and-complete-edition-..." does not put the word "complete" in the body.
+    haystack = reader_text(f"{title}\n{description}\n{body}").lower()
     for phrase in config["banned_phrases"]:
         if phrase and phrase in haystack:
             banned_failures.append(f"banned filler phrase: {phrase!r}")
