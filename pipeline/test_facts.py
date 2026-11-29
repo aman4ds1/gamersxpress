@@ -8533,3 +8533,67 @@ def test_the_fallback_only_applies_in_the_evidence_mode(tmp_path, monkeypatch):
     # In shadow mode the legacy verdict decides, so the central claim must stay the headline's.
     result, _calls = run_alt_central_story(tmp_path, monkeypatch, mode="shadow")
     assert central_of(result) == ["Release date remains nowhere in sight"]
+
+
+PC_GAMER_SCHREIER = (
+    "Then Bloomberg's Jason Schreier, one of the industry's best-known and most reliable reporters, "
+    'weighed in, saying the game is "still more than two years away."'
+)
+
+
+def test_a_participle_cue_credits_the_reporter():
+    # The Elder Scrolls 6 report, 2026-11-29: PC Gamer credits Schreier with "saying", which was
+    # not a cue, so the claim failed as "attribution quote not found" and the story never had
+    # the two outlets the single-origin rule needs.
+    result = facts.verify_evidence(
+        claim(
+            quote="still more than two years away",
+            attribution_quote="Jason Schreier, one of the industry's best-known and most reliable reporters, weighed in, saying",
+            speaker="Jason Schreier", speaker_type="person", kind="reported",
+        ),
+        PC_GAMER_SCHREIER,
+        entities=["The Elder Scrolls 6"],
+    )
+    assert result["ok"] is True, result.get("reason")
+
+
+def test_a_negated_participle_still_credits_no_one():
+    result = facts.verify_evidence(
+        claim(
+            quote="still more than two years away",
+            attribution_quote="Jason Schreier has not posted anything, never saying",
+            speaker="Jason Schreier", speaker_type="person", kind="reported",
+        ),
+        "Jason Schreier has not posted anything, never saying the game is still more than two years away.",
+        entities=["The Elder Scrolls 6"],
+    )
+    assert result["ok"] is False
+
+
+def _identity_sources(*texts):
+    return {f"u{i}": {"text": text, "link": f"https://s{i}.example/"} for i, text in enumerate(texts)}
+
+
+def test_a_reporter_and_the_outlet_a_source_says_employs_him_are_one_origin():
+    # The Elder Scrolls 6 report, 2026-11-29: "Bloomberg's Jason Schreier" in the gathered text, but
+    # the extractor left the affiliation empty, so bloomberg and jason schreier counted as two
+    # independent origins and the relayed report would have auto-published as confirmed.
+    identities = {"bloomberg": "bloomberg", "jason schreier": "jason schreier"}
+    merged = facts._merge_stated_employers(identities, _identity_sources(PC_GAMER_SCHREIER))
+    assert merged["jason schreier"] == merged["bloomberg"]
+    of_form = facts._merge_stated_employers(
+        {"windows central": "windows central", "jez corden": "jez corden"},
+        _identity_sources("Schreier's statement, echoed by Jez Corden of Windows Central, drew comments."),
+    )
+    assert of_form["jez corden"] == of_form["windows central"]
+
+
+def test_names_the_text_never_links_stay_independent():
+    identities = {"bloomberg": "bloomberg", "jason schreier": "jason schreier", "sony": "sony"}
+    merged = facts._merge_stated_employers(
+        identities, _identity_sources("Jason Schreier reported it. Bloomberg ran a story. Sony declined to comment.")
+    )
+    assert len(set(merged.values())) == 3
+    # A one-word name is too loose to anchor "X's Y" ("Microsoft's Xbox" is not a person at Microsoft).
+    loose = facts._merge_stated_employers({"microsoft": "microsoft", "xbox": "xbox"}, _identity_sources("Microsoft's Xbox team spoke."))
+    assert loose["xbox"] != loose["microsoft"]

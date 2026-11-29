@@ -638,6 +638,18 @@ facts:
     - pointed out
     - speaking at
     - in a statement to
+    # Participles (added 2026-11-29): outlets credit a reporter mid-sentence ("Bloomberg's
+    # Jason Schreier ... weighed in, saying the game is ..."), and without these that
+    # credit failed as "attribution quote not found", so a story relayed from one named
+    # reporter could never reach the single-origin rule.
+    - saying
+    - adding
+    - noting
+    - writing
+    - explaining
+    - stating
+    - claiming
+    - telling
 
 
 # Verifier stage (pipeline/verify.py; PLAN.md principle 4 / stage 6).

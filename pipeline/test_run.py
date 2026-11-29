@@ -2360,3 +2360,36 @@ def test_the_writer_prompt_makes_the_commentary_sections_optional():
     prompt = (Path(run_module.__file__).resolve().parent.parent / "prompts" / "writer.md").read_text(encoding="utf-8")
     assert "`## Why gamers should care` (optional" in prompt
     assert "never write a sentence to fill a section" in prompt
+
+
+# --- an official page without readable text counts next to a source with text ----------
+
+
+def _gathered_source(link, tier, body_status, *, status="ok", fetchable=True):
+    return {
+        "link": link, "status": status, "tier": tier, "fetchable": fetchable,
+        "text": "real prose " * 60 if body_status == "ok" else "Menu | Keep reading",
+        "body_status": body_status, "prose_chars": 600 if body_status == "ok" else 0, "prose_lines": 5,
+    }
+
+
+def test_an_official_title_only_page_counts_next_to_one_source_with_text():
+    # Warzone Season 1, 2026-11-24..28: Xbox Wire builds its article with JavaScript, so only the
+    # title arrives; with KitGuru's full article the story was "not ready" (1 < 2) every day,
+    # although the Xbox Wire headline confirms it as a tier-1 source.
+    xbox = _gathered_source("https://news.xbox.com/x", 1, "no_body")
+    kitguru = _gathered_source("https://kitguru.net/x", 2, "ok")
+    assert run_module._readiness_source_count({"sources": [kitguru, xbox]}) == 2
+
+
+def test_title_only_pages_never_count_alone_and_only_official_ones_count_at_all():
+    xbox = _gathered_source("https://news.xbox.com/x", 1, "no_body")
+    shell = _gathered_source("https://outlet.example/x", 2, "headline_only")
+    body = _gathered_source("https://kitguru.net/x", 2, "ok")
+    assert run_module._readiness_source_count({"sources": [xbox]}) == 0
+    assert run_module._readiness_source_count({"sources": [xbox, shell]}) == 0
+    assert run_module._readiness_source_count({"sources": [body, shell]}) == 1
+    # An official page that failed to download, or whose fetching is disabled, never counts.
+    failed = _gathered_source("https://news.xbox.com/y", 1, "no_body", status="fetch-error")
+    disabled = _gathered_source("https://news.xbox.com/z", 1, "no_body", status="skipped", fetchable=False)
+    assert run_module._readiness_source_count({"sources": [body, failed, disabled]}) == 1

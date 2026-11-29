@@ -6337,6 +6337,7 @@ def evidence_confirmation(
     # One organization spelled two ways is one speaker: collapse every canonical
     # name to a single identity before any rule counts it.
     identities = _collapse_origin_identities({canonical for canonical, *_ in resolved})
+    identities = _merge_stated_employers(identities, by_url)
 
     org_owners: dict[str, set[str]] = {}
     speaker_owners: dict[str, set[str]] = {}
@@ -6397,6 +6398,49 @@ def evidence_confirmation(
     if single_origin is not None:
         result["single_origin"] = single_origin
     return result
+
+
+def _merge_stated_employers(identities: dict[str, str], by_url: dict[str, dict]) -> dict[str, str]:
+    """Merge a person into the organization a source's own text says they work for.
+
+    PLAN.md stage 6: a person and the organization they speak for count as one
+    origin when that link is stated. The extractor's ``affiliation`` field states it
+    only sometimes, so the gathered text is read directly: "Bloomberg's Jason
+    Schreier" or "Jez Corden of Windows Central" in any source makes those two
+    names one identity. Without this, one Bloomberg report confirmed The Elder
+    Scrolls 6 story as "two independent origins" (bloomberg, jason schreier) on
+    2026-11-29 instead of the single-origin draft it is.
+    """
+    representatives = sorted(set(identities.values()))
+    if len(representatives) < 2:
+        return identities
+    texts = [
+        _normalize_evidence(source.get("text") or "").replace("’", "'")
+        for source in (by_url or {}).values()
+        if isinstance(source, dict)
+    ]
+    texts = [text for text in texts if text]
+    if not texts:
+        return identities
+    merged: dict[str, str] = {}
+    for person in representatives:
+        person_name = _origin_display(person)
+        if len(person_name.split()) < 2:
+            continue  # a bare single word is too loose to anchor "X's Y"
+        for employer in representatives:
+            employer_name = _origin_display(employer)
+            if employer == person or not employer_name or employer_name in person_name:
+                continue
+            stated = (
+                rf"(?<![a-z0-9]){re.escape(employer_name)}'s {re.escape(person_name)}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){re.escape(person_name)},? of {re.escape(employer_name)}(?![a-z0-9])",
+            )
+            if any(re.search(pattern, text) for pattern in stated for text in texts):
+                merged[person] = employer
+                break
+    if not merged:
+        return identities
+    return {name: merged.get(rep, rep) for name, rep in identities.items()}
 
 
 def _single_origin(

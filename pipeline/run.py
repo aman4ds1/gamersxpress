@@ -215,6 +215,32 @@ def _countable_gathered_sources(gathered: dict) -> list[dict]:
     return usable
 
 
+def _readiness_source_count(gathered: dict) -> int:
+    """How many gathered sources count toward the pre-facts source floor.
+
+    Every :func:`_countable_gathered_sources` source counts. An official (tier-1)
+    page that was fetched but held no readable body -- Xbox Wire builds its article
+    with JavaScript, so only its title survives -- also counts, but only next to at
+    least one source with body text: the facts still come from that text, while the
+    official headline can confirm the story on its own (PLAN.md stage 6's tier-1
+    rule). Without this, "official post + one outlet" stories never reach the facts
+    stage even though they would confirm (owner decision, 2026-11-29).
+    """
+    with_body = _countable_gathered_sources(gathered)
+    if not with_body:
+        return 0
+    body_links = {id(source) for source in with_body}
+    official_titles = [
+        source
+        for source in gathered.get("sources") or []
+        if id(source) not in body_links
+        and str(source.get("status") or "") == "ok"
+        and source.get("fetchable") is not False
+        and _tier_value(source.get("tier")) == 1
+    ]
+    return len(with_body) + len(official_titles)
+
+
 class _Timings:
     """Accumulate per-stage wall-clock durations for one run."""
 
@@ -877,8 +903,8 @@ def run(
 
             # Cheap readiness: reject a candidate whose gathered sources cannot
             # reach the source floor before spending any model call on it.
-            countable = _countable_gathered_sources(gathered)
-            if len(countable) < readiness_min_sources:
+            countable = _readiness_source_count(gathered)
+            if countable < readiness_min_sources:
                 cluster.record_unconfirmed(failed, cluster_id, now=now)
                 failed["unconfirmed"][str(cluster_id)]["reason"] = "insufficient sources"
                 cluster.save_failed(failed, paths.failed)
@@ -889,7 +915,7 @@ def run(
                 )
                 logger.warning(
                     "candidate %s not ready: insufficient sources (%d usable < %d)",
-                    cluster_id, len(countable), readiness_min_sources,
+                    cluster_id, countable, readiness_min_sources,
                 )
                 gathered = None
                 facts = None
