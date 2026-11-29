@@ -76,6 +76,10 @@ const scene = sceneForPath(Astro.url.pathname);
     <script is:inline>
       // Lets the styles tell "JavaScript is on" (the menu collapses into a burger) from "off" (every link stays visible).
       document.documentElement.setAttribute('data-js', '');
+      // Dark is the default; a visitor who picked light with the header switch gets light before the first paint.
+      try {
+        if (localStorage.getItem('gx-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch (e) {}
     </script>
     <!-- Fonts are served from this site (see public/fonts), never from a font service. -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
