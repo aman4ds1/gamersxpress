@@ -12,30 +12,22 @@ const global = read('src/styles/global.css');
 const scenes = read('src/styles/scenes.css');
 const gx = read('src/styles/gx.css');
 
-test('the header has the light/dark switch, between the background switch and the burger', () => {
-  assert.match(header, /<button type="button" class="gx-iconbtn gx-theme" id="theme-toggle" aria-label="Switch theme">/);
+test('the header has no light/dark switch, no background switch and no RSS icon: only search and the burger', () => {
+  // Owner request, 2026-11-29: the site is always dark, so there is nothing to switch.
+  for (const gone of ['theme-toggle', 'scene-toggle', 'data-scene-toggle', 'gx-theme', 'rss.xml']) assert.ok(!header.includes(gone), gone);
   const ids = [...header.slice(header.indexOf('<div class="gx-actions'), header.indexOf('</header>')).matchAll(/<button[^>]*\sid="([^"]+)"/g)].map(([, id]) => id);
-  assert.deepEqual(ids, ['search-open', 'scene-toggle', 'theme-toggle', 'menu-toggle']);
+  assert.deepEqual(ids, ['search-open', 'menu-toggle']);
 });
 
-test('the switch flips between light and dark, saves the choice, and labels what it will do next', () => {
-  assert.match(header, /const current = \(\) => document\.documentElement\.dataset\.theme \?\? \(media\.matches \? 'dark' : 'light'\);/);
-  assert.match(header, /const next = current\(\) === 'dark' \? 'light' : 'dark';/);
-  assert.match(header, /localStorage\.setItem\('gx-theme', next\);/);
-  assert.match(header, /`Switch to \$\{current\(\) === 'dark' \? 'light' : 'dark'\} mode`/);
-});
 
-test('the switch wipes the page with a circle, and falls back to a plain change when motion is reduced', () => {
-  assert.match(header, /if \(!document\.startViewTransition \|\| calm\.matches\) \{\s*apply\(next\);\s*return;/);
-  assert.match(header, /document\.startViewTransition\(\(\) => apply\(next\)\)/);
-  assert.match(gx, /::view-transition-old\(root\), ::view-transition-new\(root\) \{ animation: none;/);
-  assert.match(gx, /\.gx-switching body \{ transition: none; \}/);
-});
 
-test('a saved light or dark choice is applied before the first paint; with no choice, the device decides', () => {
-  assert.match(layout, /const theme = localStorage\.getItem\('gx-theme'\);\s*if \(theme === 'dark' \|\| theme === 'light'\) document\.documentElement\.dataset\.theme = theme;/);
-  assert.ok(layout.indexOf("getItem('gx-theme')") < layout.indexOf('<Scenes'));
-  assert.doesNotMatch(layout, /removeItem\('gx-theme'\)/);
+
+
+test('every page is dark from the first paint, whatever the device or an old saved choice says', () => {
+  assert.match(layout, /<html lang="en" data-theme="dark" /);
+  assert.doesNotMatch(layout, /gx-theme/);                       // a light choice saved by the old switch is ignored
+  assert.doesNotMatch(layout, /prefers-color-scheme: light/);
+  assert.match(layout, /<meta name="theme-color" content="#0b0c10" \/>/);
 });
 
 test('every colour exists for the chosen theme and for the device setting, and they match', () => {
@@ -53,11 +45,7 @@ test('every colour exists for the chosen theme and for the device setting, and t
   assert.match(scenes, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \.gx-scene \{/);
 });
 
-test('the theme switch icon shows the mode it will change to', () => {
-  assert.match(gx, /:root\[data-theme='dark'\] \.gx-moon \{ opacity: 0;/);
-  assert.match(gx, /:root\[data-theme='dark'\] \.gx-sun \{ opacity: 1;/);
-  assert.match(gx, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \.gx-moon/);
-});
+
 
 test('the solid panel is for article pages only, so the animation never runs behind the text being read', () => {
   const news = read('src/pages/news/[id].astro');

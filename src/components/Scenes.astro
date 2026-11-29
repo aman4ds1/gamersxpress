@@ -1,8 +1,8 @@
 ---
 // The page background: one of two pixel-art scenes, chosen by the page (see src/data/scenes.mjs): the sky for the
-// home page and the information pages, the maze for everything else. Only the page's own scene is rendered. The
-// switch in the header can turn it off (data-scene="plain" on <html>; see src/styles/scenes.css). Every sprite is
-// original artwork drawn here as SVG rectangles, so there are no image files and no network requests.
+// home page and the information pages, the maze for everything else. Only the page's own scene is rendered, always (the
+// header switch that turned it off was removed on 2026-11-29). Every sprite is original artwork drawn here as SVG
+// rectangles, so there are no image files and no network requests.
 type Rect = [number, number, number, number, string?];
 interface Props {
   scene: 'sky' | 'maze';

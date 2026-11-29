@@ -3,7 +3,7 @@
 // A plain .mjs module so the build checks and the tests can import the very same function the layout uses.
 
 /**
- * Whether the animated backgrounds (the sky and maze scenes, and the header switch that turns them off) are shown.
+ * Whether the animated backgrounds (the sky and maze scenes) are shown. There is no switch: each page always gets its own.
  * On. Set it to false for a calm page with static pixel decorations (PixelDecor.astro) instead; both ways are tested.
  */
 export const SCENES_ENABLED = true;

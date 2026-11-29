@@ -25,13 +25,12 @@ test('the burger is a labelled button that controls the menu and is the last but
   assert.match(header, /<button type="button" class="gx-iconbtn gx-burger" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="gx-menu">/);
   assert.match(header, /<span class="gx-burger-bars" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/span>/);
   const actions = header.slice(header.indexOf('<div class="gx-actions'), header.indexOf('</header>'));
-  assert.ok(actions.indexOf('id="search-open"') < actions.indexOf('id="scene-toggle"') && actions.indexOf('id="scene-toggle"') < actions.indexOf('id="menu-toggle"'));
+  assert.ok(actions.indexOf('id="search-open"') < actions.indexOf('id="menu-toggle"'));
 });
 
 test('the main nav is the menu: it has the id the burger controls and keeps its label', () => {
   assert.match(header, /<nav id="gx-menu" class="gx-nav [^"]*" aria-label="Main">/);
-  assert.match(header, /<div class="gx-menu-extras">/);
-  assert.match(header, /<span>Background: <strong data-scene-name>on<\/strong><\/span>/);
+  assert.doesNotMatch(header, /gx-menu-extras|data-scene-name/);   // the background switch left the menu with the switches
 });
 
 test('below 1060px the links collapse, and the JavaScript uses the very same breakpoint', () => {
@@ -50,9 +49,8 @@ test('nothing hides a link unless JavaScript is on (every collapsing rule is sco
 });
 
 test('the data-js flag is set before the page first paints, in the pre-paint script', () => {
-  const pre = prePaint;
-  assert.match(pre, /document\.documentElement\.setAttribute\('data-js', ''\);/);
-  assert.ok(pre.indexOf("setAttribute('data-js'") < pre.indexOf('localStorage'));
+  assert.match(prePaint, /document\.documentElement\.setAttribute\('data-js', ''\);/);
+  assert.ok(layout.indexOf("setAttribute('data-js'") < layout.indexOf('<body'));
 });
 
 test('the open menu is a solid panel directly under the header, above the page and below the search popup', () => {
@@ -120,11 +118,7 @@ test('the menu and the search popup never stay open together, in either directio
   assert.match(search, /document\.addEventListener\('gx-overlay', \(event\) => \{\s*if \(\(event as CustomEvent\)\.detail !== 'search'\) close\(false\);/);
 });
 
-test('both background switches stay in step: they share one handler and one label', () => {
-  assert.match(script, /const sceneButtons = document\.querySelectorAll<HTMLElement>\('\[data-scene-toggle\]'\);/);
-  assert.match(script, /document\.querySelectorAll\('\[data-scene-name\]'\)\.forEach\(\(name\) => \(name\.textContent = backgroundOn\(\) \? 'on' : 'off'\)\);/);
-  assert.equal((header.match(/<button[^>]*data-scene-toggle/g) || []).length, 2, 'the bar\'s button and the menu\'s button');
-});
+
 
 test('motion is optional: the burger and the panel animate only when allowed', () => {
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*@keyframes gx-menu-in/);

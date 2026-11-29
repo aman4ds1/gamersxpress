@@ -41,7 +41,7 @@ const scene = sceneForPath(Astro.url.pathname);
 ---
 
 <!doctype html>
-<html lang="en" data-page-scene={scene}>
+<html lang="en" data-theme="dark" data-page-scene={scene} data-scene={scene}>
   <head>
     <!-- Google Consent Mode: until the visitor chooses, Google Analytics may not set cookies. A choice saved on
          this device (gx-consent in localStorage) is applied at once, before the tag loads. -->
@@ -72,21 +72,10 @@ const scene = sceneForPath(Astro.url.pathname);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0c10" />
     <script is:inline>
       // Lets the styles tell "JavaScript is on" (the menu collapses into a burger) from "off" (every link stays visible).
       document.documentElement.setAttribute('data-js', '');
-      try {
-        // A light or dark choice saved by the switch is applied before the first paint; with no choice, the device decides.
-        const theme = localStorage.getItem('gx-theme');
-        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-        // The page decides which scene it gets; a visitor can only switch the background off (saved as 'plain').
-        const page = document.documentElement.dataset.pageScene;
-        document.documentElement.dataset.scene = localStorage.getItem('gx-scene') === 'plain' ? 'plain' : page;
-      } catch (e) {
-        document.documentElement.dataset.scene = document.documentElement.dataset.pageScene;
-      }
     </script>
     <!-- Fonts are served from this site (see public/fonts), never from a font service. -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />

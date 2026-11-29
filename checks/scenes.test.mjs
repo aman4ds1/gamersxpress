@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sceneForPath } from '../src/data/scenes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -54,28 +55,15 @@ test('the old gradient-blob and grid background is gone and the layout uses the 
   assert.match(read('src/styles/global.css'), /@import "\.\/scenes\.css";/);
 });
 
-test('before the page paints it gets its own scene, unless the visitor switched the background off', () => {
+test('every page gets its own scene in the markup, and an old "background off" choice is ignored', () => {
   assert.match(layout, /const scene = sceneForPath\(Astro\.url\.pathname\);/);
-  assert.match(layout, /<html lang="en" data-page-scene=\{scene\}>/);
-  assert.match(layout, /const page = document\.documentElement\.dataset\.pageScene;/);
-  assert.match(layout, /document\.documentElement\.dataset\.scene = localStorage\.getItem\('gx-scene'\) === 'plain' \? 'plain' : page;/);
-  assert.match(layout, /catch \(e\) \{\s*document\.documentElement\.dataset\.scene = document\.documentElement\.dataset\.pageScene;/);
-  assert.ok(layout.indexOf("localStorage.getItem('gx-scene')") < layout.indexOf('<Scenes'));
-  // only "off" is remembered: turning it on forgets the setting so each page starts with its own scene
-  assert.match(header, /if \(next === 'plain'\) localStorage\.setItem\('gx-scene', 'plain'\);\s*else localStorage\.removeItem\('gx-scene'\);/);
-  assert.match(header, /const next = backgroundOn\(\) \? 'plain' : \(document\.documentElement\.dataset\.pageScene \?\? 'sky'\);/);
+  assert.match(layout, /<html lang="en" data-theme="dark" data-page-scene=\{scene\} data-scene=\{scene\}>/);
+  assert.doesNotMatch(layout, /gx-scene'/);                      // no localStorage read: the switch that saved it is gone
+  assert.equal(sceneForPath('/'), 'sky');                        // the home page gets the sky scene
+  assert.equal(sceneForPath('/news/some-story/'), 'maze');       // article pages get the maze scene
 });
 
-test('the background switch is a labelled on/off button with an icon for each state', () => {
-  // there are two of these buttons: one in the bar (wide screens) and one inside the menu (small screens)
-  assert.match(header, /<button type="button" class="gx-iconbtn gx-scenebtn" id="scene-toggle" data-scene-toggle aria-label="[^"]+">/);
-  assert.match(header, /<button type="button" class="gx-scenebtn gx-menu-scene" data-scene-toggle aria-label="[^"]+">/);
-  for (const icon of ['ic-sky', 'ic-maze', 'ic-plain']) assert.equal((header.match(new RegExp(`class="${icon}"`, 'g')) || []).length, 2, icon);
-  assert.match(header, /const text = `Background: \$\{backgroundOn\(\) \? 'on' : 'off'\}\. Turn it \$\{backgroundOn\(\) \? 'off' : 'on'\}`;\s*sceneButtons\.forEach\(\(button\) => button\.setAttribute\('aria-label', text\)\);/);
-  // the icon shows the state: the page's scene while it is on, the plain square while it is off
-  assert.match(css, /:root\[data-scene='sky'\] \.gx-scenebtn \.ic-sky,\s*:root:not\(\[data-scene\]\) \.gx-scenebtn \.ic-sky,\s*:root\[data-scene='maze'\] \.gx-scenebtn \.ic-maze,\s*:root\[data-scene='plain'\] \.gx-scenebtn \.ic-plain \{ display: block; \}/);
-  assert.match(scenes, /aria-hidden="true"/);
-});
+
 
 test('the shipped scene code carries no trademarked names', () => {
   const sceneScript = header.slice(header.indexOf('The background switch'), header.indexOf('The menu:'));

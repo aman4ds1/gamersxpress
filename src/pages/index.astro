@@ -5,7 +5,6 @@ import HeroStory from '../components/HeroStory.astro';
 import SideStory from '../components/SideStory.astro';
 import MostCovered from '../components/MostCovered.astro';
 import TopicStrip from '../components/TopicStrip.astro';
-import FollowBanner from '../components/FollowBanner.astro';
 import { sortedArticles, topicCounts } from '../data/articles';
 import type { Category } from '../data/categories';
 
@@ -62,6 +61,5 @@ for (const article of all) counts[article.data.category] = (counts[article.data.
     }
 
     <TopicStrip counts={counts} />
-    <FollowBanner />
   </div>
 </BaseLayout>
