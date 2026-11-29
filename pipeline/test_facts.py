@@ -8597,3 +8597,55 @@ def test_names_the_text_never_links_stay_independent():
     # A one-word name is too loose to anchor "X's Y" ("Microsoft's Xbox" is not a person at Microsoft).
     loose = facts._merge_stated_employers({"microsoft": "microsoft", "xbox": "xbox"}, _identity_sources("Microsoft's Xbox team spoke."))
     assert loose["xbox"] != loose["microsoft"]
+
+
+# Xbox Wire's Dead by Daylight article, 2026-11-29 (shortened). Four of its quotes failed as
+# "no attribution cue" and the article was rejected, though every quote is credited on the page.
+XBOX_WIRE_DBD = (
+    "Art the Clown represents a more modern (and extreme) horror icon for a new generation of fans.\n"
+    "“I think the thing that attracts people to Art is how fun he is,” reflects Dave Richard, "
+    "Dead by Daylight’s Creative Director. “He’s an absolute menace taking his time to torture "
+    "and tease his victims before going all in for a big kill. We really wanted to lean into that "
+    "fantasy when designing his kit.”\n"
+    "Art’s overly emotive nature was key. Principal Killer Designer Janick Neveu knew that "
+    "incorporating it would be key to bringing him to life in-game.\n"
+    "“We knew right from the start that we wanted to have an emote system in place for Art. "
+    "The idea of hooking a Survivor and then immediately pointing and laughing at them was too good to resist.”\n"
+)
+
+
+def _unattributed(quote, speaker):
+    return claim(quote=quote, attribution_quote="", speaker=speaker, speaker_type="person", kind="statement")
+
+
+def test_every_sentence_of_a_quotation_takes_its_credit_from_the_one_cue_in_its_paragraph():
+    for quote in (
+        "I think the thing that attracts people to Art is how fun he is",
+        "He's an absolute menace taking his time to torture and tease his victims",
+        "We really wanted to lean into that fantasy when designing his kit",
+    ):
+        result = facts.verify_evidence(_unattributed(quote, "Dave Richard"), XBOX_WIRE_DBD)
+        assert result["ok"] is True, (quote, result.get("reason"))
+
+
+def test_a_quotation_paragraph_is_credited_by_the_sentence_that_introduces_it():
+    result = facts.verify_evidence(
+        _unattributed("We knew right from the start that we wanted to have an emote system in place for Art", "Janick Neveu"),
+        XBOX_WIRE_DBD,
+    )
+    assert result["ok"] is True, result.get("reason")
+
+
+def test_layout_never_credits_the_wrong_person():
+    # The paragraph credits Dave Richard, so the same quote is never Janick Neveu's.
+    wrong = facts.verify_evidence(_unattributed("We really wanted to lean into that fantasy", "Janick Neveu"), XBOX_WIRE_DBD)
+    assert wrong["ok"] is False
+    # Two cues in one paragraph may quote two people: neither is credited from the layout.
+    two = '"It is fun," says Ann Lee. "It is long," adds Bob Ray.\n'
+    assert facts.verify_evidence(_unattributed("It is long", "Ann Lee"), two)["ok"] is False
+    # A quotation whose previous sentence does not name the speaker is not introduced by it.
+    text = "Janick Neveu joined in 2019. The team met in May.\n\"We wanted an emote system for Art.\"\n"
+    assert facts.verify_evidence(_unattributed("We wanted an emote system for Art", "Janick Neveu"), text)["ok"] is False
+    # Outlet prose around the quote is not a pure quotation paragraph, so it is not a lead-in.
+    prose = "Janick Neveu designed the killer.\nThe studio thinks \"an emote system\" fits Art, sources say nothing more.\n"
+    assert facts.verify_evidence(_unattributed("an emote system", "Janick Neveu"), prose)["ok"] is False

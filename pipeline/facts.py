@@ -3317,6 +3317,55 @@ def _attribution_names_speaker(attribution: str, names: set[str]) -> bool:
     return _is_coreference_phrase(subject)
 
 
+_SENTENCE_END_RE = re.compile(r"(?<=[.!?\"])\s+(?=[\"A-Za-z0-9])")
+
+
+def _attribution_from_layout(source_text: object, quote: str, names: set[str]) -> tuple[str, str]:
+    """Credit a quote the extractor left unattributed, from the source's own layout.
+
+    Returns ``(attribution, how)``; ``how`` is "paragraph", "lead_in" or "" (nothing
+    credits it). Both forms are the way news and studio blogs print quotes. The
+    Dead by Daylight article on Xbox Wire (2026-11-29) had four quotes failed as "no
+    attribution cue" because of them.
+
+    * paragraph: the quote's paragraph carries exactly one attribution cue, and that
+      cue's window names the speaker. Three sentences of one quotation take their
+      credit from the one cue they share: '"I think ... fun he is," reflects Dave
+      Richard, Creative Director. "He's an absolute menace ..."'. A paragraph with
+      two cues may quote two people, so it credits no one.
+    * lead_in: the paragraph is one quotation, from its opening quote mark to its
+      closing one, with no cue, and the last sentence of the paragraph before it
+      names the speaker. That sentence introduces the quote: 'Principal Killer
+      Designer Janick Neveu knew that ...' then '"We knew right from the start ..."'.
+    """
+    raw = str(source_text or "")
+    probe = _normalize_evidence(quote)[:80]
+    pattern = _attribution_cue_pattern()
+    if not probe or not names or pattern is None:
+        return "", ""
+    paragraphs = [part for part in re.split(r"\s*\n\s*", raw) if part.strip()]
+    for index, paragraph in enumerate(paragraphs):
+        text = _normalize_evidence(paragraph)
+        if probe not in text:
+            continue
+        cues = list(pattern.finditer(text))
+        if len(cues) == 1:
+            window = _attribution_from_quote(text, names)
+            return (window, "paragraph") if window else ("", "")
+        if cues or index == 0:
+            return "", ""
+        if not (text.startswith('"') and text.rstrip(" .").endswith('"') and text.count('"') == 2):
+            return "", ""
+        before = _SENTENCE_END_RE.split(_normalize_evidence(paragraphs[index - 1]))
+        last = before[-1] if before else ""
+        if last and not last.startswith('"') and any(
+            _contains_name(_grounding_normalize(last), name) for name in names
+        ):
+            return last, "lead_in"
+        return "", ""
+    return "", ""
+
+
 def _attribution_from_quote(quote: str, names: set[str]) -> str:
     """The window of ``quote`` naming the speaker and carrying its first cue.
 
@@ -3695,6 +3744,19 @@ def verify_evidence(
             attribution = repaired
             attribution_found = True
             repaired_attribution = True
+    # The extractor gave the quote no attribution at all: the source's own layout
+    # may still credit it (see _attribution_from_layout). The paragraph form keeps
+    # the cue, so the hardening below still checks it; the lead-in form is checked
+    # by its own rules and is accepted after the hardening.
+    lead_in = ""
+    if not attribution and quote_found and not absence and names:
+        filled, how = _attribution_from_layout(source_text, quote, names)
+        if how == "paragraph":
+            attribution = filled
+            attribution_found = True
+            repaired_attribution = True
+        elif how == "lead_in":
+            lead_in = filled
     # Attribution hardening: a quote only credits a speaker when it carries an
     # attribution cue, names that speaker (or corefers back to it) and is
     # affirmative: no negation between its start and its first cue. An
@@ -3708,6 +3770,10 @@ def verify_evidence(
         attribution_found = False
     if attribution_found and _attribution_is_negated(attribution):
         attribution_found = False
+    if lead_in and not attribution_found:
+        attribution = lead_in
+        attribution_found = True
+        repaired_attribution = True
 
     if absence:
         attribution_found = False

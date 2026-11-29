@@ -653,6 +653,16 @@ facts:
     - stating
     - claiming
     - telling
+    # Quote verbs studio blogs use after a quote (added 2026-11-30): Xbox Wire's
+    # '"... how fun he is," reflects Dave Richard' failed as "no attribution cue".
+    - reflects
+    - reflected
+    - recalls
+    - recalled
+    - remarks
+    - remarked
+    - continues
+    - continued
 
 
 # Verifier stage (pipeline/verify.py; PLAN.md principle 4 / stage 6).
