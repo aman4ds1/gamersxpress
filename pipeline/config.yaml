@@ -51,10 +51,23 @@ roles:
       model: mistral-small-latest
       family: mistral
 
-  # writer: article generation. Gemini Flash (Google AI Studio) by default.
+  # writer: article generation. Claude Haiku first (owner decision, 2026-11-29: a paid
+  # service, about $0.004 an article), Gemini Flash as the backup.
   writer:
+    - provider: anthropic
+      # Haiku 5.5: in the offline replay of the 15 archived stories (2026-11-29,
+      # pipeline/fixtures/benchmark/haiku_replay.py) 13 of the 14 that got a verdict
+      # passed the fact-checker, and it added none of the unsupported commentary the
+      # Gemini and gpt-oss drafts were rejected for. Family "anthropic", so the
+      # verifier guard leaves gpt-oss (openai) to check it.
+      model: claude-haiku-5-5
+      family: anthropic
+      options:
+        # Haiku thinks before writing: replay calls reached ~8,500 output tokens,
+        # so 8192 could cut an article short. 16000 leaves headroom.
+        max_completion_tokens: 16000
     - provider: gemini
-      # Flash 3.5: best quality-per-cost on this key for long prose.
+      # Flash 3.5: the free backup when Anthropic is unavailable.
       model: gemini-3.5-flash
       family: google
     - provider: gemini
@@ -65,25 +78,15 @@ roles:
       model: gemini-3.6-flash
       family: google
     - provider: groq
-      # gpt-oss-120b: OpenAI's largest open model, a capable prose fallback
-      # when Google is down. Family is "openai" (the model), not Groq (the host).
+      # gpt-oss-120b no longer writes (2026-11-29): all 5 archived articles it wrote
+      # failed, with commentary the verifier rejected and repairs that leaked facts-sheet
+      # lines. It stays the primary verifier. Kept here, disabled, for reference.
+      enabled: false
       model: openai/gpt-oss-120b
       family: openai
-      # Groq gpt-oss options (see providers.py prepare()). response_format
-      # json_object is deliberately NOT set here: the writer emits Markdown, not
-      # JSON, and JSON mode would corrupt the article body. The budget bump and
-      # low reasoning effort still apply so long articles are not truncated.
       options:
         max_completion_tokens: 8192
         reasoning_effort: low
-    - provider: anthropic
-      # Paid, cheap, separate vendor: still works when Gemini and Groq are down.
-      # Family "anthropic" differs from google/openai/qwen, so either of those
-      # can verify its drafts.
-      model: claude-haiku-5-5
-      family: anthropic
-      options:
-        max_completion_tokens: 8192
     - provider: mistral
       # Medium 3.5: strongest Mistral model this key can access.
       enabled: false  # 429 on the free tier, re-test later

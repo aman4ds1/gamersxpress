@@ -124,7 +124,7 @@ Code calls `generate(role, prompt)`. Model names and provider order are read fro
 | Role | Purpose | Default provider |
 |---|---|---|
 | fast | scoring, extraction, SEO text | Cerebras or Groq (Gemini Flash while starting) |
-| writer | article generation | Gemini Flash (Google AI Studio) |
+| writer | article generation | Claude Haiku (Anthropic), Gemini Flash as backup. Owner decision, 2026-11-29: a paid service (principle 8), about $0.004 an article, chosen after an offline replay in which 13 of 14 archived stories passed the verifier. gpt-oss no longer writes. |
 | verifier | independent claim check | Mistral |
 
 Fallback: next provider in the list for that role; last resort OpenRouter free models. If the verifier's providers are all unavailable, skip the run. Never publish unverified. Writer and verifier are different model families. If the writer's family is unknown or no different-family verifier is available, the run fails and publishes nothing.

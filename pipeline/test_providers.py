@@ -95,9 +95,9 @@ def test_dry_run_returns_generation_with_family():
     result = providers.generate("writer", "hello", dry_run=True)
     assert isinstance(result, providers.Generation)
     assert result.provider == "mock"
-    assert result.model == "gemini-3.5-flash"
-    assert result.family == "google"
-    assert result.value == "[mock:gemini-3.5-flash] hello"
+    assert result.model == "claude-haiku-5-5"
+    assert result.family == "anthropic"
+    assert result.value == "[mock:claude-haiku-5-5] hello"
 
 
 def test_dry_run_with_schema_returns_dict():
@@ -596,42 +596,57 @@ def test_writer_503_falls_to_second_gemini_model_keeping_family_google():
     primary, backup = gemini_entries[0]["model"], gemini_entries[1]["model"]
     assert primary != backup
 
+    anthropic = FakeProvider("anthropic", [providers.ProviderError("529", retryable=True, status=529)])
     gemini = FakeProvider(
         "gemini",
         [providers.ProviderError("503", retryable=True, status=503), "draft-from-backup"],
     )
-    groq = FakeProvider("groq", ["draft-from-groq"])
 
     result = providers.generate(
         "writer", "p", config=config,
-        providers={"gemini": gemini, "groq": groq}, env=keyed("gemini", "groq"),
+        providers={"anthropic": anthropic, "gemini": gemini}, env=keyed("anthropic", "gemini"),
         sleep=lambda _d: None,
     )
     assert result.provider == "gemini"
     assert result.family == "google"  # the backup is the same family, so the guard still excludes Google
     assert result.model == backup
     assert [call["model"] for call in gemini.calls] == [primary, backup]
-    assert groq.calls == []  # Groq is not reached while a Gemini model works
-    assert len(result.fallbacks) == 1 and primary in result.fallbacks[0]
+    assert len(result.fallbacks) == 2 and primary in result.fallbacks[1]
 
 
-def test_writer_all_gemini_models_failing_falls_to_groq():
+def test_haiku_is_the_writer_and_gemini_only_its_backup():
+    # Owner decision, 2026-11-29: Haiku writes; Gemini writes only when Anthropic fails.
     config = providers.load_config()
-    config["retry"] = {**config["retry"], "max_attempts": 1}
-    gemini_entries = _writer_gemini_entries(config)
-    failure = providers.ProviderError("503", retryable=True, status=503)
-    gemini = FakeProvider("gemini", [failure] * len(gemini_entries))
-    groq = FakeProvider("groq", ["draft-from-groq"])
-
+    writers = [entry for entry in config["roles"]["writer"] if entry.get("enabled", True)]
+    assert (writers[0]["provider"], writers[0]["model"], writers[0]["family"]) == ("anthropic", "claude-haiku-5-5", "anthropic")
+    assert all(entry["provider"] == "gemini" for entry in writers[1:])
+    anthropic = FakeProvider("anthropic", ["draft-from-haiku"])
+    gemini = FakeProvider("gemini", ["never"])
     result = providers.generate(
         "writer", "p", config=config,
-        providers={"gemini": gemini, "groq": groq}, env=keyed("gemini", "groq"),
+        providers={"anthropic": anthropic, "gemini": gemini}, env=keyed("anthropic", "gemini"),
         sleep=lambda _d: None,
     )
-    assert result.provider == "groq"
-    assert result.family == "openai"
-    assert len(gemini.calls) == len(gemini_entries)
-    assert len(result.fallbacks) == len(gemini_entries)
+    assert (result.provider, result.family, result.value) == ("anthropic", "anthropic", "draft-from-haiku")
+    assert gemini.calls == []
+
+
+def test_gpt_oss_never_writes_even_when_every_other_writer_fails():
+    # All 5 archived gpt-oss articles failed (commentary, leaked fact lines); it stays a verifier only.
+    config = providers.load_config()
+    config["retry"] = {**config["retry"], "max_attempts": 1}
+    failure = providers.ProviderError("503", retryable=True, status=503)
+    anthropic = FakeProvider("anthropic", [failure])
+    gemini = FakeProvider("gemini", [failure] * len(_writer_gemini_entries(config)))
+    groq = FakeProvider("groq", ["draft-from-groq"])
+    with pytest.raises(providers.SkipRun):
+        providers.generate(
+            "writer", "p", config=config,
+            providers={"anthropic": anthropic, "gemini": gemini, "groq": groq},
+            env=keyed("anthropic", "gemini", "groq"), sleep=lambda _d: None,
+        )
+    assert groq.calls == []
+    assert any(entry["model"] == "openai/gpt-oss-120b" for entry in config["roles"]["verifier"])
 
 
 def test_disabled_entries_are_never_called():
