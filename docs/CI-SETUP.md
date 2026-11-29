@@ -125,9 +125,11 @@ The story stays marked as seen, so it is not written again. To put it back, reve
 ## Stopping, and the circuit breaker
 
 - **Stop everything:** set the variable `PAUSED` to `true`. Set it back to `false` to resume.
-- **Circuit breaker:** after three failed runs in a row the pipeline pauses itself, sends a
-  Telegram alert and opens an issue labelled `pipeline-breaker`. Fix the cause, then run
-  **Pipeline** by hand with **reset_breaker** ticked.
+- **Circuit breaker:** after five failed runs in a row (`safety.breaker_threshold` in
+  `pipeline/config.yaml`) the pipeline pauses itself, sends a Telegram alert and opens an issue
+  labelled `pipeline-breaker`. Fix the cause, then tap **Reset breaker** under the alert (or send
+  `/reset` to the bot; see `workers/telegram-topic/README.md`), or run **Pipeline** by hand with
+  **reset_breaker** ticked.
 
 ## Where the state lives
 

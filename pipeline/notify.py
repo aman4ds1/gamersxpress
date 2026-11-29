@@ -52,6 +52,7 @@ def send_telegram(
     opener: Callable[..., Any] = urllib.request.urlopen,
     timeout: float = 15.0,
     api_base: str = TELEGRAM_API,
+    reply_markup: dict | None = None,
 ) -> bool:
     """Send ``text`` (Telegram HTML) to the configured chat. Never raises.
 
@@ -63,14 +64,15 @@ def send_telegram(
     if not token or not chat:
         logger.info("telegram is not configured: alert skipped")
         return False
-    body = json.dumps(
-        {
-            "chat_id": chat,
-            "text": _clip(text),
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        }
-    ).encode("utf-8")
+    payload_out: dict[str, Any] = {
+        "chat_id": chat,
+        "text": _clip(text),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if reply_markup:
+        payload_out["reply_markup"] = reply_markup
+    body = json.dumps(payload_out).encode("utf-8")
     request = urllib.request.Request(
         f"{api_base}/bot{token}/sendMessage",
         data=body,
@@ -219,7 +221,7 @@ def build_message(
         run_link = _link(run_url, "Workflow run")
         if run_link:
             lines.append(run_link)
-        lines.append("Reset it with the Pipeline workflow input reset_breaker.")
+        lines.append("Tap Reset breaker below, or run the Pipeline workflow with reset_breaker ticked.")
     elif status == "skipped" and report.get("skip_role") == "verifier":
         # Not a rejection: no verifier returned a usable verdict, so the article was never judged.
         label = report.get("story_title") or report.get("slug") or "the selected story"
@@ -245,6 +247,22 @@ def build_message(
     else:
         return None
     return "\n".join(lines)
+
+
+#: The "Reset breaker" button. workers/telegram-topic/ handles the tap (same callback_data) by starting the
+#: Pipeline workflow with reset_breaker ticked; without that Worker the button does nothing.
+RESET_BUTTON = {"inline_keyboard": [[{"text": "Reset breaker", "callback_data": "reset_breaker"}]]}
+
+
+def reset_button_for(report: dict) -> dict | None:
+    """The reset button when this run's alert says the breaker is open, else None."""
+    breaker = report.get("breaker") if isinstance(report.get("breaker"), dict) else {}
+    if not breaker.get("open"):
+        return None
+    status = report.get("status")
+    if status == "failed" or (status == "paused" and report.get("breaker_reminder")):
+        return RESET_BUTTON
+    return None
 
 
 def build_breaker_reset_message(run_url: str | None = None) -> str:

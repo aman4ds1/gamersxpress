@@ -356,3 +356,33 @@ def test_verifier_skip_is_reported_as_a_technical_failure_not_a_rejection():
 def test_other_skipped_runs_stay_quiet():
     assert notify.build_message({"status": "skipped", "skip_role": "writer", "error": "HTTP 503"}) is None
     assert notify.build_message({"status": "skipped", "error": "HTTP 503"}) is None
+
+
+# --- the Telegram "Reset breaker" button --------------------------------------
+
+
+def test_send_attaches_buttons_only_when_given():
+    calls = []
+    notify.send_telegram("x", token=TOKEN, chat_id="1", opener=make_opener(calls=calls), reply_markup=notify.RESET_BUTTON)
+    body = json.loads(calls[0][0].data)
+    assert body["reply_markup"] == {"inline_keyboard": [[{"text": "Reset breaker", "callback_data": "reset_breaker"}]]}
+    calls.clear()
+    notify.send_telegram("x", token=TOKEN, chat_id="1", opener=make_opener(calls=calls))
+    assert "reply_markup" not in json.loads(calls[0][0].data)
+
+
+def test_the_reset_button_rides_on_every_alert_that_says_the_breaker_is_open():
+    assert notify.reset_button_for({"status": "failed", "breaker": {"open": True}}) == notify.RESET_BUTTON
+    assert notify.reset_button_for(
+        {"status": "paused", "breaker_reminder": True, "breaker": {"open": True}}
+    ) == notify.RESET_BUTTON
+    # No button while the breaker is closed, or on a paused run that sends no alert.
+    assert notify.reset_button_for({"status": "failed", "breaker": {"open": False, "consecutive_failures": 4}}) is None
+    assert notify.reset_button_for({"status": "paused", "breaker": {"open": True}}) is None
+    assert notify.reset_button_for({"status": "completed", "breaker": {}}) is None
+
+
+def test_the_button_value_matches_the_telegram_worker():
+    import pathlib
+    worker = (pathlib.Path(__file__).resolve().parents[1] / "workers/telegram-topic/index.mjs").read_text(encoding="utf-8")
+    assert f"RESET_CALLBACK = '{notify.RESET_BUTTON['inline_keyboard'][0][0]['callback_data']}'" in worker

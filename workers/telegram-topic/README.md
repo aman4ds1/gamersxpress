@@ -16,7 +16,18 @@ items from many outlets). The article still has to pass every normal check: fact
 sources, a verifier from a different model family, the quality gates, and `PUBLISH_MODE` (`draft` opens a pull
 request, `auto` publishes). If it cannot be confirmed, nothing is published and the bot tells you why.
 
-**What this Worker can do.** Start the one workflow `pipeline.yml` on `main` with a topic, idea and URLs. It
+## Resetting the circuit breaker
+
+Send `/reset` and tap **Reset breaker**, or tap the same button under a "Circuit breaker is open" or "Publishing
+is still paused" alert. The Worker starts `pipeline.yml` with `reset_breaker` ticked, exactly as the checkbox in
+GitHub does: the run closes the breaker, sends "Publishing resumed", then looks for a story as usual. Taps from
+any other chat are ignored. Reset only when you know why the breaker opened.
+
+The button needs Telegram to send button taps to the Worker: run the `setWebhook` command in step 3 again with
+`allowed_updates = @("message", "callback_query")`, after pasting the new `index.mjs` into the Worker.
+
+**What this Worker can do.** Start the one workflow `pipeline.yml` on `main` with a topic, idea and URLs, or with
+`reset_breaker` ticked. It
 ignores every chat except yours, rejects calls that lack the secret header (404), has no dependencies, stores
 nothing, and cannot write or publish anything itself. Messages are capped (topic 200, idea 600 characters, 5 URLs).
 
@@ -39,7 +50,7 @@ $bot = "YOUR_BOT_TOKEN"
 $secret = "YOUR_TELEGRAM_WEBHOOK_SECRET"
 $url = "https://gamersxpress-telegram-topic.YOUR-SUBDOMAIN.workers.dev"
 Invoke-RestMethod -Uri "https://api.telegram.org/bot$bot/setWebhook" -Method Post `
-  -Body (@{ url = $url; secret_token = $secret; allowed_updates = @("message") } | ConvertTo-Json) `
+  -Body (@{ url = $url; secret_token = $secret; allowed_updates = @("message", "callback_query") } | ConvertTo-Json) `
   -ContentType "application/json"
 ```
 

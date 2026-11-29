@@ -566,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
                 published=str(args.published).strip().lower() == "true",
             )
             if message:
-                if not notify.send_telegram(message):
+                if not notify.send_telegram(message, reply_markup=notify.reset_button_for(report)):
                     # Visible in the run summary; the alert never fails the run.
                     print("::warning::The Telegram alert was not delivered (see the log above).")
             else:

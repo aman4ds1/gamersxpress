@@ -2,7 +2,9 @@
 //
 // The owner messages the bot:   /blog GTA 6 | why the price matters | https://source.example/story
 // This Worker checks the message really came from Telegram AND from the owner's chat, then asks GitHub to start the
-// Pipeline workflow with the topic, idea and URLs as inputs. The pipeline does the writing, verifying and publishing
+// Pipeline workflow with the topic, idea and URLs as inputs. /reset shows a "Reset breaker" button; tapping it (or the
+// same button on a "breaker is open" alert) starts the Pipeline workflow with its reset_breaker input, exactly like
+// ticking that box by hand. The pipeline does the writing, verifying and publishing
 // exactly as for any other story (see pipeline/manual.py); this Worker never writes or publishes anything itself.
 //
 // No dependencies, no storage. Setup: workers/telegram-topic/README.md.
@@ -18,7 +20,15 @@ export const HELP =
   'Send a topic for a new article:\n' +
   '/blog GTA 6 | your idea or angle | https://source-url-1 https://source-url-2\n\n' +
   'Only the topic is required. The idea steers the angle; it is not treated as a fact. URLs are extra sources. ' +
-  'Without URLs I use matching news the pipeline already collected.';
+  'Without URLs I use matching news the pipeline already collected.\n\n' +
+  '/reset shows a button that closes the circuit breaker and starts a run.';
+
+/** callback_data of the reset button; the pipeline's breaker alerts send the same value (pipeline/notify.py). */
+export const RESET_CALLBACK = 'reset_breaker';
+
+export const RESET_KEYBOARD = {
+  inline_keyboard: [[{ text: 'Reset breaker', callback_data: RESET_CALLBACK }]],
+};
 
 const LIMITS = { topic: 200, idea: 600, urls: 5 };
 
@@ -39,10 +49,11 @@ export function safeEqual(a, b) {
  */
 export function parseCommand(text) {
   const raw = String(text ?? '').trim();
-  const match = raw.match(/^\/(blog|topic|write|start|help)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
+  const match = raw.match(/^\/(blog|topic|write|start|help|reset)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
   if (!match) return null;
   const command = match[1].toLowerCase();
   if (command === 'start' || command === 'help') return { kind: 'help' };
+  if (command === 'reset') return { kind: 'reset' };
   const rest = String(match[2] ?? '');
   const urls = [];
   for (const found of rest.match(/https?:\/\/[^\s<>"')]+/g) ?? []) {
@@ -69,7 +80,17 @@ export function dispatchUrl(env = {}) {
 }
 
 /** Ask GitHub to start the workflow for one topic. Returns {ok: true} or {ok: false, reason}. */
-export async function startTopicRun(env, request, fetchFn = fetch) {
+export function startTopicRun(env, request, fetchFn = fetch) {
+  return dispatch(env, { topic: request.topic, idea: request.idea, urls: request.urls.join(' ') }, fetchFn);
+}
+
+/** Ask GitHub to start the workflow with reset_breaker ticked; a normal run follows the reset. */
+export function startResetRun(env, fetchFn = fetch) {
+  return dispatch(env, { reset_breaker: 'true' }, fetchFn);
+}
+
+/** Start the Pipeline workflow with these inputs. Returns {ok: true} or {ok: false, reason}. */
+async function dispatch(env, inputs, fetchFn) {
   const token = env.GITHUB_DISPATCH_TOKEN;
   if (!token) return { ok: false, reason: 'The GITHUB_DISPATCH_TOKEN secret is not set on this Worker.' };
   let response;
@@ -85,7 +106,7 @@ export async function startTopicRun(env, request, fetchFn = fetch) {
       },
       body: JSON.stringify({
         ref: env.BRANCH || DEFAULTS.branch,
-        inputs: { topic: request.topic, idea: request.idea, urls: request.urls.join(' ') },
+        inputs,
       }),
     });
   } catch (error) {
@@ -95,18 +116,50 @@ export async function startTopicRun(env, request, fetchFn = fetch) {
   return { ok: false, reason: `GitHub answered ${response.status}. Check the token and the workflow.` };
 }
 
-/** Send a Telegram message. Never throws. */
-export async function reply(env, chatId, text, fetchFn = fetch) {
+/** Call one Telegram Bot API method. Never throws. */
+async function telegram(env, method, payload, fetchFn) {
   if (!env.TELEGRAM_BOT_TOKEN) return false;
   try {
-    const response = await fetchFn(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    const response = await fetchFn(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      body: JSON.stringify(payload),
     });
     return response.ok;
   } catch {
     return false;
+  }
+}
+
+/** Send a Telegram message, optionally with buttons. Never throws. */
+export function reply(env, chatId, text, fetchFn = fetch, replyMarkup = undefined) {
+  const payload = { chat_id: chatId, text, disable_web_page_preview: true };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  return telegram(env, 'sendMessage', payload, fetchFn);
+}
+
+const isOwner = (env, chatId) =>
+  chatId !== undefined && Boolean(env.TELEGRAM_CHAT_ID) && safeEqual(String(chatId), String(env.TELEGRAM_CHAT_ID));
+
+/** A button tap. Only the owner's chat counts; the tap is acknowledged so Telegram stops the spinner. */
+async function handleButton(env, callback, fetchFn) {
+  const chatId = callback?.message?.chat?.id;
+  if (!isOwner(env, chatId)) return;
+  if (callback.data !== RESET_CALLBACK) {
+    await telegram(env, 'answerCallbackQuery', { callback_query_id: callback.id }, fetchFn);
+    return;
+  }
+  const result = await startResetRun(env, fetchFn);
+  await telegram(env, 'answerCallbackQuery', {
+    callback_query_id: callback.id,
+    text: result.ok ? 'Reset requested' : 'Reset failed',
+  }, fetchFn);
+  if (result.ok) {
+    await reply(env, chatId, 'Reset requested: a Pipeline run will close the circuit breaker, then look for a story.\n' +
+      'You will get a "Publishing resumed" message when it is done.', fetchFn);
+  } else {
+    console.error(`telegram-topic: ${result.reason}`);
+    await reply(env, chatId, `Could not reset the breaker.\n${result.reason}`, fetchFn);
   }
 }
 
@@ -126,16 +179,20 @@ export async function handle(request, env = {}, fetchFn = fetch) {
   } catch {
     return new Response('ok');
   }
-  const message = update?.message;
-  const chatId = message?.chat?.id;
-  if (chatId === undefined || !env.TELEGRAM_CHAT_ID || !safeEqual(String(chatId), String(env.TELEGRAM_CHAT_ID))) {
+  if (update?.callback_query) {
+    await handleButton(env, update.callback_query, fetchFn);
     return new Response('ok');
   }
+  const message = update?.message;
+  const chatId = message?.chat?.id;
+  if (!isOwner(env, chatId)) return new Response('ok');
 
   const command = parseCommand(message.text);
   if (!command) return new Response('ok');
   if (command.kind === 'help') {
     await reply(env, chatId, HELP, fetchFn);
+  } else if (command.kind === 'reset') {
+    await reply(env, chatId, 'Close the circuit breaker and start a Pipeline run now?', fetchFn, RESET_KEYBOARD);
   } else if (command.kind === 'bad') {
     await reply(env, chatId, `${command.reason}\n\n${HELP}`, fetchFn);
   } else {

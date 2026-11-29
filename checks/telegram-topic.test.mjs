@@ -111,3 +111,49 @@ test('the Pipeline workflow accepts the topic inputs and passes them only throug
   assert.match(workflow, /MANUAL_TOPIC: \$\{\{ inputs\.topic \}\}/);
   assert.ok(!/run:[^\n]*inputs\.(topic|idea|urls)/.test(workflow), 'inputs must not be interpolated into shell');
 });
+
+const tap = (data = 'reset_breaker', chat = 42) => ({
+  callback_query: { id: 'cb1', data, message: { chat: { id: chat } } },
+});
+
+test('/reset answers with a Reset breaker button and starts nothing yet', async () => {
+  assert.equal(worker.parseCommand('/reset').kind, 'reset');
+  const fetchFn = fakeFetch();
+  await worker.handle(call(message('/reset')), env, fetchFn);
+  assert.ok(!fetchFn.calls.some((c) => c.url.includes('api.github.com')));
+  const body = JSON.parse(fetchFn.calls.find((c) => c.url.endsWith('/sendMessage')).init.body);
+  assert.deepEqual(body.reply_markup, worker.RESET_KEYBOARD);
+  assert.equal(body.reply_markup.inline_keyboard[0][0].callback_data, 'reset_breaker');
+});
+
+test('tapping the button starts the Pipeline workflow with reset_breaker only, and confirms', async () => {
+  const fetchFn = fakeFetch();
+  const res = await worker.handle(call(tap()), env, fetchFn);
+  assert.equal(res.status, 200);
+  const gh = fetchFn.calls.find((c) => c.url.includes('api.github.com'));
+  assert.match(gh.url, /\/actions\/workflows\/pipeline\.yml\/dispatches$/);
+  assert.deepEqual(JSON.parse(gh.init.body), { ref: 'main', inputs: { reset_breaker: 'true' } });
+  assert.ok(fetchFn.calls.some((c) => c.url.endsWith('/answerCallbackQuery')));
+  const sent = fetchFn.calls.find((c) => c.url.endsWith('/sendMessage'));
+  assert.match(JSON.parse(sent.init.body).text, /Reset requested/);
+});
+
+test('a tap from another chat, without the secret, or with another value resets nothing', async () => {
+  for (const [update, secret] of [[tap('reset_breaker', 999), 'hook-secret'], [tap(), 'wrong'], [tap('other'), 'hook-secret']]) {
+    const fetchFn = fakeFetch();
+    await worker.handle(call(update, { secret }), env, fetchFn);
+    assert.ok(!fetchFn.calls.some((c) => c.url.includes('api.github.com')));
+  }
+});
+
+test('a failed reset is reported without leaking the token', async () => {
+  const fetchFn = fakeFetch([403]);
+  await worker.handle(call(tap()), env, fetchFn);
+  const text = JSON.parse(fetchFn.calls.find((c) => c.url.endsWith('/sendMessage')).init.body).text;
+  assert.match(text, /Could not reset/);
+  assert.ok(!text.includes('github_pat_SECRET'));
+});
+
+test('the Pipeline workflow still has the reset_breaker input the button sends', () => {
+  assert.match(workflow, /\n      reset_breaker:\n/);
+});
