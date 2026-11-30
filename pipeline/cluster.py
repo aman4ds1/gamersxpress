@@ -1267,19 +1267,27 @@ def save_pool(pool: dict, *, now: dt.datetime | None = None, path: str | Path | 
 
 
 def _age_hours(item: dict, now: dt.datetime) -> float | None:
+    """How old ``item`` is at ``now``, from its ``published`` time.
+
+    The stored ``age_hours`` is only a fallback for an item without a readable
+    ``published``: it was measured when the item was fetched and never changes, so
+    trusting it kept items in the pool forever (on 2026-11-30, 5,446 of 7,504 pool
+    items were past ``stale_after``, and a 13 Nov story was written again).
+    """
+    published = item.get("published")
+    if published:
+        try:
+            parsed = dt.datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=dt.timezone.utc)
+            return (now - parsed).total_seconds() / 3600
     value = item.get("age_hours")
     if isinstance(value, (int, float)):
         return float(value)
-    published = item.get("published")
-    if not published:
-        return None
-    try:
-        parsed = dt.datetime.fromisoformat(str(published).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt.timezone.utc)
-    return (now - parsed).total_seconds() / 3600
+    return None
 
 
 def merge_items(

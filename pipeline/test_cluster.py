@@ -70,6 +70,29 @@ def test_merge_items_dedupes_by_link_and_drops_stale():
     assert pool["items"] is merged["items"]
 
 
+def test_merge_items_ages_carried_items_from_published_not_stored_age():
+    # Fetched on 13 Nov with age_hours 1.24; still in the pool 17 days later.
+    stale = item("Wolfenstein 3", "https://example.com/w", published="2026-09-20T04:53:42+00:00", age_hours=1.24)
+    fresh = item("B", "https://example.com/b", published="2026-10-09T08:00:00+00:00", age_hours=40.0)
+    merged = cluster.merge_items({"items": [stale, fresh]}, [], now=NOW)
+    assert [entry["link"] for entry in merged["items"]] == ["https://example.com/b"]
+
+
+def test_age_falls_back_to_stored_age_without_a_readable_date():
+    assert cluster._age_hours({"published": "not a date", "age_hours": 3.0}, NOW) == 3.0
+    assert cluster._age_hours({"age_hours": 5}, NOW) == 5.0
+    assert cluster._age_hours({}, NOW) is None
+    assert cluster._age_hours({"published": "2026-10-09T10:00:00Z", "age_hours": 99.0}, NOW) == 2.0
+
+
+def test_cluster_age_comes_from_published():
+    story = cluster.cluster_items(
+        [item("Nvidia announces RTX 5090", "https://a.com/1", published="2026-10-08T12:00:00+00:00", age_hours=1.0)],
+        now=NOW,
+    )[0]
+    assert story["age_hours"] == 24.0
+
+
 def test_pool_and_seen_round_trip(tmp_path):
     pool_path = tmp_path / "pool.json"
     cluster.save_pool({"items": [item("A", "https://example.com/a")]}, now=NOW, path=pool_path)
