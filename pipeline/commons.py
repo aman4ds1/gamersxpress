@@ -256,6 +256,22 @@ def license_info(short_name: object, config: dict | None = None) -> dict | None:
 # --- matching ------------------------------------------------------------------------------------
 
 
+_TITLE_WORD = r"[A-Z0-9][\w'’:.&-]*"
+#: "<Name> and the <Name>": a game title with a lowercase "and the" inside (Kirby and the World Beyond,
+#: Professor Layton and the New World of Steam). "of"/"the" may continue the second name.
+_AND_THE_TITLE_RE = re.compile(
+    rf"{_TITLE_WORD}(?:\s+{_TITLE_WORD})*\s+and\s+the\s+{_TITLE_WORD}(?:\s+(?:of\s+|the\s+)?{_TITLE_WORD})*"
+)
+
+
+def _inside(phrase: str, whole: str) -> bool:
+    """Whether ``phrase`` is a run of words inside the longer name ``whole``."""
+    part, full = normalize(phrase), normalize(whole)
+    return bool(part) and len(part) < len(full) and any(
+        full[i : i + len(part)] == part for i in range(len(full) - len(part) + 1)
+    )
+
+
 def product_phrases(title: str, entities: list[str] | None, limit: int) -> list[str]:
     """Product names to look for: the headline's proper-name phrases of two or more words, longest first."""
     title_tokens = normalize(title)
@@ -265,6 +281,10 @@ def product_phrases(title: str, entities: list[str] | None, limit: int) -> list[
         return bool(tokens) and any(title_tokens[i : i + len(tokens)] == tokens for i in range(len(title_tokens) - len(tokens) + 1))
 
     candidates = list(cluster.story_phrases(title)) + [entity for entity in entities or [] if in_title(entity)]
+    # "Kirby and the World Beyond" is one game: a lowercase "and the" between two capitalized names joins them.
+    # Searched alone, "World Beyond" found a "World BEYOND War" protest photo (2026-12-01).
+    joined = [" ".join(match.group(0).split()) for match in _AND_THE_TITLE_RE.finditer(str(title or ""))]
+    candidates = joined + [phrase for phrase in candidates if not any(_inside(phrase, whole) for whole in joined)]
     seen: set[str] = set()
     phrases: list[str] = []
     for phrase in sorted(candidates, key=lambda item: -len(item)):

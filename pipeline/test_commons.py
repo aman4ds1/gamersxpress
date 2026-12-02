@@ -1046,3 +1046,17 @@ def test_the_search_settings_come_from_config(tmp_path):
     assert settings["search_categories"] == ["hardware"]
     assert settings["search_limit"] == 4
     assert commons.load_commons_config()["search_enabled"] is True
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        # 2026-12-01: "World Beyond" alone found a "World BEYOND War" protest photo.
+        ("Nintendo announces Kirby and the World Beyond for release", ["Kirby and the World Beyond"]),
+        ("Level-5 announces Professor Layton and the Princess Kaguya of", ["Professor Layton and the Princess Kaguya"]),
+        # Two games joined by "and The ..." (capital The) stay two names.
+        ("Ghost of Yotei and The Last of Us get PS5 Pro patches", ["Ghost of Yotei", "PS5 Pro"]),
+    ],
+)
+def test_and_the_game_titles_are_searched_whole(title, expected):
+    assert commons.product_phrases(title, ["Kirby", "World Beyond", "Princess Kaguya"], 3) == expected

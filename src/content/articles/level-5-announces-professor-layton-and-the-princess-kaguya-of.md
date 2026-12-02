@@ -18,16 +18,6 @@ sources:
     url: https://polygon.com/professor-layton-princess-kaguya-tsukiyomi-level-5-announces-title-in-japan/
 image: /covers/level-5-announces-professor-layton-and-the-princess-kaguya-of.webp
 imageAlt: GamersXpress cover image for "Level-5 announces Professor Layton and the Princess Kaguya of" with the Gaming News label.
-hero:
-  src: /images/level-5-announces-professor-layton-and-the-princess-kaguya-of.webp
-  alt: Photo of the Princess Kaguya
-  credit: SophieThompson
-  license: CC BY-SA 4.0
-  licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
-  title: Infographic of Princess Kaguya from The Bamboo Cutter
-  sourceUrl: https://commons.wikimedia.org/wiki/File:Infographic_of_Princess_Kaguya_from_The_Bamboo_Cutter.png
-  width: 1600
-  height: 1172
 ---
 ## What happened
 

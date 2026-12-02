@@ -22,16 +22,6 @@ sources:
     url: https://polygon.com/kirby-and-the-world-beyond-nintendo-switch-2-release-date-announced/
 image: /covers/nintendo-announces-kirby-and-the-world-beyond-for-release.webp
 imageAlt: GamersXpress cover image for "Nintendo announces Kirby and the World Beyond for release" with the Nintendo label.
-hero:
-  src: /images/nintendo-announces-kirby-and-the-world-beyond-for-release.webp
-  alt: Photo of the World Beyond
-  credit: Susan Ruggles
-  license: CC BY 2.0
-  licenseUrl: https://creativecommons.org/licenses/by/2.0/
-  title: Peace-14
-  sourceUrl: https://commons.wikimedia.org/wiki/File:Peace-14.jpg
-  width: 1143
-  height: 1600
 ---
 ## What happened
 
