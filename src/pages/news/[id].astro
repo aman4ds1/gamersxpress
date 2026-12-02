@@ -34,14 +34,17 @@ const topicLinks = article.data.entities
 const minutes = readingMinutes(article.body);
 const related = relatedArticles(article, await sortedArticles(), 3);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+// Google Discover shows a large card only for a picture at least 1200 px wide: a smaller
+// hero is still shown on the page, but search and social cards get the 1200 px cover.
+const shareHero = hero && hero.width >= 1200 ? hero : undefined;
 ---
 
 <BaseLayout
   reading
   title={`${title} | GamersXpress`}
   description={description}
-  image={hero?.src ?? image}
-  imageAlt={hero?.alt ?? imageAlt}
+  image={shareHero ? shareHero.src : image}
+  imageAlt={shareHero ? shareHero.alt : imageAlt}
   type="article"
   datePublished={pubDate}
   dateModified={updatedDate}
