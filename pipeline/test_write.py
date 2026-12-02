@@ -409,6 +409,18 @@ def test_neighbouring_rewrites_still_catch_a_dropped_attribution():
     ], problems
 
 
+def test_a_role_between_the_name_and_the_verb_keeps_the_attribution():
+    # ARC Raiders, 2026-12-02: this replacement was rejected as dropping Grøndal.
+    flagged = "Executive producer Aleksander Grøndal said he could see the game being split into two modes."
+    original = repair_article(flagged, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "Aleksander Grøndal, executive producer of Arc Raiders, said the game might one day split into two modes.",
+        OVERVIEW_SENTENCE,
+    )
+    assert write_module.validate_repair(original, repaired, [flagged]) == []
+    assert write_module._attributions("Acme, which makes the glasses, said it ships in May.") == {"acme"}
+
+
 def test_a_multi_word_reporting_verb_is_an_attribution():
     assert write_module._attributions("Szwed pointed out that the lines were recorded with consent.") == {"szwed"}
 

@@ -543,6 +543,9 @@ _REPORTING_VERBS = (
     r"points\s+out|pointed\s+out|point\s+out"
 )
 _ATTRIBUTION_VERB_RE = re.compile(rf"\b({_NAME})\s+(?:{_REPORTING_VERBS})\b")
+#: "<Source>, <role>, said": a short appositive between the name and the verb keeps the speaker
+#: ("Aleksander Grøndal, executive producer of Arc Raiders, said ..."; ARC Raiders, 2026-12-02).
+_ATTRIBUTION_APPOSITIVE_RE = re.compile(rf"\b({_NAME}),\s+[^,.;:!?]{{1,80}},\s+(?:{_REPORTING_VERBS})\b")
 #: Last words too generic to identify a speaker on their own ("Games" in "Epic Games").
 _GENERIC_NAME_WORDS = frozenset(
     {"games", "game", "studios", "studio", "entertainment", "interactive", "software",
@@ -809,7 +812,7 @@ def _body_of_article(text: str) -> str:
 def _attributions(sentence: str) -> set[str]:
     """Folded source names that ``sentence`` attributes its statement to."""
     found: set[str] = set()
-    for pattern in (_ATTRIBUTION_LEAD_RE, _ATTRIBUTION_VERB_RE):
+    for pattern in (_ATTRIBUTION_LEAD_RE, _ATTRIBUTION_VERB_RE, _ATTRIBUTION_APPOSITIVE_RE):
         for match in pattern.finditer(sentence):
             name = _fold(match.group(1).strip(" \t.,:;"))
             if name:
