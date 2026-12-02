@@ -379,6 +379,36 @@ def test_real_repairs_that_kept_the_speaker_with_another_verb_are_accepted(name)
     assert not [problem for problem in problems if "drops the attribution" in problem], problems
 
 
+def test_neighbouring_rewrites_are_each_paired_with_the_sentence_they_replace():
+    # ARC Raiders, 2026-12-01: both sentences were rewritten for copied wording; the plain one's
+    # replacement was checked against the next sentence's "Embark Studios said" and rejected.
+    plain = "The test highlighted issues with griefing, loot balance and longer matchmaking times."
+    said = "Embark Studios said it has added measures to reduce griefing in the new mode."
+    original = repair_article(plain, said, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "Testing exposed problems with griefing, loot balance and slower matchmaking for players.",
+        "Embark Studios said it has rolled out steps against griefing in the new mode.",
+        OVERVIEW_SENTENCE,
+    )
+    assert write_module.validate_repair(original, repaired, [plain, said]) == []
+
+
+def test_neighbouring_rewrites_still_catch_a_dropped_attribution():
+    plain = "The test highlighted issues with griefing, loot balance and longer matchmaking times."
+    said = "Embark Studios said it has added measures to reduce griefing in the new mode."
+    original = repair_article(plain, said, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "Testing exposed problems with griefing, loot balance and slower matchmaking for players.",
+        "Steps against griefing have been rolled out in the new mode for all players.",
+        OVERVIEW_SENTENCE,
+    )
+    problems = write_module.validate_repair(original, repaired, [plain, said])
+    assert [problem for problem in problems if "drops the attribution" in problem] == [
+        "replacement drops the attribution to embark studios: "
+        "'Steps against griefing have been rolled out in the new mode for all players.'"
+    ], problems
+
+
 def test_a_multi_word_reporting_verb_is_an_attribution():
     assert write_module._attributions("Szwed pointed out that the lines were recorded with consent.") == {"szwed"}
 

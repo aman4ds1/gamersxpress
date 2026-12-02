@@ -854,7 +854,7 @@ def _check_added_sentence(
     if pending_sources:
         _removed, sources = pending_sources.pop(0)
         kept = _attributions(sentence)
-        if not any(_same_speaker(source, name) for source in sources for name in kept):
+        if sources and not any(_same_speaker(source, name) for source in sources for name in kept):
             problems.append(
                 "replacement drops the attribution to "
                 + ", ".join(sorted(sources))
@@ -938,7 +938,10 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
 
     # Rules 3 and 4: walk both texts, pairing each removal with the additions
     # that follow it, so a replacement is checked against the sentence it stands
-    # in for.
+    # in for. Consecutive removals queue up in order, unattributed ones too, so
+    # when two neighbouring sentences are both rewritten the first replacement is
+    # paired with the first removal (ARC Raiders, 2026-12-01: "Testing exposed
+    # problems..." was checked against the next sentence's "Embark Studios said").
     pending_sources: list[tuple[str, set[str]]] = []
     original_pos = 0
     repaired_pos = 0
@@ -949,12 +952,8 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
             pending_sources = []
             continue
         if original_norm[original_pos] not in repaired_norm[repaired_pos:]:
-            sources = _attributions(original_sentences[original_pos])
-            pending_sources = (
-                [(original_sentences[original_pos], sources)]
-                if is_flagged[original_pos] and sources
-                else []
-            )
+            sources = _attributions(original_sentences[original_pos]) if is_flagged[original_pos] else set()
+            pending_sources.append((original_sentences[original_pos], sources))
             original_pos += 1
             continue
         if repaired_norm[repaired_pos] not in original_set:
