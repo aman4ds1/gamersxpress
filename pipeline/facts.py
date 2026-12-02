@@ -6322,6 +6322,123 @@ def _affiliation_stated_in_evidence(evidence: dict, organization: str, aliases: 
     return _origin_in_text(organization, text, aliases)
 
 
+#: What one source may confirm on its own (``sources[].trusted_for`` in config.yaml,
+#: docs/PLAN.md stage 6, owner-requested 2026-12-02). Tier 1 stays the companies' own
+#: sites: a trusted outlet confirms only its own first-hand work, never what it relays.
+TRUSTED_AREAS = ("own_tests", "match_results", "interviews")
+#: The outlet's own voice: no speaker, "we", or the outlet itself.
+_OWN_VOICE_SPEAKERS = {"", "we", "us", "our team", UNSTATED_ORIGIN}
+#: "we tested", "our benchmarks show", "in our testing" -- the outlet's own measurement.
+_OWN_TEST_RE = re.compile(
+    r"\b(?:we|our|us)\b[^.!?]{0,80}?\b(?:test(?:ed|ing|s)?|benchmark(?:ed|ing|s)?|measur(?:ed|ing|ements?)|ran)\b"
+    r"|\bin our (?:testing|tests|benchmarks|review)\b"
+)
+#: A match score ("2-1", "13:11") and a result verb.
+_MATCH_SCORE_RE = re.compile(r"(?<![\d.])\d{1,2}\s*[-:]\s*\d{1,2}(?![\d.])")
+_MATCH_VERB_RE = re.compile(
+    r"\b(?:won|wins?|beat|beats|defeat(?:ed|s)?|swept|sweeps|eliminat(?:ed|es)|advanc(?:ed|es)|"
+    r"clinch(?:ed|es)?|lost|loses|victory|triumph(?:ed|s)?)\b"
+)
+
+
+def trusted_areas(source_name: object) -> set[str]:
+    """The areas config.yaml trusts this source for on its own (empty for most sources)."""
+    name = str(source_name or "").strip().lower()
+    if not name:
+        return set()
+    for entry in load_config().get("sources") or []:
+        if isinstance(entry, dict) and str(entry.get("name") or "").strip().lower() == name:
+            return {str(area) for area in (entry.get("trusted_for") or []) if area in TRUSTED_AREAS}
+    return set()
+
+
+def _interview_cue(texts: list[str], outlet: str, names: set[str]) -> bool:
+    """The outlet's own interview: "told Eurogamer", "in an interview with us", next to the speaker.
+
+    ``texts`` are normalized: the claim's attribution and quote (a cue there needs no name
+    check, it is the claim's own credit) come first, then the source text, where a cue counts
+    only in a sentence that names the speaker.
+    """
+    key = _normalize_evidence(outlet)
+    if not key:
+        return False
+    who = rf"(?:{re.escape(key)}|us)"
+    cue = re.compile(
+        rf"\b(?:told|telling|speaking (?:to|with)|spoke (?:to|with)|sat down with|"
+        rf"in an? (?:interview|conversation|chat) with)\s+(?:the\s+)?{who}(?![a-z0-9])"
+        rf"|(?<![a-z0-9]){re.escape(key)}(?:'s)?\s+(?:spoke (?:to|with)|sat down with|interviewed|interview with)\b"
+    )
+    *own, text = texts
+    if any(cue.search(part) for part in own if part):
+        return True
+    for sentence in re.split(r"(?<=[.!?])\s+", text or ""):
+        if cue.search(sentence) and any(
+            re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", sentence) for name in names if name
+        ):
+            return True
+    return False
+
+
+def trusted_outlet_confirmation(
+    claims: list[dict], by_url: dict[str, dict], aliases: dict[str, str] | None = None
+) -> dict | None:
+    """The central fact is a trusted outlet's own first-hand work: ``{outlet, area, speaker}`` or None.
+
+    * ``interviews`` -- a named person or organization said it to that outlet (verified
+      evidence, a statement/confirmed/reported claim, and the outlet's text says the speaker
+      told or spoke to it). Written as the speaker's words, credited "told <outlet>".
+    * ``own_tests`` -- the outlet's own measurement in its own voice ("we tested ...").
+    * ``match_results`` -- a match result with a score, in the outlet's own voice.
+
+    A rumor or opinion never counts, a tier-3 page never counts, and what the outlet relays
+    from someone else is not its own work, so leaks still need independent confirmation.
+    """
+    aliases = load_origin_aliases() if aliases is None else aliases
+    for claim in claims or []:
+        evidence = claim.get("evidence")
+        if not isinstance(evidence, dict) or not evidence.get("quote_found"):
+            continue
+        source = by_url.get(_source_url_key(claim.get("source_url"))) or {}
+        try:
+            if int(source.get("tier") or 0) == 3:
+                continue
+        except (TypeError, ValueError):
+            continue
+        outlet = str(source.get("source_name") or "").strip()
+        areas = trusted_areas(outlet)
+        kind = str(claim.get("kind") or "")
+        if not areas or kind not in FIRST_PARTY_KINDS:
+            continue
+        speaker = str(claim.get("speaker") or claim.get("origin") or "").strip()
+        speaker_type = _normalize_speaker_type(claim.get("speaker_type"))
+        quote = _normalize_evidence(claim.get("quote"))
+        if (
+            "interviews" in areas
+            and evidence.get("ok")
+            and speaker_type in ("person", "organization")
+            and speaker
+            and not _is_anonymous_origin(speaker, aliases)
+            and not _is_publication(speaker, source)
+        ):
+            names = _evidence_speaker_names(speaker, aliases, speaker_type=speaker_type)
+            texts = [_normalize_evidence(claim.get("attribution_quote")), quote, _normalize_evidence(source.get("text"))]
+            if _interview_cue(texts, outlet, names):
+                return {"outlet": outlet, "area": "interviews", "speaker": speaker}
+            continue
+        own_voice = (
+            _origin_key(speaker) in _OWN_VOICE_SPEAKERS
+            or bool(evidence.get("self_reference"))
+            or _is_publication(speaker, source)
+        )
+        if not own_voice:
+            continue
+        if "own_tests" in areas and _OWN_TEST_RE.search(quote):
+            return {"outlet": outlet, "area": "own_tests", "speaker": outlet}
+        if "match_results" in areas and _MATCH_SCORE_RE.search(quote) and _MATCH_VERB_RE.search(quote):
+            return {"outlet": outlet, "area": "match_results", "speaker": outlet}
+    return None
+
+
 def evidence_confirmation(
     claims: list[dict],
     by_url: dict[str, dict],
@@ -6342,6 +6459,9 @@ def evidence_confirmation(
     affiliation names an organization counts as that organization, so a person
     and the employer the evidence states are one identity. Two distinct persons
     or organizations with different names stay distinct.
+
+    When those rules fail, ``trusted-outlet`` confirms a central fact that is one trusted
+    outlet's own first-hand work (see :func:`trusted_outlet_confirmation`).
 
     Rules in order: a tier-1 source states the headline claim (unchanged, passed
     in as ``tier1_confirms``); first-party, when ``min_first_party`` distinct
@@ -6477,6 +6597,12 @@ def evidence_confirmation(
     else:
         confirmed, rule = False, "unconfirmed"
         reason = "the central fact is not backed by enough verified cross-source evidence"
+    trusted = None
+    if not confirmed:
+        trusted = trusted_outlet_confirmation(claims, by_url, aliases)
+        if trusted is not None:
+            confirmed, rule = True, "trusted-outlet"
+            reason = f"the central fact is {trusted['outlet']}'s own {trusted['area'].replace('_', ' ')}"
     single_origin = None
     if not confirmed and allow_single_origin:
         single_origin = _single_origin(rows, identities, min_single_origin_owners)
@@ -6504,6 +6630,8 @@ def evidence_confirmation(
     }
     if single_origin is not None:
         result["single_origin"] = single_origin
+    if trusted is not None:
+        result["trusted_outlet"] = trusted
     return result
 
 

@@ -1256,6 +1256,11 @@ run:
 # RSS sources used by the ingest stage (PLAN.md section 6 trust tiers).
 # Tier 1 = official sources, tier 2 = reputable outlets.
 sources:
+  # trusted_for (owner-requested 2026-12-02, docs/PLAN.md stage 6): what a tier-2 outlet
+  # may confirm on its own, because it is that outlet's first-hand work -- own_tests (its
+  # own benchmarks), match_results (match scores it records), interviews (a person who
+  # told that outlet). Everything else it reports still needs the normal confirmation,
+  # and leaks never qualify. Tier 1 stays the companies' own sites.
   # Tier 1: official
   # Replaced 22 November 2026: the old gaming-category feed (/cats/gaming.xml) has had no new item since 11 June 2019.
   # This is the newsroom's main feed (20 items in the last 4 days; much of it is enterprise and AI, which the relevance filter drops).
@@ -1308,6 +1313,7 @@ sources:
     feed_url: https://www.tomshardware.com/feeds.xml
     topic: mixed
     tier: 2
+    trusted_for: [own_tests, interviews]
     owner: future
     region: global
     categories: [hardware, pc, tech]
@@ -1327,6 +1333,7 @@ sources:
     feed_url: https://gamersnexus.net/rss.xml
     topic: mixed
     tier: 2
+    trusted_for: [own_tests, interviews]
     owner: gamersnexus
     region: us
     categories: [hardware, pc, tech]
@@ -1335,6 +1342,7 @@ sources:
     feed_url: https://www.pcgamer.com/feeds.xml
     topic: gaming
     tier: 2
+    trusted_for: [interviews]
     owner: future
     region: global
     categories: [pc, gaming-news]
@@ -1343,6 +1351,7 @@ sources:
     feed_url: https://www.eurogamer.net/feed
     topic: gaming
     tier: 2
+    trusted_for: [interviews]
     owner: ign-entertainment
     region: uk
     categories: [gaming-news]
@@ -1352,6 +1361,7 @@ sources:
     feed_url: https://www.rockpapershotgun.com/feed
     topic: gaming
     tier: 2
+    trusted_for: [interviews]
     owner: ign-entertainment
     region: uk
     categories: [pc, gaming-news]
@@ -1421,6 +1431,7 @@ sources:
     feed_url: https://www.vlr.gg/rss
     topic: gaming
     tier: 2
+    trusted_for: [match_results]
     owner: vlr-gg
     region: global
     categories: [esports]
@@ -1460,6 +1471,7 @@ sources:
     feed_url: https://kotaku.com/rss
     topic: mixed
     tier: 2
+    trusted_for: [interviews]
     owner: keleops
     region: us
     categories: [gaming-news]
@@ -1468,6 +1480,7 @@ sources:
     feed_url: https://www.polygon.com/rss/index.xml
     topic: mixed
     tier: 2
+    trusted_for: [interviews]
     owner: valnet
     region: us
     categories: [gaming-news]
@@ -1476,6 +1489,7 @@ sources:
     feed_url: https://www.kitguru.net/feed/
     topic: mixed
     tier: 2
+    trusted_for: [own_tests, interviews]
     owner: kitguru
     region: uk
     categories: [hardware, pc, tech]
@@ -1521,6 +1535,7 @@ sources:
     feed_url: https://www.theverge.com/rss/games/index.xml
     topic: gaming
     tier: 2
+    trusted_for: [interviews]
     owner: penske-media
     region: us
     categories: [gaming-news, tech]
@@ -1541,6 +1556,7 @@ sources:
     feed_url: https://www.gamingonlinux.com/article_rss.php
     topic: gaming
     tier: 2
+    trusted_for: [own_tests, interviews]
     owner: gamingonlinux
     region: global
     categories: [pc, gaming-news]
@@ -1550,6 +1566,7 @@ sources:
     feed_url: https://gameinformer.com/rss.xml
     topic: gaming
     tier: 2
+    trusted_for: [interviews]
     owner: gunzilla-games
     region: global
     categories: [gaming-news]

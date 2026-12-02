@@ -1206,6 +1206,13 @@ def _source_outlet_names(facts: dict | None) -> list[str]:
             for field in ("claim", "value", "origin", "affiliation")
         ),
         *entities,
+        # A trusted outlet's own interview or testing is credited to it by name.
+        *(
+            [str(((facts.get("confirmation") or {}).get("trusted_outlet") or {}).get("outlet") or "")]
+            if isinstance(facts.get("confirmation"), dict)
+            and facts["confirmation"].get("rule") == "trusted-outlet"
+            else []
+        ),
     ]))
     names: list[str] = []
     for source in facts.get("sources") or []:

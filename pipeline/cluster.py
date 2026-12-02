@@ -1592,6 +1592,32 @@ def _entities(items: list[dict]) -> list[str]:
     return sorted(collected.values())
 
 
+_TRUSTED_SOURCES_CACHE: dict[str, frozenset[str]] = {}
+
+
+def trusted_source_names(path: str | Path | None = None) -> frozenset[str]:
+    """Lowercased names of the sources config.yaml trusts for their own first-hand work.
+
+    ``sources[].trusted_for`` (docs/PLAN.md stage 6); a missing or malformed file trusts none.
+    """
+    resolved = str(Path(path).resolve()) if path else str(DEFAULT_CONFIG_PATH.resolve())
+    cached = _TRUSTED_SOURCES_CACHE.get(resolved)
+    if cached is not None:
+        return cached
+    try:
+        raw = yaml.safe_load(Path(resolved).read_text(encoding="utf-8")) or {}
+        sources = raw.get("sources") or []
+    except (OSError, yaml.YAMLError):
+        sources = []
+    result = frozenset(
+        str(entry.get("name") or "").strip().lower()
+        for entry in sources
+        if isinstance(entry, dict) and entry.get("trusted_for") and entry.get("name")
+    )
+    _TRUSTED_SOURCES_CACHE[resolved] = result
+    return result
+
+
 def cluster_items(
     items: Iterable[dict],
     *,
@@ -1623,6 +1649,7 @@ def cluster_items(
     try, and one that failed ``failed_max_attempts`` times is not tried again.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
+    trusted = trusted_source_names()
     seen = seen or {"clusters": {}}
     failed = failed or {"stories": {}}
     if failed_cooldown_hours is not None:
@@ -1704,12 +1731,16 @@ def cluster_items(
                 "age_hours": min(ages) if ages else None,
                 "tiers": sorted({item.get("tier") for item in members if item.get("tier") is not None}),
                 "owners": sorted({item.get("owner") for item in members if item.get("owner")}),
+                "trusted": any(str(item.get("source_name") or "").strip().lower() in trusted for item in members),
             }
         )
 
+    # Within a tier, a story from an outlet trusted for its own first-hand work comes first
+    # (config.yaml sources[].trusted_for, owner-requested 2026-12-02); then the newest.
     clusters.sort(
         key=lambda cluster: (
             (cluster["tiers"] or [9])[0],
+            0 if cluster["trusted"] else 1,
             cluster["age_hours"] if cluster["age_hours"] is not None else 1e9,
         )
     )

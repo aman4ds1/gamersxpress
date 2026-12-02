@@ -162,14 +162,50 @@ def writer_view(facts: Any) -> Any:
         ]
     claims = facts.get("claims")
     if isinstance(claims, list):
-        outlets = _outlet_names(sources)
+        # A trusted outlet's own work is credited to it, so its claims keep their origin.
+        outlets = _outlet_names(sources) - {trusted_outlet_name(facts).lower()}
         view["claims"] = [
             _writer_claim(claim, outlets) for claim in claims if _writer_usable(claim, outlets)
         ]
     note = single_origin_note(facts)
     if note:
         view["single_origin_note"] = note
+    note = trusted_outlet_note(facts)
+    if note:
+        view["trusted_outlet_note"] = note
     return view
+
+
+def trusted_outlet_name(facts: object) -> str:
+    """The outlet whose own first-hand work confirmed the story (rule ``trusted-outlet``), or ""."""
+    confirmation = facts.get("confirmation") if isinstance(facts, dict) else None
+    if not isinstance(confirmation, dict) or confirmation.get("rule") != "trusted-outlet":
+        return ""
+    return str((confirmation.get("trusted_outlet") or {}).get("outlet") or "").strip()
+
+
+def trusted_outlet_note(facts: dict) -> str:
+    """How the writer credits a trusted outlet's own interview, testing or match results, or ""."""
+    outlet = trusted_outlet_name(facts)
+    if not outlet:
+        return ""
+    trusted = facts["confirmation"].get("trusted_outlet") or {}
+    area = trusted.get("area")
+    speaker = str(trusted.get("speaker") or "").strip()
+    if area == "interviews" and speaker:
+        return (
+            f"The central fact comes from {speaker}'s interview with {outlet}. Write it as {speaker}'s "
+            f"words and credit the interview once (\"{speaker} told {outlet}\"). Do not call it confirmed "
+            "beyond what was said."
+        )
+    if area == "own_tests":
+        return (
+            f"The central figures are {outlet}'s own testing. Credit them to {outlet} once "
+            f"(\"in {outlet}'s testing\") and never present them as official figures."
+        )
+    if area == "match_results":
+        return f"The match results are as recorded by {outlet}; you may credit {outlet} once."
+    return ""
 
 
 def single_origin_note(facts: dict) -> str:
