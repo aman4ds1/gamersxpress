@@ -61,6 +61,30 @@ def test_build_clusters_adds_owner_urls_and_returns_nothing_without_sources():
     assert built[0]["items"][0]["link"] == "https://news.example/gta"
 
 
+def test_owner_urls_are_credited_to_their_configured_outlet():
+    # ARC Raiders, 2026-12-02: four configured outlets stayed tier 3 and "0 usable < 2".
+    import ingest
+
+    sources = [
+        {"name": "Eurogamer", "site": "https://www.eurogamer.net", "tier": 2, "owner": "ign-entertainment"},
+        {"name": "GameSpot", "site": "https://www.gamespot.com", "tier": 2, "owner": "fandom", "fetch": False},
+    ]
+    built = manual.build_clusters(
+        "Arc Raiders PvE",
+        "",
+        ["https://eurogamer.net/arc-raiders-pve", "https://gamespot.com/arc", "https://unknown.example/arc"],
+        [],
+        now=NOW,
+    )[0]
+    ingest.reattribute_items(built["items"], sources)
+    by_link = {item["link"]: item for item in built["items"]}
+    eurogamer = by_link["https://eurogamer.net/arc-raiders-pve"]
+    assert (eurogamer["tier"], eurogamer["owner"], eurogamer["source_name"]) == (2, "ign-entertainment", "Eurogamer")
+    assert eurogamer["fetchable"] is True
+    assert by_link["https://gamespot.com/arc"]["fetchable"] is False   # a blocked outlet stays unfetched
+    assert by_link["https://unknown.example/arc"]["tier"] == 3          # an unconfigured site never confirms
+
+
 def test_angle_is_marked_as_not_a_source():
     text = manual.angle_suffix("focus on the price")
     assert "focus on the price" in text and "NOT a source" in text

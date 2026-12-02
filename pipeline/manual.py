@@ -93,8 +93,21 @@ def matching_items(topic: str, idea: str, items: Iterable[dict], *, limit: int =
     return chosen
 
 
+#: Where owner-supplied URLs arrive from; never the domain of a news source.
+TELEGRAM_DOMAIN = "t.me"
+
+
 def url_item(url: str, topic: str, now: dt.datetime) -> dict:
-    """A pool-shaped item for an owner-supplied URL. Ownership/tier are credited later by ingest."""
+    """A pool-shaped item for an owner-supplied URL. Ownership/tier are credited later by ingest.
+
+    The item arrived through Telegram, so its ``source_domain`` is Telegram's, not the
+    page's own: :func:`ingest.reattribute_item` then credits the page to the configured
+    source that owns its domain (tier, owner and ``fetch`` rule), exactly as for a feed
+    link to another outlet. With the page's own host there, reattribution saw "a feed
+    linking to itself" and left every owner URL at tier 3, so none ever counted toward
+    the source floor (ARC Raiders, 2026-12-02: "0 usable < 2" from four configured
+    outlets). An unconfigured domain still ends up at tier 3.
+    """
     host = urlparse(url).netloc.lower().removeprefix("www.")
     return {
         "title": topic,
@@ -107,7 +120,7 @@ def url_item(url: str, topic: str, now: dt.datetime) -> dict:
         "owner": host,
         "region": None,
         "discovered_via": "telegram",
-        "source_domain": host,
+        "source_domain": TELEGRAM_DOMAIN,
         "fetchable": True,
     }
 

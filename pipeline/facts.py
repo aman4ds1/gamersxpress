@@ -3015,6 +3015,23 @@ def _is_cue_subject(text: object, name: object) -> bool:
     )
 
 
+def _is_named_cue_subject(text: object, key: str) -> bool:
+    """True when the full name ``key`` (folded) is the subject of an attribution cue in ``text``.
+
+    The cue's subject may carry a role before the name ("chief executive Jensen Huang
+    said"), so a subject that ends with the whole name counts; a subject that only shares
+    a surname does not.
+    """
+    haystack = str(text or "")
+    if not key or not haystack:
+        return False
+    for match in _SUBJECT_CUE_RE.finditer(haystack):
+        origin = _origin_key(match.group("origin"))
+        if origin == key or origin.endswith(" " + key):
+            return True
+    return False
+
+
 def _speaker_is_product(
     speaker: object,
     entities: list[str] | None,
@@ -3049,6 +3066,18 @@ def _speaker_is_product(
     if speaker_key in load_organizations() or speaker_key in load_organization_aliases():
         return False
     if _is_cue_subject(attribution, speaker):
+        return False
+    # A person the story is about still speaks: "Jensen Huang Tells Congress ..." and
+    # "Todd Howard says ..." name their speaker in the title (2026-12-01/02, every quote
+    # rejected as "speaker is a product"). A full name of two or more words that is no
+    # known product and is the subject of an attribution cue in its own source
+    # ("chief executive Jensen Huang said") is a voice, not the subject.
+    if (
+        names_the_subject
+        and len(speaker_key.split()) >= 2
+        and key not in _product_entity_names()
+        and _is_named_cue_subject(source_text, speaker_key)
+    ):
         return False
     # A name that is only in the shared entity file -- not this story's lead entity or
     # title -- speaks when its own source says it does ("Team Cherry announced ..."): the

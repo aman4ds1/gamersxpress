@@ -6861,6 +6861,19 @@ def test_speaker_is_product_rejects_a_bare_product_title():
     assert facts._speaker_is_product("Rebel Wolves", ["Rebel Wolves"], "Rebel Wolves has announced") is False
 
 
+def test_a_person_named_in_the_title_still_speaks_when_the_source_quotes_him():
+    # 2026-12-02: "Jensen Huang Tells Congress ..." rejected every Huang quote as a product.
+    title = "Jensen Huang Tells Congress He Didn't Believe Alice Huang Was a Chinese Spy"
+    source = "In a closed-door interview, chief executive Jensen Huang said he never shared secrets."
+    assert facts._speaker_is_product("Jensen Huang", ["Jensen Huang"], "He also", title, source) is False
+    # Without a cue in the source, a name in the title stays the subject.
+    assert facts._speaker_is_product("Jensen Huang", ["Jensen Huang"], "", title, "Jensen Huang arrived.") is True
+    # A one-word name in the title never gets the exception.
+    assert facts._speaker_is_product(
+        "Dawnwalker", [], "", "Blood of Dawnwalker update", "Dawnwalker said nothing."
+    ) is True
+
+
 # --- idioms built on "now" are not dates --------------------------------------
 
 
