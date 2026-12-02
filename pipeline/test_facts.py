@@ -1450,7 +1450,7 @@ def test_two_outlets_quoting_one_executive_count_as_one_origin():
     ]
     resolved = facts.resolve_claim_origins(claims, sources)
     result = facts.confirmation_from_sources(sources, claims=resolved)
-    assert result["origins"] == ["embark"], "the person and their studio are one origin"
+    assert result["origins"] == ["embark studios"], "the person and their studio are one origin"
     assert result["confirmed"] is False
 
 
@@ -6859,6 +6859,15 @@ def test_speaker_is_product_rejects_a_bare_product_title():
     assert facts._speaker_is_product("Xbox", [], "", story_title="Xbox delays the patch") is False
     # A cue subject that is also the lead entity is kept.
     assert facts._speaker_is_product("Rebel Wolves", ["Rebel Wolves"], "Rebel Wolves has announced") is False
+
+
+def test_the_dev_is_a_coreference_to_the_studio():
+    assert facts._is_coreference_phrase("the dev") is True
+    assert facts._is_coreference_phrase("its devs") is True
+
+
+def test_embark_is_an_alias_of_embark_studios():
+    assert facts.load_organization_aliases().get("embark") == "embark studios"
 
 
 def test_a_person_named_in_the_title_still_speaks_when_the_source_quotes_him():

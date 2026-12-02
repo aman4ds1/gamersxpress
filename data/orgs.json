@@ -20,7 +20,7 @@
     "Sega",
     "Konami",
     "Arc System Works",
-    "Embark Studios",
+    {"canonical": "Embark Studios", "aliases": ["Embark"]},
     {"canonical": "NVIDIA", "aliases": ["NVIDIA Gaming News", "NVIDIA Newsroom", "NVIDIA Blog"]},
     {"canonical": "AMD", "aliases": ["AMD Newsroom"]},
     {"canonical": "Intel", "aliases": ["Intel Newsroom"]},

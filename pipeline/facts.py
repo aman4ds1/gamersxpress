@@ -260,6 +260,8 @@ _COREFERENCE_NOUNS = frozenset({
     "publisher", "publishers", "firm", "firms", "team", "teams",
     "platform holder", "platform holders", "game studio", "game developer",
     "game studios", "game developers",
+    # gaming press shorthand: "the dev said" (ARC Raiders, 2026-12-02)
+    "dev", "devs",
 })
 #: Determiners and possessives that may preface a coreference phrase.
 _COREFERENCE_LEADERS = frozenset({
@@ -5037,8 +5039,8 @@ def _collapse_contained_origins(names: set[str]) -> list[str]:
     "alinea analytics ltd" contains "alinea analytics", so only the shorter,
     more general name is kept; two spellings of one origin thus count once. A
     known organization (from ``data/orgs.json``) is never dropped in favour of a
-    shorter form that is not itself a known organization, so "embark studios"
-    wins over a stray "embark".
+    shorter form that is not itself a known organization, or that is only its
+    alias, so "embark studios" wins over "embark".
     """
     organizations = load_organizations()
     ordered = sorted(names, key=lambda name: (len(name.split()), len(name), name))
@@ -5049,7 +5051,12 @@ def _collapse_contained_origins(names: set[str]) -> list[str]:
         for index, other in enumerate(kept):
             if not _contains_name(key, _origin_key(other)):
                 continue
-            if key in organizations and _origin_key(other) not in organizations:
+            other_key = _origin_key(other)
+            # A canonical organization wins over a shorter form that is not one, or that
+            # is only its alias ("embark" -> "embark studios").
+            if key in organizations and (
+                other_key not in organizations or load_organization_aliases().get(other_key) == key
+            ):
                 kept[index] = name
             replaced = True
             break
@@ -5077,7 +5084,12 @@ def _collapse_origin_identities(names: set[str]) -> dict[str, str]:
         for index, other in enumerate(kept):
             if not _contains_name(key, _origin_key(other)):
                 continue
-            if key in organizations and _origin_key(other) not in organizations:
+            other_key = _origin_key(other)
+            # A canonical organization wins over a shorter form that is not one, or that
+            # is only its alias ("embark" -> "embark studios").
+            if key in organizations and (
+                other_key not in organizations or load_organization_aliases().get(other_key) == key
+            ):
                 kept[index] = name
             replaced = True
             break
