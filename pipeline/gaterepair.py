@@ -25,6 +25,13 @@ import verify as verify_stage
 GATE_REASON = "fails a publish check ({check}); rewrite it so the check passes, keeping every fact, date and name"
 
 #: The "full"/"complete" gate names only the word, so the sentences are found by the word itself.
+#: Rewrite request for a sentence past the opener limit ("Embark opens 4 sentences").
+#: The speaker stays named, moved after the statement, so the attribution survives
+#: the repair check (ARC Raiders, 2026-12-02).
+OPENER_REASON = (
+    "too many sentences open with {name}; rewrite this one so it does not start with "
+    "{name}: keep every fact and keep {name} as the speaker, e.g. \"..., {name} said.\""
+)
 _ADDS_WORD_RE = re.compile(r"body adds the word '([^']+)' that no fact states")
 COMPLETENESS_REASON = (
     "uses the word \"{word}\", which no fact states; reword the sentence without it, "
@@ -92,6 +99,12 @@ def repair_requests(
             found = [
                 (item["sentence"], verify_stage.OVERLAP_REASON.format(count=item["copied"], ngram=ngram))
                 for item in gates.overlap_sentences(body, source_texts, ngram, limit * verify_stage.OVERLAP_MARGIN)
+            ]
+        elif message.startswith("repetitive sentence openers:"):
+            limit = int(settings.get("max_same_opener", defaults["max_same_opener"]))
+            found = [
+                (item["sentence"], OPENER_REASON.format(name=item["name"]))
+                for item in gates.repetitive_opener_sentences(body, limit)
             ]
         elif word_match := _ADDS_WORD_RE.match(message):
             word = word_match.group(1)

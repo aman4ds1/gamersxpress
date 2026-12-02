@@ -1120,6 +1120,26 @@ def thin_section_failures(
     return failures
 
 
+def repetitive_opener_sentences(body: str, max_same: int = 3) -> list[dict]:
+    """The sentences past ``max_same`` that open with the same name, in order.
+
+    The first ``max_same`` sentences opening with a name stay; each later one is
+    returned as ``{"sentence", "name"}`` so the gate repair can rewrite just those.
+    """
+    counts: dict[str, int] = {}
+    extra: list[dict] = []
+    for sentence in _sentences(body):
+        match = _OUTLET_OPENER_RE.match(sentence)
+        if not match:
+            continue
+        name = " ".join(match.group(1).split())
+        key = name.lower()
+        counts[key] = counts.get(key, 0) + 1
+        if counts[key] > max_same:
+            extra.append({"sentence": sentence, "name": name})
+    return extra
+
+
 def repetitive_opener_failures(body: str, max_same: int = 3) -> list[str]:
     """Failure messages for one outlet name opening too many sentences."""
     counts: dict[str, int] = {}

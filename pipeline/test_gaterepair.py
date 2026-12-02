@@ -224,3 +224,23 @@ def test_a_completeness_word_only_in_a_link_address_or_the_title_is_unfixable():
     body = "## What happened\n\nIt is out on [Xbox](/news/nioh-3-and-complete-edition) and PC.\n"
     requests, unfixable = requests_for(["body adds the word 'complete' that no fact states"], body=body)
     assert requests == [] and unfixable == ["body adds the word 'complete' that no fact states"]
+
+
+def test_sentences_past_the_opener_limit_are_sent_for_rewrite():
+    # ARC Raiders, 2026-12-02: verified, then rejected only for "Embark opens 4 sentences (max 3)".
+    body = (
+        "## What happened\n\n"
+        "Embark said the mode returns on December 8, 2026 for every player.\n"
+        "Embark said the mode is a map condition rather than a separate mode.\n"
+        "Embark said loot rewards in the mode stay slightly reduced for now.\n"
+        "Embark said raids built for the mode are a sizable undertaking for the team.\n"
+    )
+    assert gates.repetitive_opener_failures(body, 3) == ["repetitive sentence openers: Embark opens 4 sentences (max 3)"]
+    requests, unfixable = gaterepair.repair_requests(
+        ["repetitive sentence openers: Embark opens 4 sentences (max 3)"], body, settings={"max_same_opener": 3}
+    )
+    assert unfixable == []
+    assert [request["clause"] for request in requests] == [
+        "Embark said raids built for the mode are a sizable undertaking for the team."
+    ]
+    assert "Embark said." in requests[0]["reason"] and "keep every fact" in requests[0]["reason"]
