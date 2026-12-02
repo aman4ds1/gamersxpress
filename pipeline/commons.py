@@ -294,7 +294,7 @@ def product_phrases(title: str, entities: list[str] | None, limit: int) -> list[
         if len(normalize(phrase)) >= 2 and key not in seen:
             seen.add(key)
             phrases.append(phrase)
-    return phrases[:limit]
+    return images_stage.with_base_games(phrases)[:limit]
 
 
 def is_hardware_category(parents: list[str]) -> bool:

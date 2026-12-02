@@ -572,3 +572,17 @@ def test_cards_and_the_top_story_show_a_non_landscape_picture_whole_instead_of_c
     assert "gx-thumb-contain" in card and "hero.width / hero.height < 1.2" in card
     assert "gx-thumb-contain" in home and "top.data.hero.width / top.data.hero.height < 1.2" in home
     assert ".gx-thumb-contain { object-fit: contain; }" in css and "object-fit: cover" in css
+
+
+def test_a_season_story_also_searches_the_games_own_name():
+    # 2026-12-02: "Call of Duty: Modern Warfare 4 Season 1 Reloaded" found nothing on Steam or Commons.
+    import commons
+    import steam
+
+    title = "Call of Duty: Modern Warfare 4 Season 1 Reloaded brings PvE to"
+    assert steam.search_terms(title, [], 3)[:2] == [
+        "Call of Duty: Modern Warfare 4 Season 1 Reloaded", "Call of Duty: Modern Warfare 4"]
+    assert "Call of Duty: Modern Warfare 4" in commons.product_phrases(title, [], 3)
+    assert images.base_game_name("Fortnite Season 3") == ""  # one word is never searched alone
+    assert images.base_game_name("Elden Ring Nightreign") == ""
+    assert images.base_game_name("Marvel Rivals Season 5.5 update") == "Marvel Rivals"

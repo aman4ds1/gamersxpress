@@ -274,6 +274,35 @@ def hero_failures(hero: Any, public_dir: str | Path | None = None, settings: dic
     return failures
 
 
+#: A season, update or patch after a game's name: "Call of Duty: Modern Warfare 4 Season 1 Reloaded".
+_CONTENT_UPDATE_RE = re.compile(r"\s+(?:Mid-Season|Season|Update|Patch|Battle Pass)\b.*$", re.IGNORECASE)
+
+
+def base_game_name(phrase: object) -> str:
+    """The game a season or update phrase belongs to ("Call of Duty: Modern Warfare 4"), or "".
+
+    Steam and Commons have the game, never "<game> Season 1 Reloaded" (2026-12-02: the
+    Modern Warfare 4 season story found no picture). Only a name of two or more words is
+    returned, so a bare word is never searched on its own.
+    """
+    text = str(phrase or "").strip()
+    match = _CONTENT_UPDATE_RE.search(text)
+    if not match:
+        return ""
+    base = text[: match.start()].strip(" :-–—")
+    return base if len(base.split()) >= 2 else ""
+
+
+def with_base_games(phrases: list[str]) -> list[str]:
+    """``phrases`` with each season/update phrase followed by its game's own name."""
+    result: list[str] = []
+    for phrase in phrases:
+        for item in (phrase, base_game_name(phrase)):
+            if item and item.lower() not in {existing.lower() for existing in result}:
+                result.append(item)
+    return result
+
+
 def add_hero(
     article_path: str | Path,
     file: str | Path,

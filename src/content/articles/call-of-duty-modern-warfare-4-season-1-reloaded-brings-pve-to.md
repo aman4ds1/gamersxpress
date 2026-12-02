@@ -23,6 +23,14 @@ sources:
     url: https://dexerto.com/call-of-duty/dmz-gets-pve-mode-in-modern-warfare-4-season-1-reloaded-3432997/
 image: /covers/call-of-duty-modern-warfare-4-season-1-reloaded-brings-pve-to.webp
 imageAlt: 'GamersXpress cover image for "Call of Duty: Modern Warfare 4 Season 1 Reloaded brings PvE to" with the Gaming News label.'
+hero:
+  src: /images/call-of-duty-modern-warfare-4-season-1-reloaded-brings-pve-to.webp
+  alt: 'Key art for Call of Duty®: Modern Warfare® 4 from its Steam store page'
+  credit: Infinity Ward, Beenox
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/4435490/
+  width: 1600
+  height: 900
 ---
 ## What happened
 

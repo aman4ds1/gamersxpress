@@ -156,7 +156,7 @@ def search_terms(title: str, entities: list[str] | None, limit: int) -> list[str
         if key and key not in seen:
             seen.add(key)
             terms.append(phrase)
-    return terms[:limit]
+    return images_stage.with_base_games(terms)[:limit]
 
 
 def match_game(items: list[dict], title: str, entities: list[str] | None = None) -> dict | None:
