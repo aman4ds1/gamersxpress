@@ -69,6 +69,7 @@ from trafilatura.downloads import DEFAULT_CONFIG as TRAFILATURA_DEFAULT_CONFIG
 
 from cluster import FINGERPRINT_FORMAT, stage_fingerprint, stored_fingerprint
 from ingest import registered_domain
+import official as official_stage
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "gathered"
@@ -527,6 +528,8 @@ def _fetch_one(
         return {**base, "status": "fetch-error", "text": "", "error": str(exc), "final_url": final_url, **_no_body_fields()}
     if not html:
         return {**base, "status": "fetch-error", "text": "", "error": "no response body", "final_url": final_url, **_no_body_fields()}
+    # The publisher trailers a page embeds: the only place official pictures are taken from (official.py).
+    base = {**base, "videos": official_stage.youtube_ids(html)}
     try:
         text = extractor(html)
     except Exception as exc:  # noqa: BLE001 - record, never crash the stage

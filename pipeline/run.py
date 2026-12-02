@@ -62,6 +62,7 @@ import cluster
 import cover as cover_stage
 import commons as commons_stage
 import images as images_stage
+import official as official_stage
 import steam as steam_stage
 import dryrun as dryrun_stage
 import facts as facts_stage
@@ -473,11 +474,18 @@ def _no_image(**_kwargs: Any) -> None:
 
 def find_any_hero(
     *, title: str, entities: list[str], slug: str, public_dir: Path, category: str | None = None,
+    videos: list[str] | None = None, outlets: list[str] | None = None,
 ) -> dict | None:
-    """A picture for the story: Steam key art when it is about a PC game, else a Wikimedia Commons photo of the
+    """A picture for the story: Steam key art when it is about a PC game, else the thumbnail of the
+    publisher's own trailer embedded in a source (official.py), else a Wikimedia Commons photo of the
     product (its category, then a search), else GamersXpress's own picture for the article's category.
     Each photo step is strict and returns None when unsure."""
     hero = steam_stage.find_hero(title=title, entities=entities, slug=slug, public_dir=public_dir)
+    if hero is None and videos:
+        hero = official_stage.find_hero(
+            title=title, entities=entities, slug=slug, public_dir=public_dir,
+            videos=videos, outlets=outlets or [],
+        )
     if hero is None:
         hero = commons_stage.find_hero(
             title=title, entities=entities, slug=slug, public_dir=public_dir, category=category,
@@ -486,6 +494,18 @@ def find_any_hero(
         # no photo of the story: GamersXpress's own picture for its category, so every article has one
         hero = images_stage.default_hero(category=category, slug=slug, public_dir=public_dir)
     return hero
+
+
+def _source_videos(gathered: dict | None) -> list[str]:
+    """The YouTube ids the story's fetched source pages embed, in source order, without repeats."""
+    videos: list[str] = []
+    for source in (gathered or {}).get("sources") or []:
+        if str(source.get("status") or "") != "ok":
+            continue
+        for video in source.get("videos") or []:
+            if video not in videos:
+                videos.append(video)
+    return videos
 
 
 def default_image_fn(dry_run: bool) -> Callable[..., dict | None]:
@@ -1202,6 +1222,8 @@ def run(
                         hero = image_fn(
                             title=seo["title"], entities=list(seo.get("entities") or []), slug=slug,
                             public_dir=cover_staging / "public", category=seo.get("category"),
+                            videos=_source_videos(gathered),
+                            outlets=[str(source.get("name") or "") for source in sources],
                         )
                 except Exception:
                     logger.exception("image lookup failed: the article goes without a picture")

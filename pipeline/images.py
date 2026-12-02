@@ -50,7 +50,7 @@ LICENSE_URL_PREFIX = "https://creativecommons.org/"
 DEFAULTS: dict[str, Any] = {
     "allowed_licenses": [
         "Public domain", "CC0", "CC BY 4.0", "CC BY-SA 4.0", "CC BY 3.0", "CC BY-SA 3.0", "CC BY 2.0",
-        "CC BY-SA 2.0", "Press kit", "Steam store", "Own work", "Licensed",
+        "CC BY-SA 2.0", "Press kit", "Steam store", "Official promotional image", "Own work", "Licensed",
     ],
     "min_width": 800,
     "max_width": 1600,

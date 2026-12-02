@@ -22,6 +22,15 @@ sources:
     url: https://polygon.com/kirby-and-the-world-beyond-nintendo-switch-2-release-date-announced/
 image: /covers/nintendo-announces-kirby-and-the-world-beyond-for-release.webp
 imageAlt: GamersXpress cover image for "Nintendo announces Kirby and the World Beyond for release" with the Nintendo label.
+hero:
+  src: /images/nintendo-announces-kirby-and-the-world-beyond-for-release.webp
+  alt: Official trailer image for Kirby and the World Beyond from Nintendo of America
+  credit: Nintendo of America
+  license: Official promotional image
+  title: Kirby and the World Beyond – Pre-Order Trailer – Nintendo Switch 2
+  sourceUrl: https://www.youtube.com/watch?v=o0PrjF7u8ow
+  width: 1280
+  height: 720
 ---
 ## What happened
 

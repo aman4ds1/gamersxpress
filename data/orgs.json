@@ -21,6 +21,7 @@
     "Konami",
     "Arc System Works",
     {"canonical": "Embark Studios", "aliases": ["Embark"]},
+    {"canonical": "Level-5", "aliases": ["LEVEL5", "LEVEL5ch"]},
     {"canonical": "NVIDIA", "aliases": ["NVIDIA Gaming News", "NVIDIA Newsroom", "NVIDIA Blog"]},
     {"canonical": "AMD", "aliases": ["AMD Newsroom"]},
     {"canonical": "Intel", "aliases": ["Intel Newsroom"]},

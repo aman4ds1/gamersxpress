@@ -138,7 +138,7 @@ test('the privacy page says where fonts and pictures come from and was updated f
   const section = page.slice(page.indexOf('Fonts and pictures'), page.indexOf('Third-party links'));
   assert.match(section.replace(/\s+/g, ' '), /served from gamersxpress\.com itself/);
   assert.match(section.replace(/\s+/g, ' '), /does not contact Google or any other font service/);
-  assert.match(section.replace(/\s+/g, ' '), /Steam store page or Wikimedia Commons, we keep our own copy and credit it/);
+  assert.match(section.replace(/\s+/g, ' '), /Steam store page, the publisher's own trailer or Wikimedia Commons, we keep our own copy and credit it/);
   const updated = /new Date\('(\d{4}-\d{2}-\d{2})'\)/.exec(page)?.[1];
   assert.ok(updated >= '2026-11-10', `privacy page "last updated" is ${updated}`);
 });

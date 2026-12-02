@@ -127,6 +127,25 @@ example), the command shows `?` in their place and carries on.
 If a story about a Steam game has no picture, run the command from step 1 with that article's
 headline and send me the output.
 
+## Automatic official trailer images (owner-approved, 2026-12-02)
+
+When there is no Steam art, the pipeline looks for the **publisher's own trailer** embedded in the
+story's source pages and uses its official YouTube thumbnail, credited to the publisher's channel
+with the license `Official promotional image` and a link to the video. This is the same promotional
+art gaming sites credit as "Image: Nintendo".
+
+- **Only from the publisher.** The channel must be a known organization in `data/orgs.json`
+  (Nintendo, Level-5, Embark Studios, ...) and must not be a news outlet from the source list
+  ("Nintendo Life" is an outlet, "Nintendo of America" is the publisher). A picture from a news
+  site is never used, and the credit always names where the picture really came from.
+- **Only the right game.** The video's title must name the headline's game, every word in order,
+  so a trailer for an earlier or different game is refused.
+- **Only full size.** The 1280x720 thumbnail must exist and pass the normal checks (800 px minimum).
+- **Safe fetching.** Only YouTube's oEmbed record and its thumbnail host are contacted; the source
+  pages themselves are the ones the pipeline already fetched. If anything is unsure, no picture.
+- **Order.** Steam art, then the official trailer image, then Wikimedia Commons, then the category
+  picture.
+
 ## Automatic Wikimedia Commons photos (hardware stories)
 
 When a story in the hardware or tech category names a product that has its own category on

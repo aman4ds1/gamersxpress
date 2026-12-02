@@ -2051,7 +2051,7 @@ def sample_jpeg(width=1600, height=700):
 def image_step(*, license="Steam store", write=True, calls=None, result=True):
     """An image_fn that stages a real picture the way the Steam step does."""
 
-    def image_fn(*, title, entities, slug, public_dir, category=None):
+    def image_fn(*, title, entities, slug, public_dir, category=None, **_sources):
         if calls is not None:
             calls.append({"title": title, "entities": entities, "slug": slug, "public_dir": public_dir, "category": category})
         if not result:
