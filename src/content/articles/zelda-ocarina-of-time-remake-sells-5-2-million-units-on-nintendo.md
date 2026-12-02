@@ -22,6 +22,15 @@ sources:
     url: https://techpowerup.com/354712/zelda-ocarina-of-time-remake-becomes-nintendos-fastest-selling-switch-2-game-at-launch
 image: /covers/zelda-ocarina-of-time-remake-sells-5-2-million-units-on-nintendo.webp
 imageAlt: 'GamersXpress cover image for "Zelda: Ocarina of Time remake sells 5.2 million units on Nintendo" with the Nintendo label.'
+hero:
+  src: /images/zelda-ocarina-of-time-remake-sells-5-2-million-units-on-nintendo.webp
+  alt: 'Official trailer image for Zelda: Ocarina of Time from Nintendo of America'
+  credit: Nintendo of America
+  license: Official promotional image
+  title: 'The Legend of Zelda: Ocarina of Time – The Legend of Zelda 40th Anniversary Direct 9.8.2026'
+  sourceUrl: https://www.youtube.com/watch?v=wuFfiTEr2yc
+  width: 1280
+  height: 720
 ---
 ## What happened
 
