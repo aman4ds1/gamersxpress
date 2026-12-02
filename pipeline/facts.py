@@ -6322,6 +6322,45 @@ def _affiliation_stated_in_evidence(evidence: dict, organization: str, aliases: 
     return _origin_in_text(organization, text, aliases)
 
 
+#: A founder or head of the organization: what makes their press-release words the company's own.
+_LEAD_ROLE = r"(?:co-?founder|founder|ceo|chief executive|president|head|boss|studio head|creative director)"
+_LEAD_VERB = r"(?:founded|co-?founded|formed|heads|runs|leads|started)"
+
+
+def _leadership_stated_in_source(text: object, organization: str, speaker: object, aliases: dict[str, str]) -> bool:
+    """True when the source text says the speaker founded, heads or leads ``organization``.
+
+    2026-12-02: Absurd Ventures announced its second game through a press release quoting its
+    founder, Dan Houser. Each outlet stated the link elsewhere in its article ("Absurd Ventures,
+    the company founded by ... Dan Houser"; "Dan Houser and Lazlow Jones ... formed Absurd
+    Ventures"), never inside the quoted sentence, so the studio's own announcement was held as
+    a one-person relayed report. Only the same sentence counts, and a "former" or "ex-" role
+    never does.
+    """
+    body = _normalize_evidence(text).replace("’", "'")
+    org_names = {name for name in _origin_names(organization, aliases) if name}
+    full = _normalize_evidence(_origin_display(speaker) or speaker)
+    if not body or not org_names or len(full.split()) < 2:
+        return False
+    person = rf"(?:{re.escape(full)}|{re.escape(full.split()[-1])})"
+    who = re.escape(full)
+    for sentence in re.split(r"(?<=[.!?])\s+", body):
+        for org in org_names:
+            name = re.escape(org)
+            patterns = (
+                rf"(?<![a-z0-9]){name}, the (?:company|studio|developer|publisher)[^.]{{0,40}}? (?:founded|co-?founded|led|run|headed) by [^.]{{0,80}}?{person}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){who}(?: and [^.]{{0,40}}?)?[^.]{{0,60}}? {_LEAD_VERB} {name}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){who}, (?:the )?{_LEAD_ROLE} (?:of|at) {name}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){name}(?:'s)? {_LEAD_ROLE} {who}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){who}'s (?:company|studio) {name}(?![a-z0-9])",
+            )
+            for pattern in patterns:
+                match = re.search(pattern, sentence)
+                if match and not _FORMER_RE.search(match.group(0)):
+                    return True
+    return False
+
+
 #: What one source may confirm on its own (``sources[].trusted_for`` in config.yaml,
 #: docs/PLAN.md stage 6, owner-requested 2026-12-02). Tier 1 stays the companies' own
 #: sites: a trusted outlet confirms only its own first-hand work, never what it relays.
@@ -6539,7 +6578,10 @@ def evidence_confirmation(
         speaks_for_org = bool(
             speaker_type == "person"
             and affiliated_org
-            and _affiliation_stated_in_evidence(evidence, affiliated_org, aliases)
+            and (
+                _affiliation_stated_in_evidence(evidence, affiliated_org, aliases)
+                or _leadership_stated_in_source(source.get("text"), affiliated_org, speaker, aliases)
+            )
         )
         resolved.append(
             (

@@ -8671,3 +8671,34 @@ def test_layout_never_credits_the_wrong_person():
     # Outlet prose around the quote is not a pure quotation paragraph, so it is not a lead-in.
     prose = "Janick Neveu designed the killer.\nThe studio thinks \"an emote system\" fits Art, sources say nothing more.\n"
     assert facts.verify_evidence(_unattributed("an emote system", "Janick Neveu"), prose)["ok"] is False
+
+
+def _founder_claim(url):
+    quote = "we've always enjoyed stories about misfits, houser said in a press release."
+    return {
+        "claim": "Absurd Ventures announced a new open-world game", "source_url": url, "speaker": "Dan Houser",
+        "origin": "Dan Houser", "affiliation": "Absurd Ventures", "speaker_type": "person", "kind": "confirmed",
+        "quote": quote, "attribution_quote": "houser said in a press release",
+        "evidence": {"ok": True, "quote_found": True, "quote": quote, "attribution_quote": "houser said in a press release"},
+    }
+
+
+def test_a_founders_press_release_counts_as_the_companys_own_announcement():
+    # 2026-12-02: Absurd Ventures' announcement, quoted through its founder, was held as a relayed report.
+    texts = {
+        "https://eurogamer.net/a": "Absurd Ventures, the company founded by Rockstar Games co-founder Dan Houser, has announced a second triple-A game.",
+        "https://kotaku.com/b": "Grand Theft Auto veterans Dan Houser and Lazlow Jones left Rockstar Games and later formed Absurd Ventures back in 2021.",
+    }
+    by_url = {
+        facts._source_url_key(url): {"source_name": name, "link": url, "owner": owner, "tier": 2, "text": text}
+        for (url, text), name, owner in zip(texts.items(), ["Eurogamer", "Kotaku"], ["ign entertainment", "keleops"])
+    }
+    result = facts.evidence_confirmation([_founder_claim(url) for url in texts], by_url, aliases={})
+    assert result["rule"] == "first-party" and result["first_party_organizations"] == ["absurd ventures"]
+
+
+def test_a_former_role_never_makes_the_person_speak_for_the_company():
+    text = "Dan Houser, the former head of Rockstar Games, spoke about the industry."
+    assert not facts._leadership_stated_in_source(text, "Rockstar Games", "Dan Houser", {})
+    assert facts._leadership_stated_in_source("Rockstar Games boss Dan Houser said it.", "Rockstar Games", "Dan Houser", {})
+    assert not facts._leadership_stated_in_source("Dan Houser played Rockstar Games titles.", "Rockstar Games", "Dan Houser", {})
