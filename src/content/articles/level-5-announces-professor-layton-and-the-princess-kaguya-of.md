@@ -18,6 +18,14 @@ sources:
     url: https://polygon.com/professor-layton-princess-kaguya-tsukiyomi-level-5-announces-title-in-japan/
 image: /covers/level-5-announces-professor-layton-and-the-princess-kaguya-of.webp
 imageAlt: GamersXpress cover image for "Level-5 announces Professor Layton and the Princess Kaguya of" with the Gaming News label.
+hero:
+  src: /images/level-5-announces-professor-layton-and-the-princess-kaguya-of.webp
+  alt: 'Official key art for Professor Layton and the Princess Kaguya: a figure on an arched bridge under a full moon above a lantern-lit city'
+  credit: Level-5 (via GoNintendo)
+  license: Official promotional image
+  title: Professor Layton and the Princess Kaguya key art
+  width: 1600
+  height: 900
 ---
 ## What happened
 
