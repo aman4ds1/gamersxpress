@@ -209,39 +209,41 @@
 /* Featured story's Read More button.
    From Uiverse.io by mobinkakei - https://uiverse.io/mobinkakei/cold-bat-89
    MIT License, Copyright (c) mobinkakei (Mobeen)
-   Class names are prefixed gx-cta to avoid collisions. Resized, and recoloured to the site's metals:
-   a gold face on a silver under-block in light mode, the reverse in dark mode. */
+   Class names are prefixed gx-cta to avoid collisions. Resized and recoloured to the site's metals: a bright matte gold face on a
+   shiny silver under-block in light mode, shiny silver on shiny gold in dark mode. The face and the under-block are the
+   ::before and ::after layers (a box-shadow cannot hold a gradient); the button itself stays transparent so both sit
+   under its text. */
 .gx-cta {
-  --cta-face: linear-gradient(135deg, #8a6a1f 0%, #e9c766 22%, #fff1b8 40%, #d4a63a 58%, #a87b1c 78%, #f0d27a 100%);
-  --cta-under: #a9aeb6;
-  --cta-under-hover: #d5d9df;
+  --cta-face: linear-gradient(160deg, #fbe397 0%, #f4d676 50%, #e8c764 100%);
+  --cta-under: linear-gradient(135deg, #8e939b 0%, #f4f6f8 25%, #9fa4ac 45%, #ffffff 60%, #878c94 80%, #e3e6ea 100%);
   --cta-ink: #2b1d00;
   --cta-glint: #fff8dc;
 }
 :root[data-theme='dark'] .gx-cta {
   --cta-face: linear-gradient(135deg, #7d828a 0%, #e6e9ee 22%, #ffffff 40%, #b7bcc4 58%, #8c929b 78%, #dfe3e8 100%);
-  --cta-under: #b8860b;
-  --cta-under-hover: #e9c766;
+  --cta-under: linear-gradient(135deg, #8a6a1f 0%, #ffe9a3 25%, #b8862b 45%, #fff3c4 60%, #9c7420 80%, #f0d27a 100%);
   --cta-ink: #15171b;
-  --cta-glint: #b8860b;
+  --cta-glint: #fff3c4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .gx-cta {
     --cta-face: linear-gradient(135deg, #7d828a 0%, #e6e9ee 22%, #ffffff 40%, #b7bcc4 58%, #8c929b 78%, #dfe3e8 100%);
-    --cta-under: #b8860b;
-    --cta-under-hover: #e9c766;
+    --cta-under: linear-gradient(135deg, #8a6a1f 0%, #ffe9a3 25%, #b8862b 45%, #fff3c4 60%, #9c7420 80%, #f0d27a 100%);
     --cta-ink: #15171b;
-    --cta-glint: #b8860b;
+    --cta-glint: #fff3c4;
   }
 }
-.gx-cta { display: flex; padding: 8px 24px; text-decoration: none; font-size: 18px; font-weight: 700; color: var(--cta-ink); background: var(--cta-face); transition: 1s; box-shadow: 5px 5px 0 var(--cta-under); transform: skewX(-15deg); border: none; cursor: pointer; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.gx-cta { display: flex; align-items: center; justify-content: center; padding: 8px 14px 8px 22px; text-decoration: none; font-size: 16px; line-height: 1.2; font-weight: 700; color: var(--cta-ink); background: transparent; border-radius: 999px; border: none; cursor: pointer; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3); }
+.gx-cta::before, .gx-cta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.gx-cta::before { z-index: -1; background: var(--cta-face); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.gx-cta::after { z-index: -2; background: var(--cta-under); transform: translate(5px, 5px); transition: transform 1s, filter 1s; }
 .gx-cta:focus { outline: none; }
-.gx-cta:hover { transition: 0.5s; box-shadow: 8px 8px 0 var(--cta-under-hover); }
+.gx-cta:hover::after { transition: transform 0.5s, filter 0.5s; transform: translate(8px, 8px); filter: brightness(1.12); }
 .gx-cta .gx-cta-arrows { transition: 0.5s; margin-right: 0px; }
 .gx-cta:hover .gx-cta-arrows { transition: 0.5s; margin-right: 34px; }
-.gx-cta-label { transform: skewX(15deg); }
-.gx-cta-arrows { width: 15px; margin-left: 22px; position: relative; top: 12%; }
-.gx-cta-arrows svg { width: 38px; height: 15px; }
+
+.gx-cta-arrows { display: flex; align-items: center; width: 15px; margin-left: 8px; }
+.gx-cta-arrows svg { display: block; width: 38px; height: 15px; }
 .gx-cta-arrows path { fill: var(--cta-ink); }
 .gx-cta-a1 { transition: 0.4s; transform: translateX(-60%); }
 .gx-cta-a2 { transition: 0.5s; transform: translateX(-30%); }
