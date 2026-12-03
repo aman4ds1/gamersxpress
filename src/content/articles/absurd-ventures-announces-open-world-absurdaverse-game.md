@@ -22,6 +22,14 @@ sources:
     url: https://pcgamesn.com/grand-theft-auto-v/dan-houser-absurdaverse-game-smilegate
 image: /covers/absurd-ventures-announces-open-world-absurdaverse-game.webp
 imageAlt: GamersXpress cover image for "Absurd Ventures announces open-world Absurdaverse game" with the Gaming News label.
+hero:
+  src: /images/absurd-ventures-announces-open-world-absurdaverse-game.webp
+  alt: Official Absurdaverse character line-up from Absurd Ventures, with the Absurdaverse logo in the middle
+  credit: Absurd Ventures
+  license: Official promotional image
+  sourceUrl: https://www.absurdventures.com/absurdaverse
+  width: 1600
+  height: 900
 ---
 ## What happened
 

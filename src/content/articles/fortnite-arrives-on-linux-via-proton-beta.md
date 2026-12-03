@@ -21,6 +21,13 @@ sources:
     url: https://theverge.com/tech/1048679/epic-games-fortnite-linux-proton-anti-cheat
 image: /covers/fortnite-arrives-on-linux-via-proton-beta.webp
 imageAlt: GamersXpress cover image for "Fortnite arrives on linux via proton beta" with the Gaming News label.
+hero:
+  src: /images/fortnite-arrives-on-linux-via-proton-beta.webp
+  alt: Official Fortnite key art from Epic Games, with the Fortnite logo surrounded by the season's characters
+  credit: Epic Games (One Piece characters © Eiichiro Oda/Shueisha, Toei Animation)
+  license: Official promotional image
+  width: 1600
+  height: 900
 ---
 ## What happened
 
