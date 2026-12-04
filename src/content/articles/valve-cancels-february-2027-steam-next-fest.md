@@ -17,6 +17,13 @@ sources:
     url: https://pcgamer.com/software/ai/valve-cancels-steam-next-fest-planned-for-february-because-of-substantial-increase-in-games-on-the-platform-makes-no-mention-of-where-theyre-all-coming-from/
 image: /covers/valve-cancels-february-2027-steam-next-fest.webp
 imageAlt: GamersXpress cover image for "Valve cancels February 2027 Steam Next Fest" with the Gaming News label.
+hero:
+  src: /images/valve-cancels-february-2027-steam-next-fest.webp
+  alt: GamersXpress illustration for Gaming News coverage
+  credit: GamersXpress
+  license: Own work
+  width: 1200
+  height: 675
 ---
 ## What happened
 

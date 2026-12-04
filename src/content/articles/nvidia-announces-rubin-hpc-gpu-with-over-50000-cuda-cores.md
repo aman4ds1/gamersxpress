@@ -19,6 +19,13 @@ sources:
     url: https://blogs.nvidia.com/blog/rubin-hpc/
 image: /covers/nvidia-announces-rubin-hpc-gpu-with-over-50000-cuda-cores.webp
 imageAlt: GamersXpress cover image for "NVIDIA announces Rubin HPC GPU with over 50000 CUDA cores" with the Hardware label.
+hero:
+  src: /images/nvidia-announces-rubin-hpc-gpu-with-over-50000-cuda-cores.webp
+  alt: GamersXpress illustration for Hardware coverage
+  credit: GamersXpress
+  license: Own work
+  width: 1200
+  height: 675
 ---
 ## What happened
 

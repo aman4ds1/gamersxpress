@@ -22,6 +22,14 @@ sources:
     url: https://pcgamer.com/games/fps/id-software-co-director-says-the-doom-developer-is-working-more-closely-with-machinegames-than-ever-after-xbox-laid-off-about-half-of-our-studio/
 image: /covers/microsoft-announces-wolfenstein-3-and-updates.webp
 imageAlt: GamersXpress cover image for "Microsoft announces Wolfenstein 3 and updates" with the Gaming News label.
+hero:
+  src: /images/microsoft-announces-wolfenstein-3-and-updates.webp
+  alt: 'A firefight in Wolfenstein II: The New Colossus, the earlier game in the series, from its Steam store page'
+  credit: MachineGames
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/612880/
+  width: 1440
+  height: 810
 ---
 ## What happened
 

@@ -20,6 +20,14 @@ sources:
     url: https://kotaku.com/activision-reveals-new-studio-making-the-next-halo-game-2001003324
 image: /covers/activision-reveals-methodical-games-is-making-the-next-halo-game.webp
 imageAlt: GamersXpress cover image for "Activision reveals Methodical Games is making the next Halo game" with the Gaming News label.
+hero:
+  src: /images/activision-reveals-methodical-games-is-making-the-next-halo-game.webp
+  alt: 'A Halo ring in orbit, key art for Halo: The Master Chief Collection from its Steam store page'
+  credit: 343 Industries, Splash Damage
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/976730/
+  width: 1600
+  height: 517
 ---
 ## What happened
 
