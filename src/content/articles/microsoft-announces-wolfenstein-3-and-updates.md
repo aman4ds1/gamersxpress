@@ -24,12 +24,12 @@ image: /covers/microsoft-announces-wolfenstein-3-and-updates.webp
 imageAlt: GamersXpress cover image for "Microsoft announces Wolfenstein 3 and updates" with the Gaming News label.
 hero:
   src: /images/microsoft-announces-wolfenstein-3-and-updates.webp
-  alt: 'Key art for Wolfenstein: The New Order, an earlier game in the series, from its Steam store page'
-  credit: MachineGames
-  license: Steam store
-  sourceUrl: https://store.steampowered.com/app/201810/
+  alt: 'B.J. Blazkowicz in official art for Wolfenstein: The New Order, an earlier game in the series'
+  credit: MachineGames / Bethesda Softworks
+  license: Official promotional image
+  sourceUrl: https://warfarehistorynetwork.com/wp-content/uploads/2022/05/wolfenstein_the_new_order_game-1920x1080-1.jpg
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 
