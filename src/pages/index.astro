@@ -5,8 +5,8 @@ import HeroStory from '../components/HeroStory.astro';
 import SideStory from '../components/SideStory.astro';
 import MostCovered from '../components/MostCovered.astro';
 import TopicStrip from '../components/TopicStrip.astro';
-import { sortedArticles, topicCounts } from '../data/articles';
-import type { Category } from '../data/categories';
+import { PLATFORM_SLUGS, inCategory, sortedArticles, topicCounts } from '../data/articles';
+import { CATEGORIES, type Category } from '../data/categories';
 
 // Everything on this page comes from the published articles, newest first; no story appears twice.
 const all = await sortedArticles();
@@ -16,9 +16,13 @@ const topImageClass = top?.data.hero && top.data.hero.width / top.data.hero.heig
 const side = all.slice(1, 4);
 // The Latest News grid continues after the featured stories; with few articles it shows what is left.
 const latest = all.slice(1 + side.length, 1 + side.length + 6);
-const topics = topicCounts(all).slice(0, 5);
+// Platforms have their own nav pages, so the list shows games, studios and companies instead.
+// "Game" is a word the entity extractor sometimes keeps, not a topic.
+const topics = topicCounts(all)
+  .filter((topic) => !PLATFORM_SLUGS.has(topic.slug) && !['game', 'games'].includes(topic.slug))
+  .slice(0, 5);
 const counts: Partial<Record<Category, number>> = {};
-for (const article of all) counts[article.data.category] = (counts[article.data.category] ?? 0) + 1;
+for (const category of CATEGORIES) counts[category] = all.filter((article) => inCategory(article, category)).length;
 ---
 
 <BaseLayout title="GamersXpress | Gaming News, Hardware & Esports">

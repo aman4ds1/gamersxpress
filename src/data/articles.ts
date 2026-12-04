@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import type { Category } from './categories';
+import { PLATFORM_TOPICS, type Category } from './categories';
 import { entitySlug } from './entities';
 
 export type Article = CollectionEntry<'articles'>;
@@ -74,12 +74,16 @@ export function topicCounts(articles: Article[]): TopicCount[] {
 
 /**
  * One picture per topic for a list of topics, each from a different article where possible: the newest article of
- * the topic that has its own picture and was not used by an earlier topic. `articles` of each topic are newest first.
+ * the topic that has its own picture, was not used by an earlier topic and, when one does, names the topic in its
+ * title. `articles` of each topic are newest first.
  */
 export function distinctThumbnails(topics: TopicCount[]): CardImage[] {
   const used = new Set<string>();
-  return topics.map(({ articles }) => {
+  return topics.map(({ entity, articles }) => {
+    // A story whose title names the topic first: the Zelda story mentions Sony, but its picture is not Sony's.
+    const named = (article: Article) => article.data.title.toLowerCase().includes(entity.toLowerCase());
     const pick =
+      articles.find((article) => named(article) && article.data.hero && !used.has(article.id)) ??
       articles.find((article) => article.data.hero && !used.has(article.id)) ??
       articles.find((article) => !used.has(article.id)) ??
       articles[0];
@@ -114,4 +118,17 @@ export function relatedArticles(article: Article, articles: Article[], n = 3): A
     if (!picked.includes(other)) picked.push(other);
   }
   return picked;
+}
+
+const platformSlugs = new Map(
+  Object.entries(PLATFORM_TOPICS).map(([category, names]) => [category, new Set(names.map(entitySlug))]),
+);
+/** Slugs of every platform topic: they have nav pages, so "Most covered" leaves them out. */
+export const PLATFORM_SLUGS = new Set([...platformSlugs.values()].flatMap((slugs) => [...slugs]));
+
+/** True when `article` belongs on `category`'s page: filed under it, or about one of its platforms. */
+export function inCategory(article: Article, category: Category): boolean {
+  if (article.data.category === category) return true;
+  const slugs = platformSlugs.get(category);
+  return Boolean(slugs && article.data.entities.some((entity) => slugs.has(entitySlug(entity))));
 }
