@@ -8,6 +8,7 @@ the model receives.
 |---|---|---|
 | `writer.md` | `writer` | `pipeline/write.py` |
 | `writer-repair.md` | `writer` (repair pass) | `pipeline/write.py` |
+| `editor.md` | `writer` (editor pass, after the writer and before the verifier) | `pipeline/write.py`, `pipeline/run.py` |
 
 `verify.py` (verifier) and `facts.py` (fast role) still carry short system
 instructions inline; they move here when they grow enough to need review.

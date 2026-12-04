@@ -1223,6 +1223,15 @@ relevance:
 # environment; the daily cap reads DAILY_CAP (falling back to this default).
 # PUBLISH_MODE must be "draft" or "auto"; the workflow decides whether the
 # working-tree changes are committed to main or opened as a pull request.
+# Editor pass (owner-approved 2026-12-04, docs/PLAN.md stage 7). After the writer, one more writer-role
+# call (prompts/editor.md) copy-edits the draft: repeated facts, split names, awkward wording, speakers
+# nobody introduced, unsupported commentary. The verifier checks the edited text. Code (write.validate_edit)
+# refuses an edit that changed the front matter or added a number, name or quotation, and an edit from a
+# different model family than the draft is refused too; a refused edit keeps the draft. About one more
+# Haiku call per article (roughly $0.004).
+editor:
+  enabled: true
+
 safety:
   daily_cap: 4
   publish_modes: [draft, auto]

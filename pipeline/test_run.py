@@ -2407,3 +2407,69 @@ def test_title_only_pages_never_count_alone_and_only_official_ones_count_at_all(
     failed = _gathered_source("https://news.xbox.com/y", 1, "no_body", status="fetch-error")
     disabled = _gathered_source("https://news.xbox.com/z", 1, "no_body", status="skipped", fetchable=False)
     assert run_module._readiness_source_count({"sources": [body, failed, disabled]}) == 1
+
+
+# --- editor pass (owner-approved 2026-12-04) -----------------------------------------------------------------
+
+_EDIT_FRONT = "---\ntitle: T\n---\n"
+_EDIT_DRAFT = _EDIT_FRONT + "Acme revealed the Widget on May 2. Acme revealed the Widget on May 2, it said. " * 3
+
+
+def _writer_generation(family="anthropic", value=_EDIT_DRAFT):
+    return providers.Generation(role="writer", provider="p", model="m", family=family, value=value)
+
+
+def _run_edit(edit_fn):
+    state = providers.RunState()
+    writer = _writer_generation()
+    state.record(writer)
+    text, report = run_module._edit_draft(
+        _EDIT_DRAFT, {}, writer, run_state=state, generate=None, edit_fn=edit_fn
+    )
+    return text, report, state
+
+
+def test_a_clean_edit_from_the_writers_family_is_used():
+    edited = _EDIT_FRONT + "Acme revealed the Widget on May 2, it said. " * 5
+
+    def edit_fn(draft, facts, *, run_state, generate):
+        generation = _writer_generation(value=edited)
+        run_state.record(generation)
+        return generation
+
+    text, report, state = _run_edit(edit_fn)
+    assert text == edited and report["applied"] is True and report["changed"] is True
+    assert state.writer_family == "anthropic"
+
+
+def test_an_edit_from_another_family_is_refused_and_the_writer_family_restored():
+    def edit_fn(draft, facts, *, run_state, generate):
+        generation = _writer_generation(family="google", value=_EDIT_DRAFT)
+        run_state.record(generation)
+        return generation
+
+    text, report, state = _run_edit(edit_fn)
+    assert text == _EDIT_DRAFT and report["applied"] is False and "family" in report["reason"]
+    # The verifier must still avoid the family that wrote the text it checks.
+    assert state.writer_family == "anthropic"
+
+
+def test_a_failed_or_refused_edit_keeps_the_draft():
+    def broken(draft, facts, *, run_state, generate):
+        raise providers.SkipRun("every writer provider is down")
+
+    text, report, _state = _run_edit(broken)
+    assert text == _EDIT_DRAFT and report["applied"] is False
+
+    def adds_a_number(draft, facts, *, run_state, generate):
+        generation = _writer_generation(value=_EDIT_DRAFT.replace("May 2", "May 3"))
+        run_state.record(generation)
+        return generation
+
+    text, report, _state = _run_edit(adds_a_number)
+    assert text == _EDIT_DRAFT and "added numbers" in report["reason"]
+
+
+def test_the_editor_is_switched_on_in_config():
+    config = yaml.safe_load((Path(run_module.__file__).parent / "config.yaml").read_text(encoding="utf-8"))
+    assert config["editor"]["enabled"] is True

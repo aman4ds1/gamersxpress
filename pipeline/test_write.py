@@ -1362,3 +1362,71 @@ def test_an_article_with_nothing_to_delete_comes_back_exactly_as_it_was_even_wit
     messy = "---\ntitle: T\n---\n\n\n## Heading\n\nA soft-wrapped paragraph that\ncontinues here. A second sentence.   Third one.\n\n\n\nAnother paragraph.\n\n- item one\n- item two"
     assert write_module.delete_flagged_sentences(messy, ["Nothing like this sentence appears"]) == (messy, [])
     assert write_module.delete_flagged_sentences(messy, ["A heading that is not there"]) == (messy, [])
+
+
+# --- editor pass (owner-approved 2026-12-04) -----------------------------------------------------------------
+
+EDIT_TAIL = (
+    "Methodical Games is based in Raleigh, North Carolina, and is led by Respawn Entertainment veteran Frank Gigliotti.",
+    "Its LinkedIn page lists 18 associated members, though it is unclear how many people work at the studio.",
+    "The reins of the Halo franchise were handed to Activision following Xbox layoffs that hit Halo Studios.",
+)
+EDIT_DRAFT = repair_article(
+    *EDIT_TAIL,
+    "Activision has revealed a new studio making the next Halo game.",
+    "The studio is Methodical Games, which Activision formed in 2022.",
+    "Activision revealed the studio on December 3, 2026.",
+    "Members of the studio have worked on Titanfall and Apex Legends.",
+    "This might help the series win back fans.",
+)
+EDIT_GOOD = repair_article(
+    *EDIT_TAIL,
+    "On December 3, 2026, Activision revealed that Methodical Games is making the next Halo game.",
+    "Activision formed the studio in 2022.",
+    "Members of the studio have worked on Titanfall and Apex Legends.",
+)
+
+
+def test_an_edit_that_merges_repeats_and_drops_commentary_is_accepted():
+    # The Halo article of 2026-12-03, fixed by hand in dbe024f, is what the editor pass is for.
+    assert write_module.validate_edit(EDIT_DRAFT, EDIT_GOOD) == []
+    assert write_module.validate_edit(EDIT_DRAFT, EDIT_DRAFT) == []
+
+
+@pytest.mark.parametrize(
+    "edited, problem",
+    [
+        (EDIT_GOOD.replace("in 2022", "in 2021"), "added numbers"),
+        (EDIT_GOOD.replace("Apex Legends", "Apex Legends and Call of Duty"), "added names"),
+        (EDIT_GOOD.replace("Synthetic title", "A new title"), "front matter"),
+        (repair_article("Activision revealed that Methodical Games is making the next Halo game."), "kept"),
+        (repair_article(*EDIT_TAIL[:2]), "kept"),
+        (EDIT_GOOD + "\nActivision said \"the next Halo is in good hands\" today.", "quotation"),
+        (EDIT_GOOD + "\n## Facts sheet\n\nF1: Activision formed the studio in 2022.", "leaked"),
+        ("", "empty"),
+    ],
+)
+def test_an_edit_that_adds_or_changes_too_much_is_refused(edited, problem):
+    problems = write_module.validate_edit(EDIT_DRAFT, edited)
+    assert any(problem in item for item in problems), problems
+
+
+def test_an_edit_may_not_pad_the_article():
+    padded = EDIT_DRAFT + "\nMembers of the studio have also worked on many other games over many years."
+    assert any("grew the body" in item for item in write_module.validate_edit(EDIT_DRAFT, padded))
+
+
+def test_the_editor_prompt_carries_the_draft_and_numbered_facts_but_no_source_prose():
+    sheet = facts_sheet()
+    prompt = write_module.build_edit_prompt(EDIT_DRAFT, sheet)
+    assert "Methodical Games" in prompt and "F1" in prompt
+    assert "{{article}}" not in prompt and "{{facts_sheet}}" not in prompt
+    with pytest.raises(write_module.WriterInputError):
+        write_module.build_edit_prompt(EDIT_DRAFT, {**sheet, "sources": [{"text": "prose"}]})
+
+
+def test_the_editor_prompt_forbids_new_facts_and_keeps_speakers_and_hedges():
+    text = write_module.DEFAULT_EDITOR_PROMPT_PATH.read_text(encoding="utf-8")
+    for rule in ("Add no fact", "Keep every speaker and every hedge", "Copy the front matter exactly",
+                 "Keep the reference material out"):
+        assert rule in text

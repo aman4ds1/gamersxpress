@@ -1057,3 +1057,115 @@ __all__ = [
     "write",
     "writer_view",
 ]
+
+# --- editor pass (owner-approved 2026-12-04, docs/PLAN.md stage 7) ----------------------------------------
+#
+# After the writer and before the verifier, one more writer-role call copy-edits the draft: repeated facts,
+# split names, awkward wording, speakers nobody introduced, unsupported commentary. The verifier then checks
+# the edited text, so an edit cannot publish a claim the facts do not support. Code below refuses an edit
+# that changed the front matter, added a number, a name or a quotation, kept too little or grew the article;
+# a refused or failed edit leaves the writer's draft exactly as it was. The edit never fails a run.
+
+DEFAULT_EDITOR_PROMPT_PATH = PROJECT_ROOT / "prompts" / "editor.md"
+
+#: An edit keeps at least this share of the draft's body words: it removes repetition, not content.
+EDIT_MIN_KEPT_SHARE = 0.7
+#: An edit may grow the body by at most this share: it tightens, never pads.
+EDIT_MAX_GROWTH_SHARE = 0.05
+
+_EDIT_NUMBER_RE = re.compile(r"\d+(?:[.,:]\d+)*")
+_EDIT_QUOTE_RE = re.compile(r"[\"“]([^\"“”]{3,})[\"”]")
+_EDIT_WORD_RE = re.compile(r"[A-Za-z][\w'’&-]*")
+
+
+def build_edit_prompt(
+    article: str,
+    facts: Any,
+    *,
+    template: str | None = None,
+    template_path: str | Path = DEFAULT_EDITOR_PROMPT_PATH,
+) -> str:
+    """The editor prompt: the draft and the numbered facts the writer used, never source prose."""
+    _reject_source_prose(facts, "facts")
+    if template is None:
+        template = load_template(template_path)
+    for token in (ARTICLE_TOKEN, FACTS_SHEET_TOKEN):
+        if token not in template:
+            raise ValueError(f"editor prompt template has no {token} placeholder: {template_path}")
+    sheet = _numbered_facts(writer_view(facts))
+    # Substitute the article last so its own text is never rescanned for tokens.
+    return template.replace(FACTS_SHEET_TOKEN, sheet).replace(ARTICLE_TOKEN, str(article or ""))
+
+
+def edit(
+    article: str,
+    facts: Any,
+    *,
+    run_state: RunState,
+    prompt: str | None = None,
+    generate: Callable[..., Generation] = default_generate,
+    prompt_path: str | Path = DEFAULT_EDITOR_PROMPT_PATH,
+    **kwargs: Any,
+) -> Generation:
+    """Ask the writer role once to copy-edit ``article``; check the result with :func:`validate_edit`."""
+    if prompt is None:
+        prompt = build_edit_prompt(article, facts, template_path=prompt_path)
+    return generate("writer", prompt, run_state=run_state, **kwargs)
+
+
+def _front_matter_block(text: str) -> str:
+    body = _body_of_article(text)
+    return _norm(text[: len(text) - len(body)])
+
+
+def _edit_words(text: str) -> list[str]:
+    return _EDIT_WORD_RE.findall(text)
+
+
+def _proper_names(text: str) -> set[str]:
+    """Folded capitalized words that do not open a sentence or a heading: the names a text uses."""
+    names: set[str] = set()
+    for line in text.splitlines():
+        line = _HEADING_LINE_RE.sub("", _LIST_ITEM_LINE_RE.sub("", line))
+        for sentence in _sentences(line):
+            for word in _edit_words(sentence)[1:]:
+                if word[0].isupper():
+                    names.add(_fold(word))
+    return names
+
+
+def validate_edit(original: str, edited: str, facts: Any = None) -> list[str]:
+    """Every reason to refuse an editor's output; an empty list means the edit may be verified.
+
+    The edit must keep the front matter exactly, start its body the same way (no fence, no ``#``), add no
+    number, no name the draft does not use and no quotation the draft does not hold word for word, keep at
+    least :data:`EDIT_MIN_KEPT_SHARE` of the body's words, grow it by at most :data:`EDIT_MAX_GROWTH_SHARE`,
+    and leak none of the facts sheet. ``facts`` is unused today; it is accepted so a later check can compare
+    against the sheet without changing callers.
+    """
+    problems: list[str] = []
+    original, edited = str(original or ""), str(edited or "")
+    if not edited.strip():
+        return ["edit is empty"]
+    if _front_matter_block(original) != _front_matter_block(edited):
+        problems.append("edit changed the front matter")
+    before, after = _body_of_article(original), _body_of_article(edited)
+    if after.lstrip().startswith(("```", "# ")):
+        problems.append("edit body opens with a code fence or an H1")
+    words_before, words_after = len(_edit_words(before)), len(_edit_words(after))
+    if words_before and words_after < words_before * EDIT_MIN_KEPT_SHARE:
+        problems.append(f"edit kept {words_after} of {words_before} words")
+    if words_before and words_after > words_before * (1 + EDIT_MAX_GROWTH_SHARE):
+        problems.append(f"edit grew the body from {words_before} to {words_after} words")
+    new_numbers = sorted(set(_EDIT_NUMBER_RE.findall(after)) - set(_EDIT_NUMBER_RE.findall(before)))
+    if new_numbers:
+        problems.append(f"edit added numbers: {new_numbers}")
+    folded_before = _fold(before)
+    new_names = sorted(name for name in _proper_names(after) - _proper_names(before) if name not in folded_before)
+    if new_names:
+        problems.append(f"edit added names: {new_names}")
+    for quote in _EDIT_QUOTE_RE.findall(after):
+        if _fold(quote) not in folded_before:
+            problems.append(f"edit changed or added a quotation: {quote[:80]!r}")
+    problems.extend(f"edit leaked the facts sheet: {leak}" for leak in find_leaks(after))
+    return problems

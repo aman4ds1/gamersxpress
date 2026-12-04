@@ -550,6 +550,48 @@ def _article_records(articles_dir: Path) -> list[dict]:
     return records
 
 
+def _edit_draft(
+    draft: str,
+    facts: dict,
+    writer: Generation,
+    *,
+    run_state: RunState,
+    generate: Callable[..., Generation],
+    edit_fn: Callable[..., Generation],
+) -> tuple[str, dict]:
+    """The editor pass (docs/PLAN.md stage 7): the edited draft when it passes, else ``draft`` unchanged.
+
+    Returns ``(text, report)``. The edit is kept only when it came from the writer's own model family (so
+    the verifier's independence is unchanged) and :func:`write.validate_edit` finds nothing wrong. Any
+    provider error, a different family or a refused edit keeps the writer's draft and its family on
+    ``run_state``; the editor never fails a run.
+    """
+    try:
+        generation = edit_fn(draft, facts, run_state=run_state, generate=generate)
+    except Exception as exc:  # noqa: BLE001 - an optional polish step must never end the run
+        logger.warning("editor pass skipped (the draft is kept): %s", exc)
+        run_state.generations["writer"] = writer
+        return draft, {"applied": False, "reason": f"editor call failed: {exc}"}
+    report = {"model": generation.model, "family": generation.family}
+    if generation.family != writer.family:
+        run_state.generations["writer"] = writer
+        logger.warning(
+            "editor pass refused (the draft is kept): family %s differs from the writer's %s",
+            generation.family, writer.family,
+        )
+        return draft, {**report, "applied": False, "reason": "different model family"}
+    edited = str(generation.value or "")
+    problems = write_stage.validate_edit(draft, edited, facts)
+    if problems:
+        run_state.generations["writer"] = writer
+        logger.warning("editor pass refused (the draft is kept): %s", "; ".join(problems))
+        return draft, {**report, "applied": False, "reason": "; ".join(problems)}
+    changed = write_stage._norm(edited) != write_stage._norm(draft)
+    logger.info("editor pass %s", "applied" if changed else "made no change")
+    return edited, {**report, "applied": True, "changed": changed,
+                    "draft_chars": len(draft), "edited_chars": len(edited)}
+
+
 # --- the run -----------------------------------------------------------------
 
 
@@ -568,6 +610,7 @@ def run(
     facts_fn: Callable[..., dict] | None = None,
     write_fn: Callable[..., Generation] | None = None,
     repair_fn: Callable[..., Generation] | None = None,
+    edit_fn: Callable[..., Generation] | None = None,
     verify_fn: Callable[..., Any] | None = None,
     seo_fn: Callable[..., dict] | None = None,
     link_fn: Callable[..., Any] | None = None,
@@ -590,6 +633,8 @@ def run(
     modes = tuple(safety.get("publish_modes") or publish_stage.PUBLISH_MODES)
     gate_repair = bool(safety.get("gate_repair", True))
     delete_unsupported = bool(safety.get("delete_unsupported", True))
+    # The editor pass (owner-approved 2026-12-04, docs/PLAN.md stage 7): one copy-edit call after the writer.
+    editor_enabled = bool((raw_config.get("editor") or {}).get("enabled", False))
     publish_mode = str(env.get("PUBLISH_MODE", "draft"))
     gates_config = gates_stage.load_gates_config(config_path)
     verify_config = verify_stage.load_verify_config(config_path)
@@ -646,6 +691,8 @@ def run(
     if performance is None:
         performance = score_stage.load_performance(paths.performance)
 
+    edit_report: dict[str, Any] = {}
+
     def finish(status: str, error: str | None, *, exit_code: int | None = None, **extra: Any) -> RunResult:
         code = _STATUS_EXIT.get(status, EXIT_CONFIG) if exit_code is None else exit_code
         durations = timings.as_dict()
@@ -660,6 +707,7 @@ def run(
             "timings": durations,
             "model_calls": run_state.calls,
             **run_state.report(),
+            **({"editor": dict(edit_report)} if edit_report else {}),
             **extra,
         }
         publish_stage.write_last_run(report, paths.last_run)
@@ -1092,6 +1140,14 @@ def run(
 
         provisional_slug = seo_stage.slugify(chosen.get("title") or cluster_id)
         draft = writer.value
+        # A dry run's mock writer only echoes its prompt, so an edit there could never pass; skip the call.
+        if editor_enabled and not dry_run:
+            with timings.stage("edit"):
+                draft, outcome = _edit_draft(
+                    draft, facts, writer, run_state=run_state, generate=generate,
+                    edit_fn=edit_fn or write_stage.edit,
+                )
+            edit_report.update(outcome)
         with timings.stage("verify"):
             verify_report = verify_fn(
                 draft, facts, run_state=run_state, generate=generate,
