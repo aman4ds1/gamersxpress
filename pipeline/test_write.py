@@ -1430,3 +1430,30 @@ def test_the_editor_prompt_forbids_new_facts_and_keeps_speakers_and_hedges():
     for rule in ("Add no fact", "Keep every speaker and every hedge", "Copy the front matter exactly",
                  "Keep the reference material out"):
         assert rule in text
+
+
+def test_a_rewrite_next_to_a_deleted_attributed_sentence_is_checked_against_its_own_original():
+    # Where Winds Meet, 2026-12-04: the repair deleted "Emerald Light says ... launches globally ..." and
+    # rewrote "Into the Green ...". The rewrite was paired with the deleted sentence by position and
+    # rejected for "dropping the attribution to emerald light", so a sound repair was thrown away.
+    tim = "Everstone Studio worked with Tim Yip, the Oscar-winning production designer, on the look of the expansion."
+    chapter = "The first main chapter is Memories of Jiangnan."
+    available = "Where Winds Meet is available on PS5, PC, Xbox and mobile."
+    free = "Emerald Light says the Jiangnan expansion launches globally for free on December 25 (UTC)."
+    green = "Into the Green is a new campaign set in a bamboo forest."
+    later = "Emerald Light says the Panlong Staff and Into the Green will follow on January 14, 2027."
+    original = repair_article(tim, chapter, available, free, green, later)
+    repaired = repair_article(available, "Into the Green is a new bamboo-forest campaign.", later)
+    flagged = [tim, chapter, green, free]
+    assert write_module.validate_repair(original, repaired, flagged) == []
+
+
+def test_a_rewrite_that_resembles_an_attributed_original_still_has_to_keep_its_speaker():
+    free = "Emerald Light says the Jiangnan expansion launches globally for free on December 25 (UTC)."
+    green = "Into the Green is a new campaign set in a bamboo forest."
+    original = repair_article(free, green, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "The Jiangnan expansion launches globally for free on December 25 in UTC time.", green, OVERVIEW_SENTENCE
+    )
+    problems = write_module.validate_repair(original, repaired, [free])
+    assert any("drops the attribution to emerald light" in problem for problem in problems), problems

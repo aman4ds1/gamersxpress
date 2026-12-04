@@ -268,6 +268,16 @@ def _entity_key(name: object) -> str:
     return cluster.strip_diacritics(name).lower()
 
 
+def _support_key(text: object) -> str:
+    """Like :func:`_entity_key` but blind to possessives and punctuation, to look a name up in the facts text.
+
+    "Marvel's Wolverine" and "Marvel Wolverine" are one name (Marvel's Wolverine, 2026-12-04: the facts said
+    "Marvel's Wolverine", the gate wanted "Marvel Wolverine" and SEO dropped it as unsupported).
+    """
+    folded = re.sub(r"['\u2019]s\b", "", _entity_key(text))
+    return " " + re.sub(r"[^a-z0-9]+", " ", folded).strip() + " "
+
+
 def _alias_index(entities: Iterable[dict]) -> dict[str, str]:
     index: dict[str, str] = {}
     for entity in entities:
@@ -290,7 +300,7 @@ def canonicalize_entities(
     caller can persist it only after the whole result validates.
     """
     index = _alias_index(entities)
-    facts_text = _entity_key(_facts_text(facts))
+    facts_text = _support_key(_facts_text(facts))
     out: list[str] = []
     new_entities: list[dict] = []
     known = {entity["canonical"] for entity in entities}
@@ -301,7 +311,7 @@ def canonicalize_entities(
         key = _entity_key(name)
         canonical = index.get(key)
         if canonical is None:
-            if key not in facts_text:
+            if _support_key(name) not in facts_text:
                 logger.info("dropping entity %r: not supported by the facts sheet", name)
                 continue
             canonical = name
@@ -342,7 +352,7 @@ def _known_name_inside(phrase: str, facts: dict, entities: list[dict]) -> str:
     phrase for the gate, so it is added instead and the draft can pass.
     """
     key = _entity_key(phrase)
-    if key in _alias_index(entities) or key in _entity_key(_facts_text(facts)):
+    if key in _alias_index(entities) or _support_key(phrase) in _support_key(_facts_text(facts)):
         return phrase
     phrase_tokens = _entity_tokens(phrase)
     best: tuple[int, str] | None = None

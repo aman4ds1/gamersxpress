@@ -883,6 +883,25 @@ def _same_speaker(first: str, second: str) -> bool:
     return len(surname) >= 3 and surname not in _GENERIC_NAME_WORDS and long[-1] == surname
 
 
+def _best_removal(sentence: str, pending: list[tuple[str, set[str]]]) -> int:
+    """Index in ``pending`` of the removed sentence ``sentence`` most resembles (content-word overlap).
+
+    A repair may delete one flagged sentence and rewrite the next one; pairing by position alone would
+    check the rewrite against the deleted sentence's speaker (Where Winds Meet, 2026-12-04: "Into the Green
+    is a new bamboo-forest campaign." was checked against the deleted "Emerald Light says ..."). Ties, and
+    a sentence that resembles none, keep the earliest removal, as before.
+    """
+    words = _content_words(sentence)
+    best_index, best_score = 0, -1.0
+    for index, (removed, _sources) in enumerate(pending):
+        other = _content_words(removed)
+        union = words | other
+        score = len(words & other) / len(union) if union else 0.0
+        if score > best_score:
+            best_index, best_score = index, score
+    return best_index
+
+
 def _check_added_sentence(
     sentence: str,
     pending_sources: list[tuple[str, set[str]]],
@@ -901,7 +920,7 @@ def _check_added_sentence(
     elif not text.rstrip("\"')\u2019\u201d]").endswith((".", "!", "?")):
         problems.append(f"added sentence does not end with sentence punctuation: {preview!r}")
     if pending_sources:
-        _removed, sources = pending_sources.pop(0)
+        _removed, sources = pending_sources.pop(_best_removal(sentence, pending_sources))
         kept = _attributions(sentence)
         if sources and not any(_same_speaker(source, name) for source in sources for name in kept):
             problems.append(

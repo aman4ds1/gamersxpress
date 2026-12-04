@@ -1239,3 +1239,27 @@ def test_a_phrase_the_sheet_spells_is_kept_as_it_is():
 
 def test_a_phrase_with_no_known_name_inside_is_left_for_canonicalize_to_judge():
     assert seo._known_name_inside("Mystery Thing", ps_plus_facts("Nothing here"), PS_PLUS_ENTITIES) == "Mystery Thing"
+
+
+def test_a_name_the_facts_spell_with_a_possessive_is_supported():
+    # Marvel's Wolverine, 2026-12-04: the facts said "Marvel's Wolverine", the gate demanded the top entity
+    # "Marvel Wolverine", and SEO dropped it as "not supported by the facts sheet", failing the publish gate.
+    facts = {"claims": [{"claim": "The December update for Marvel's Wolverine was released on December 4, 2026.",
+                         "value": "December 4, 2026"}],
+             "coherence": {"canonical_entities": ["Marvel Wolverine", "Permadeath"]}}
+    names, new = seo.canonicalize_entities(["Marvel Wolverine"], facts, [])
+    assert names == ["Marvel Wolverine"] and [e["canonical"] for e in new] == ["Marvel Wolverine"]
+    article = "The December update for Marvel's Wolverine was released on December 4, 2026."
+    merged, _new = seo.add_required_entities(
+        ["Insomniac Games"], title="Marvel's Wolverine December update adds permadeath",
+        article=article, facts={**facts, "claims": facts["claims"] + [{"claim": "Insomniac Games made it", "value": ""}]},
+        entities=[],
+    )
+    assert "Marvel Wolverine" in merged
+
+
+def test_a_name_the_facts_never_state_is_still_dropped():
+    facts = {"claims": [{"claim": "Marvel's Wolverine got an update.", "value": ""}]}
+    assert seo.canonicalize_entities(["Marvel Spider-Man"], facts, [])[0] == []
+    # A longer word that merely contains the name is not support either.
+    assert seo.canonicalize_entities(["Wolver"], facts, [])[0] == []
