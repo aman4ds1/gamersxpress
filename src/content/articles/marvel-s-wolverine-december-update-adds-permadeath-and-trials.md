@@ -21,7 +21,8 @@ imageAlt: GamersXpress cover image for "Marvel's Wolverine December update adds 
 hero:
   src: /images/marvel-s-wolverine-december-update-adds-permadeath-and-trials.webp
   alt: Official key art for Marvel's Wolverine showing Wolverine with claws out against a yellow background
-  credit: Insomniac Games / Sony Interactive Entertainment
+  credit: Insomniac Games / PlayStation Blog
+  sourceUrl: https://blog.playstation.com/2026/12/04/marvels-wolverine-december-update-out-today-brings-expanded-combat-options-permadeath-mode-and-more/
   license: Official promotional image
   width: 1600
   height: 762
