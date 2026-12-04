@@ -421,6 +421,22 @@ def test_a_role_between_the_name_and_the_verb_keeps_the_attribution():
     assert write_module._attributions("Acme, which makes the glasses, said it ships in May.") == {"acme"}
 
 
+def test_a_name_inside_a_relative_clause_is_not_the_speaker():
+    # ARC Raiders, run 46513390540: "raiders who prefer PvP said" was read as PvP speaking, and the
+    # repair "Roughly 30% of raiders surveyed who favor PvP were neutral..." was rejected for it.
+    flagged = "Around 30% of surveyed raiders who prefer PvP said they felt neutral about keeping the mode."
+    assert write_module._attributions(flagged) == set()
+    original = repair_article(flagged, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "Roughly 30% of raiders surveyed who favor PvP were neutral or opposed to keeping the mode.",
+        OVERVIEW_SENTENCE,
+    )
+    assert write_module.validate_repair(original, repaired, [flagged]) == []
+    # A real speaker right after the relative pronoun, or after "is what", still counts.
+    assert write_module._attributions("It is the mode that Embark said would stay.") == {"embark"}
+    assert write_module._attributions("That is what Nintendo said in May.") == {"nintendo"}
+
+
 def test_a_multi_word_reporting_verb_is_an_attribution():
     assert write_module._attributions("Szwed pointed out that the lines were recorded with consent.") == {"szwed"}
 

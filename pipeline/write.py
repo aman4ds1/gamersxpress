@@ -845,11 +845,21 @@ def _body_of_article(text: str) -> str:
     return match.group(1) if match else (text or "")
 
 
+#: Text that ends in a relative clause's verb ("raiders who prefer "), so a name right after it is
+#: that verb's object, not the speaker: in "raiders who prefer PvP said", the raiders said it.
+#: "that Embark said" (no word between) and "which is what Nintendo said" keep the speaker.
+_RELATIVE_CLAUSE_OBJECT_RE = re.compile(
+    r"\b(?:who|that|which)\s+(?!(?:is|was|are|were|what)\b)[a-z]+(?:\s+[a-z]+){0,2}\s+$"
+)
+
+
 def _attributions(sentence: str) -> set[str]:
     """Folded source names that ``sentence`` attributes its statement to."""
     found: set[str] = set()
     for pattern in (_ATTRIBUTION_LEAD_RE, _ATTRIBUTION_VERB_RE, _ATTRIBUTION_APPOSITIVE_RE):
         for match in pattern.finditer(sentence):
+            if pattern is _ATTRIBUTION_VERB_RE and _RELATIVE_CLAUSE_OBJECT_RE.search(sentence[: match.start()]):
+                continue
             name = _fold(match.group(1).strip(" \t.,:;"))
             if name:
                 found.add(name)
