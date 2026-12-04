@@ -19,7 +19,9 @@ HERO = steam.LIBRARY_HERO_URL.format(app_id=APP)
 
 def jpg(width=1920, height=620):
     buffer = io.BytesIO()
-    Image.new("RGB", (width, height), (20, 60, 140)).save(buffer, "JPEG")
+    image = Image.new("RGB", (width, height), (20, 60, 140))
+    image.paste((240, 240, 240), (0, 0, width // 2, height // 2))  # a white block: a single flat colour would be refused as a blank picture
+    image.save(buffer, "JPEG")
     return buffer.getvalue()
 
 
@@ -314,7 +316,7 @@ def test_the_trace_reports_every_step_of_a_successful_lookup(tmp_path):
 
 
 def test_the_trace_says_why_a_lookup_found_nothing(tmp_path):
-    none = Fake({search_url("Path of Exile 2"): search_json()})
+    none = Fake({search_url("Path of Exile 2"): search_json(), search_url("Path of Exile"): search_json()})
     assert "no game in the headline" in traced(none, tmp_path)[1][-1]
     dlc = happy()
     dlc.routes[steam.DETAILS_URL.format(app_id=APP)] = details_json(type="dlc")
@@ -487,3 +489,85 @@ def test_an_ordinary_portrait_screenshot_is_accepted_and_scaled(tmp_path):
 
 def test_the_wide_steam_library_art_is_inside_the_allowed_shape(tmp_path):
     assert images.aspect_problem(1920, 620) is None      # about 3.1 : 1
+
+
+# --- a headline about a series, not one game ("the next Halo game") ---------------------------------------------
+
+HALO_TITLE = "Activision reveals Methodical Games is making the next Halo game"
+HALO_ENTITIES = ["Activision", "Microsoft", "Xbox", "Halo", "Methodical", "Games", "Game"]
+MCC = 976730
+
+
+def test_the_series_is_searched_first_and_filler_words_are_never_searched():
+    # December 2026: the three searches were "Activision", "Methodical" and "Games", and Halo was never looked up
+    terms = steam.search_terms(HALO_TITLE, HALO_ENTITIES, 3)
+    assert terms[0] == "Halo"
+    assert not {"games", "game"} & {t.lower() for t in terms}
+
+
+def test_a_series_headline_gets_the_series_main_game_from_steam(tmp_path):
+    hero_url = steam.LIBRARY_HERO_URL.format(app_id=MCC)
+    fake = Fake({
+        search_url("Halo"): search_json((MCC, "Halo: The Master Chief Collection"), (1240440, "Halo Infinite")),
+        **{search_url(term): search_json() for term in ("Activision", "Methodical", "Microsoft", "Xbox")},
+        steam.DETAILS_URL.format(app_id=MCC): details_json(MCC, name="Halo: The Master Chief Collection",
+                                                           publishers=["Xbox Game Studios"]),
+        hero_url: (200, "image/jpeg", jpg()),
+    })
+    result = steam.find_hero(title=HALO_TITLE, entities=HALO_ENTITIES, slug="halo", public_dir=tmp_path, fetch=fake)
+    assert result["app_id"] == MCC and result["hero"]["license"] == "Steam store"
+    assert result["hero"]["alt"] == "Key art for Halo: The Master Chief Collection from its Steam store page"
+
+
+def test_a_company_name_followed_by_games_is_not_a_series():
+    assert steam.series_names("Epic Games announces a new store", ["Epic"]) == []
+    assert steam.series_names("Activision reveals the next Halo game", ["Activision", "Halo"]) == ["Halo"]
+
+
+def test_an_exact_game_in_the_headline_still_wins_over_the_series(tmp_path):
+    title = "Halo Infinite gets a new game mode"
+    fake = Fake({
+        search_url("Halo Infinite"): search_json((1240440, "Halo Infinite")),
+        steam.DETAILS_URL.format(app_id=1240440): details_json(1240440, name="Halo Infinite"),
+        steam.LIBRARY_HERO_URL.format(app_id=1240440): (200, "image/jpeg", jpg()),
+    })
+    result = steam.find_hero(title=title, entities=["Halo Infinite"], slug="hi", public_dir=tmp_path, fetch=fake)
+    assert result["app_id"] == 1240440
+
+
+def test_a_series_match_needs_a_longer_name_that_starts_with_the_series():
+    items = [{"id": 1, "name": "Haloween Party"}, {"id": 2, "name": "Halo"}, {"id": 3, "name": "Halo Wars 2"}]
+    assert steam.series_match(items, "Halo")["id"] == 3
+    assert steam.series_match([{"id": 1, "name": "Steamworld Dig"}], "Steam") is None
+
+
+# --- a numbered sequel not on Steam yet ("Wolfenstein 3") gets an earlier game of its series ------------------------
+
+def test_sequel_stem_drops_the_number():
+    assert steam.sequel_stem("Wolfenstein 3") == "Wolfenstein"
+    assert steam.sequel_stem("Final Fantasy XVI") is None or steam.sequel_stem("Final Fantasy VII") == "Final Fantasy"
+    assert steam.sequel_stem("Halo") is None and steam.sequel_stem("") is None
+
+
+def test_a_sequel_not_on_steam_gets_an_earlier_game_and_says_so(tmp_path):
+    w2 = 612880
+    fake = Fake({
+        search_url("Wolfenstein 3"): search_json((2270, "Wolfenstein 3D")),
+        search_url("Microsoft"): search_json(),
+        search_url("Wolfenstein"): search_json((w2, "Wolfenstein II: The New Colossus"), (2270, "Wolfenstein 3D")),
+        steam.DETAILS_URL.format(app_id=w2): details_json(w2, name="Wolfenstein II: The New Colossus",
+                                                          developers=["MachineGames"]),
+        steam.LIBRARY_HERO_URL.format(app_id=w2): (200, "image/jpeg", jpg()),
+    })
+    result = steam.find_hero(title="Microsoft announces Wolfenstein 3 and updates",
+                             entities=["Wolfenstein 3", "Microsoft"], slug="w3", public_dir=tmp_path, fetch=fake)
+    assert result["app_id"] == w2  # not the 1992 Wolfenstein 3D that "Wolfenstein 3" ranks first
+    assert result["hero"]["alt"] == ("Key art for Wolfenstein II: The New Colossus, an earlier game in the series, "
+                                     "from its Steam store page")
+
+
+def test_a_headline_without_a_numbered_game_gets_no_earlier_game(tmp_path):
+    fake = Fake({search_url("Valve"): search_json(), search_url("Steam Next Fest"): search_json()})
+    result = steam.find_hero(title="Valve cancels February 2027 Steam Next Fest", entities=["Valve", "Steam Next Fest"],
+                             slug="v", public_dir=tmp_path, fetch=fake)
+    assert result is None

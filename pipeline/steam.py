@@ -146,17 +146,59 @@ def proper_names(title: str, entities: list[str] | None) -> list[list[str]]:
     return [name for name in names if name]
 
 
+#: Words that are never a game's name on their own. "Methodical Games" once became the three terms "Activision",
+#: "Methodical" and "Games", which used up every search and left "Halo" unsearched.
+GENERIC_TERMS = frozenset({"game", "games", "studio", "studios", "entertainment", "interactive", "the"})
+#: A word after a name in the headline that says the story is about a game in that series ("the next Halo game").
+#: "games" is left out: "Epic Games" or "Riot Games" is a company, not a series.
+SERIES_CUES = frozenset({"game", "series", "franchise", "sequel", "entry", "remake", "remaster"})
+
+
+def series_names(title: str, terms: list[str]) -> list[str]:
+    """The terms the headline uses as a series name: followed by "game", "series", "sequel" and the like."""
+    title_tokens = normalize(title)
+    found: list[str] = []
+    for term in terms:
+        needle = normalize(term)
+        for i in range(len(title_tokens) - len(needle)):
+            if title_tokens[i : i + len(needle)] == needle and title_tokens[i + len(needle)] in SERIES_CUES:
+                found.append(term)
+                break
+    return found
+
+
 def search_terms(title: str, entities: list[str] | None, limit: int) -> list[str]:
-    """What to search Steam for: the headline's proper-name phrases, longest first."""
+    """What to search Steam for: series names first, then the headline's other proper-name phrases, longest first."""
     seen: set[str] = set()
     terms: list[str] = []
     candidates = list(cluster.story_phrases(title)) + [e for e in entities or [] if _contains(normalize(title), normalize(e))]
     for phrase in sorted(candidates, key=lambda item: -len(item)):
         key = " ".join(normalize(phrase))
-        if key and key not in seen:
+        if key and key not in seen and key not in GENERIC_TERMS:
             seen.add(key)
             terms.append(phrase)
+    series = series_names(title, terms)
+    terms = series + [term for term in terms if term not in series]
     return images_stage.with_base_games(terms)[:limit]
+
+
+def sequel_stem(term: str) -> str | None:
+    """The series name of a numbered sequel ("Wolfenstein 3" -> "Wolfenstein"), or None when ``term`` has no number."""
+    words = str(term or "").split()
+    if len(words) >= 2 and (words[-1].isdigit() or words[-1].lower() in images_stage.ROMAN_NUMERALS):
+        return " ".join(words[:-1])
+    return None
+
+
+def series_match(items: list[dict], series: str) -> dict | None:
+    """For a headline about a series rather than one game ("the next Halo game"): Steam's most relevant game
+    whose name starts with the series name ("Halo: The Master Chief Collection"). Steam lists by relevance."""
+    needle = normalize(series)
+    for item in items:
+        tokens = normalize(item.get("name"))
+        if needle and len(tokens) > len(needle) and tokens[: len(needle)] == needle:
+            return item
+    return None
 
 
 def match_game(items: list[dict], title: str, entities: list[str] | None = None) -> dict | None:
@@ -256,7 +298,11 @@ def find_hero(
     fetch = fetch or (lambda url: default_fetch(url, timeout=cfg["timeout_seconds"]))
     try:
         game = None
+        series_game = None
+        earlier_game = None
+        earlier = False
         terms = search_terms(title, entities, cfg["max_queries"])
+        series = set(series_names(title, terms))
         say(f"steam: searching for {terms}")
         for term in terms:
             results = search_games(term, fetch)
@@ -265,6 +311,25 @@ def find_hero(
             game = match_game(results, title, entities)
             if game:
                 break
+            if series_game is None and term in series:
+                series_game = series_match(results, term)
+        if game is None and series_game is None:
+            # a sequel not on Steam yet ("Wolfenstein 3"): an earlier game of the same series, captioned as such.
+            # The series name is searched on its own: "Wolfenstein 3" ranks the 1992 Wolfenstein 3D first.
+            for stem in [sequel_stem(term) for term in terms]:
+                if stem and stem.lower() not in GENERIC_TERMS:
+                    results = search_games(stem, fetch)
+                    say(f"steam: searched the series {stem!r}: {len(results)} result(s)")
+                    earlier_game = series_match(results, stem)
+                    if earlier_game:
+                        break
+        if game is None and series_game is not None:
+            say(f"steam: the headline is about the {sorted(series)} series; using {series_game['name']}")
+            game = series_game
+        if game is None and earlier_game is not None:
+            say(f"steam: the game in the headline is not on Steam; using an earlier game of its series, {earlier_game['name']}")
+            game = earlier_game
+            earlier = True
         if game is None:
             say(f"steam: no game in the headline {title!r}")
             return None
@@ -292,7 +357,8 @@ def find_hero(
             name = str(details.get("name") or game["name"])
             hero = {
                 "src": f"/images/{slug}.webp",
-                "alt": f"Key art for {name} from its Steam store page",
+                "alt": (f"Key art for {name}, an earlier game in the series, from its Steam store page" if earlier
+                        else f"Key art for {name} from its Steam store page"),
                 "credit": _credit(details),
                 "license": "Steam store",
                 "sourceUrl": STORE_PAGE_URL.format(app_id=game["id"]),

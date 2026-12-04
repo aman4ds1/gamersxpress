@@ -14,6 +14,7 @@ SETTINGS = {**images.DEFAULTS}
 
 def picture(width=1200, height=700, *, mode="RGB", fmt="JPEG", noise=False):
     image = Image.new(mode, (width, height), (40, 90, 160) if mode == "RGB" else 128)
+    image.paste(Image.new(mode, (width // 2, height // 2), "white"), (0, 0))  # a flat colour would be refused as blank
     if noise:
         rng = random.Random(1)
         pixels = image.load()
@@ -79,8 +80,34 @@ def test_the_quality_drops_until_the_file_fits(tmp_path):
     assert tight["bytes"] < loose["bytes"] <= 10_000_000
 
 
+def test_an_all_black_picture_is_refused_as_blank(tmp_path):
+    # Steam's library_hero.jpg for State of Decay 3 was plain black and went out as the article's picture
+    buffer = io.BytesIO()
+    Image.new("RGB", (1920, 620), (0, 0, 0)).save(buffer, "JPEG")
+    with pytest.raises(images.ImageError, match="blank"):
+        images.process_image(buffer.getvalue(), tmp_path / "a.webp")
+    assert not (tmp_path / "a.webp").exists()
+
+
+def test_a_single_flat_colour_is_refused_as_blank(tmp_path):
+    buffer = io.BytesIO()
+    Image.new("RGB", (1200, 700), (40, 90, 160)).save(buffer, "JPEG")
+    with pytest.raises(images.ImageError, match="blank"):
+        images.process_image(buffer.getvalue(), tmp_path / "a.webp")
+
+
+def test_a_dark_picture_with_real_content_is_kept(tmp_path):
+    # night scenes are dark but not flat: a dim figure on a near-black background passes
+    image = Image.new("RGB", (1200, 700), (8, 8, 10))
+    image.paste((70, 60, 55), (400, 150, 700, 650))
+    buffer = io.BytesIO()
+    image.save(buffer, "JPEG")
+    assert images.process_image(buffer.getvalue(), tmp_path / "a.webp")["width"] == 1200
+
+
 def test_camera_metadata_is_not_kept(tmp_path):
     image = Image.new("RGB", (1200, 700), (10, 10, 10))
+    image.paste((240, 240, 240), (0, 0, 600, 350))
     exif = Image.Exif()
     exif[0x010F] = "Secret Camera Co"
     buffer = io.BytesIO()
@@ -276,6 +303,7 @@ def test_the_command_reports_a_problem_with_a_message_and_a_failing_exit_code(tm
 
 def test_a_photo_the_camera_stored_sideways_is_turned_upright(tmp_path):
     image = Image.new("RGB", (800, 1200), (10, 120, 10))   # stored upright-in-the-wrong-direction
+    image.paste((240, 240, 240), (0, 0, 400, 600))
     exif = Image.Exif()
     exif[0x0112] = 6  # "rotate 90 degrees clockwise to display"
     buffer = io.BytesIO()

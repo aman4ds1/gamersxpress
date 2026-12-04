@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageStat
 
 # Support `python -m pipeline.images` (namespace package): make sibling modules importable by their top-level names.
 _PIPELINE_DIR = Path(__file__).resolve().parent
@@ -159,6 +159,22 @@ def aspect_problem(width: int, height: int, settings: dict | None = None) -> str
     return None
 
 
+#: A picture whose brightness hardly varies is a blank placeholder, not art. Steam serves an all-black
+#: library_hero.jpg for some games (State of Decay 3, December 2026) and it went out as the article's picture.
+#: Real key art and screenshots, even dark ones, vary far more than this.
+MIN_BRIGHTNESS_SPREAD = 6.0
+
+
+def blank_problem(image: Image.Image) -> str | None:
+    """Why ``image`` is a blank (one flat colour), or None when it has real content."""
+    sample = image.convert("L")
+    sample.thumbnail((256, 256))
+    spread = ImageStat.Stat(sample).stddev[0]
+    if spread < MIN_BRIGHTNESS_SPREAD:
+        return f"image is blank: almost one flat colour (brightness spread {spread:.1f}, min {MIN_BRIGHTNESS_SPREAD:g})"
+    return None
+
+
 def process_image(source: bytes | str | Path, dest: str | Path, *, settings: dict | None = None) -> dict[str, int]:
     """Resize ``source`` into a WebP file at ``dest``; return its ``width``, ``height`` and ``bytes``.
 
@@ -181,7 +197,10 @@ def process_image(source: bytes | str | Path, dest: str | Path, *, settings: dic
     shape = aspect_problem(image.width, image.height, cfg)
     if shape:
         raise ImageError(shape)
-    scale = min(1.0, cfg["max_width"] / image.width, cfg["max_height"] / image.height)
+    blank = blank_problem(image)
+    if blank:
+        raise ImageError(blank)
+    scale =min(1.0, cfg["max_width"] / image.width, cfg["max_height"] / image.height)
     if scale < 1.0:
         image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
     image = image.convert("RGB")

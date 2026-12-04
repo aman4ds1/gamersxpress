@@ -19,7 +19,9 @@ ARTIST = '<a href="//commons.wikimedia.org/wiki/User:Jane" title="User:Jane">Jan
 
 def jpg(width=1600, height=900):
     buffer = io.BytesIO()
-    Image.new("RGB", (width, height), (40, 80, 160)).save(buffer, "JPEG")
+    image = Image.new("RGB", (width, height), (40, 80, 160))
+    image.paste((240, 240, 240), (0, 0, width // 2, height // 2))  # a white block: a single flat colour would be refused as a blank picture
+    image.save(buffer, "JPEG")
     return buffer.getvalue()
 
 

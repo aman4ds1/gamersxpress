@@ -2044,7 +2044,9 @@ def sample_jpeg(width=1600, height=700):
     from PIL import Image as _Image
 
     buffer = _io.BytesIO()
-    _Image.new("RGB", (width, height), (30, 70, 150)).save(buffer, "JPEG")
+    image = _Image.new("RGB", (width, height), (30, 70, 150))
+    image.paste((240, 240, 240), (0, 0, width // 2, height // 2))  # a white block: a single flat colour would be refused as a blank picture
+    image.save(buffer, "JPEG")
     return buffer.getvalue()
 
 
@@ -2160,9 +2162,21 @@ def test_a_story_steam_has_nothing_for_gets_the_commons_photo_with_its_category(
     assert seen["commons"] == [{"title": "t", "entities": ["e"], "slug": "s", "public_dir": "p", "category": "hardware"}]
 
 
-def test_when_neither_has_a_picture_there_is_none(monkeypatch):
+def test_when_neither_has_a_picture_the_site_category_picture_is_used(monkeypatch, tmp_path):
+    # "p" holds no category pictures, like the temporary folder a real run looks in: the site's own are used
     stub_steps(monkeypatch, None, None)
-    assert run_module.find_any_hero(title="t", entities=[], slug="s", public_dir="p") is None
+    result = run_module.find_any_hero(title="t", entities=[], slug="s", public_dir=tmp_path / "p")
+    assert result["hero"]["license"] == "Own work" and result["hero"]["src"] == "/images/s.webp"
+    assert result["path"] == tmp_path / "p" / "images" / "s.webp" and result["path"].is_file()
+
+
+def test_a_run_folder_without_category_pictures_gets_a_staged_copy_for_the_gate(monkeypatch, tmp_path):
+    # the publish gate looks for <public_dir>/images/<slug>.webp: the site's category picture is copied there
+    stub_steps(monkeypatch, None, None)
+    result = run_module.find_any_hero(title="t", entities=[], slug="s", public_dir=tmp_path, category="xbox")
+    site = run_module.images_stage.PUBLIC_DIR / "images" / "default-xbox.webp"
+    assert result["path"] == tmp_path / "images" / "s.webp"
+    assert result["path"].read_bytes() == site.read_bytes()
 
 
 # --- a flagged rumor is deleted in code ---------------------------------------------------------------------------------------

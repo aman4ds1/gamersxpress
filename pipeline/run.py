@@ -493,6 +493,20 @@ def find_any_hero(
     if hero is None:
         # no photo of the story: GamersXpress's own picture for its category, so every article has one
         hero = images_stage.default_hero(category=category, slug=slug, public_dir=public_dir)
+    if hero is None:
+        # A run looks in a temporary folder that holds no category pictures (only backfill copies them in), so
+        # without this the fallback found nothing and the article went out with no picture. Ours are in the site.
+        hero = images_stage.default_hero(category=category, slug=slug, public_dir=images_stage.PUBLIC_DIR)
+        if hero is not None:
+            # Put a copy where the other steps put theirs: the publish gate looks for <public_dir>/images/<slug>.webp
+            staged = Path(public_dir) / "images" / f"{slug}.webp"
+            try:
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(hero["path"], staged)
+                hero = {**hero, "path": staged}
+            except OSError:
+                logger.exception("could not stage the category picture: the article goes without a picture")
+                hero = None
     return hero
 
 

@@ -12,7 +12,9 @@ TITLE = "Nintendo announces Kirby and the World Beyond for release"
 
 def jpeg(width=1280, height=720):
     buffer = io.BytesIO()
-    Image.new("RGB", (width, height), (200, 80, 40)).save(buffer, "JPEG")
+    image = Image.new("RGB", (width, height), (200, 80, 40))
+    image.paste((240, 240, 240), (0, 0, width // 2, height // 2))  # a white block: a single flat colour would be refused as a blank picture
+    image.save(buffer, "JPEG")
     return buffer.getvalue()
 
 
