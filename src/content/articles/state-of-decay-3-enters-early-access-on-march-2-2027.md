@@ -24,12 +24,12 @@ image: /covers/state-of-decay-3-enters-early-access-on-march-2-2027.webp
 imageAlt: GamersXpress cover image for "State of Decay 3 enters early access on March 2, 2027" with the Gaming News label.
 hero:
   src: /images/state-of-decay-3-enters-early-access-on-march-2-2027.webp
-  alt: Key art for State of Decay 3 from its Steam store page
+  alt: A State of Decay 3 survivor runs toward a fiery tunnel as mutated zombies close in, in a screenshot from its Steam store page
   credit: Undead Labs
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/1340720/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 
