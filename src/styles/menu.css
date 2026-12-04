@@ -28,7 +28,7 @@
   :root[data-js] .gx-bar[data-menu-open] .gx-nav { display: flex; position: absolute; left: 0; right: 0; top: 100%; z-index: 35; flex-direction: column; flex-wrap: nowrap; gap: 2px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 10px 12px 14px; background: var(--card); border-bottom: 1px solid var(--line-strong); box-shadow: 0 28px 40px -24px rgba(8, 9, 14, 0.5); font-size: 16px; }
   :root[data-js] .gx-bar .gx-nav a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-bottom: 0; border-radius: 10px; color: var(--ink); }
   :root[data-js] .gx-bar .gx-nav a:hover { background: var(--surface-hover); }
-  :root[data-js] .gx-bar .gx-nav a[aria-current='page'] { background: color-mix(in srgb, var(--a1) 12%, transparent); box-shadow: inset 3px 0 0 var(--a1); font-weight: 700; }
+  :root[data-js] .gx-bar .gx-nav a[aria-current='page'] { background: color-mix(in srgb, var(--a1) 12%, transparent); font-weight: 700; }
   :root[data-js] .gx-bar .gx-menu-extras { display: block; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: no-preference) {
