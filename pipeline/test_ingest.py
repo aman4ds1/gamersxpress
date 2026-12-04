@@ -875,10 +875,13 @@ def test_the_november_esports_sources_are_present_and_set_up_as_tier_two_gaming_
 
 def test_the_esports_sources_are_all_different_voices():
     esports = [s for s in ingest.load_sources() if "esports" in s["categories"]]
-    owners = [s["owner"] for s in esports]
+    # A company's own feeds (tier 1) may share an owner: Valve publishes both Counter-Strike 2 and Dota 2 news.
+    outlets = [s["owner"] for s in esports if int(s.get("tier") or 2) != 1]
+    owners = {s["owner"] for s in esports}
     assert len(esports) >= 6
-    assert len(owners) == len(set(owners)), "two esports outlets must not share an owner unless they share a parent"
-    assert {"talkesport", "vlr-gg", "efuse", "esports-news-uk", "the-bridge", "outlook-india"} <= set(owners)
+    assert len(outlets) == len(set(outlets)), "two esports outlets must not share an owner unless they share a parent"
+    assert {"talkesport", "vlr-gg", "efuse", "esports-news-uk", "the-bridge", "outlook-india"} <= owners
+    assert {"valve", "better-collective", "dexerto"} <= owners
 
 
 def test_the_new_feeds_are_marked_untested_until_someone_runs_them():

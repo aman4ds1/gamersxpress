@@ -591,6 +591,19 @@ def test_category_of_maps_content_keywords():
     assert cluster.category_of("A quiet news week", []) == "gaming-news"
 
 
+def test_category_of_knows_the_big_esports_by_their_events():
+    # Owner-requested 2026-12-04: Valorant, Counter-Strike, Dota 2 and other major esports.
+    assert cluster.category_of("Nongshim RedForce rally into VCT Korea qualifier upper final", []) == "esports"
+    assert cluster.category_of("PGL adds overhead cameras to the CS2 Singapore Major", []) == "esports"
+    assert cluster.category_of("Falcons vs Aurora headlines Major Stage 3 day 4", ["IEM"]) == "esports"
+    assert cluster.category_of("T1 beat Gen.G in the LCK grand final", []) == "esports"
+    # A game's name alone is not esports, and a hardware brand is not a league.
+    assert cluster.category_of("Valorant patch 10.1 nerfs Jett", []) == "gaming-news"
+    assert cluster.category_of("Dota 2 7.42 gameplay update", []) == "gaming-news"
+    assert cluster.category_of("MSI Claw 2 handheld priced", []) == "gaming-news"
+    assert cluster.category_of("A blast from the past remaster", []) == "gaming-news"
+
+
 def test_category_is_content_based_not_feed_based():
     ps = item("PlayStation 5 refresh quietly announced", "https://ps.example/1",
               owner="sony", source_name="PlayStation Blog")

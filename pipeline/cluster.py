@@ -1871,7 +1871,14 @@ _CATEGORY_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("xbox", ("xbox", "game pass")),
     ("nintendo", ("nintendo", "switch")),
     ("hardware", ("gpu", "geforce", "rtx", "radeon", "ryzen", "intel core")),
-    ("esports", ("esports",)),
+    # Leagues, events and match words of the big esports (owner-requested 2026-12-04: Valorant, Counter-Strike,
+    # Dota 2 and other major esports). Event names only, never a game's name alone: "Valorant patch 10.1" is not
+    # esports, "VCT Masters Toronto" is. Checked after the platforms, so "PlayStation tournament" stays playstation.
+    ("esports", ("esports", "e-sports", "vct", "valorant champions", "champions tour", "cs2 major",
+                 "counter-strike major", "iem", "blast premier", "blast open", "blast bounty", "pgl", "esl",
+                 "dota pro circuit", "riyadh masters", "esports world cup", "lck", "lec", "lcs", "lpl",
+                 "mid-season invitational", "league worlds", "bgis", "bgmi masters", "grand final",
+                 "grand finals", "playoffs", "qualifier", "qualifiers", "tournament")),
 ]
 DEFAULT_CATEGORY = "gaming-news"
 
@@ -1883,7 +1890,8 @@ def category_of(title: str, entities: Iterable[str] = ()) -> str:
     map (ordered, first match wins): ``playstation``/``ps5`` -> playstation,
     ``xbox``/``game pass`` -> xbox, ``nintendo``/``switch`` -> nintendo,
     ``gpu``/``geforce``/``rtx``/``radeon``/``ryzen``/``intel core`` -> hardware,
-    ``esports`` -> esports, anything else -> gaming-news. Keywords match whole
+    ``esports`` and league / event / match words (VCT, IEM, The International, roster ...) -> esports,
+    anything else -> gaming-news. Keywords match whole
     words or phrases (word-boundary anchored) so a headline from any feed lands
     in the same category.
     """

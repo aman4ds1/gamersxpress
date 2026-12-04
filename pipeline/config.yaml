@@ -872,6 +872,18 @@ score:
   # keyed by their member-URL hash, and skipped for the same membership until
   # the failed cooldown lapses.
   min_distinct_owners: 2
+  # Single-source fallback (owner-requested 2026-12-04, docs/PLAN.md stage 4). When a category below has had
+  # no article for after_hours, and the normal two-source candidates have been tried, up to max_candidates
+  # stories from ONE outlet trusted for its own first-hand work (sources[].trusted_for: HLTV, VLR.gg) are
+  # tried too. They are written only if the facts stage confirms them with the trusted-outlet rule (match
+  # results, the outlet's own interviews); anything that outlet relays from others still fails. Stories with
+  # two or more sources always come first and are never affected.
+  single_source_fallback:
+    enabled: true
+    categories: [esports]
+    after_hours: 12
+    min_score: 55
+    max_candidates: 2
   max_candidates_per_run: 3
   # One call per extracted source, plus one verification call per candidate with
   # two or more contributing sources (the facts-stage grouping call), plus one
@@ -1442,6 +1454,46 @@ sources:
     tier: 2
     owner: efuse
     region: us
+    categories: [esports]
+  # Added December 2026 (owner asked for Valorant, Counter-Strike, Dota 2 and other major esports). Feeds and
+  # article pages were tested by hand on 2026-12-04: all answer HTTP 200 with entries. Valve's own Steam news
+  # for Counter-Strike 2 and Dota 2 is tier 1 (Majors, The International, rule changes). HLTV belongs to
+  # Better Collective (bought 2020), so its sister site Dust2.us is left out: same owner, no second voice.
+  # Riot has no news feed for Valorant or League esports; VLR.gg above covers Valorant.
+  # Tried and left out: Dot Esports, Sheep Esports and Escorenews (HTTP 403), Esports Insider (timed out),
+  # GosuGamers and bo3.gg (no entries).
+  - name: Counter-Strike 2 (Steam News)
+    site: https://www.counter-strike.net
+    feed_url: https://store.steampowered.com/feeds/news/app/730/
+    topic: gaming
+    tier: 1
+    owner: valve
+    region: global
+    categories: [esports, pc]
+  - name: Dota 2 (Steam News)
+    site: https://www.dota2.com
+    feed_url: https://store.steampowered.com/feeds/news/app/570/
+    topic: gaming
+    tier: 1
+    owner: valve
+    region: global
+    categories: [esports, pc]
+  - name: HLTV
+    site: https://www.hltv.org
+    feed_url: https://www.hltv.org/rss/news
+    topic: gaming
+    tier: 2
+    trusted_for: [match_results, interviews]
+    owner: better-collective
+    region: global
+    categories: [esports]
+  - name: Dexerto Esports
+    site: https://www.dexerto.com
+    feed_url: https://www.dexerto.com/feed/category/esports/
+    topic: gaming
+    tier: 2
+    owner: dexerto
+    region: uk
     categories: [esports]
   # Added October 2026 so a story is covered by two different owners more often.
   # Owners were checked against each outlet's own pages or press coverage; two

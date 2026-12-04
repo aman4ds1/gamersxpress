@@ -1132,3 +1132,76 @@ def test_the_hardware_keywords_are_unambiguous_words():
             "power supply", "ddr5", "ddr4", "dram", "ram prices", "memory prices"} <= keywords
     # Bare "mouse", "ram" and "case" also name animals, verbs and court cases.
     assert not {"mouse", "ram", "case", "cooler"} & keywords
+
+
+# --- single-source fallback (owner-requested 2026-12-04) ---------------------------------------------------
+
+
+def _hltv_story(title="Falcons beat Aurora 2-1 in the IEM grand final", *, trusted=True, owners=("better-collective",)):
+    story = cluster(
+        title, tiers=(2,), owners=owners, age_hours=1.0,
+        items=[{"source_name": "HLTV", "link": "https://hltv.example/1", "owner": owners[0]}],
+    )
+    story.update({"id": "hltv1", "category": "esports", "trusted": trusted})
+    return story
+
+
+FALLBACK_OPTIONS = {"exclude_patterns": [], "blocked_topics": [], "news_bonus": 10, "news_verbs": ("beat",)}
+
+
+def test_a_trusted_single_source_story_is_never_a_normal_candidate():
+    assert score.pick_candidates([_hltv_story()], **FALLBACK_OPTIONS) == []
+
+
+def test_the_fallback_picks_a_trusted_single_source_story_in_its_category():
+    picked = score.pick_fallback_candidates(
+        [_hltv_story()], categories=["esports"], max_candidates=2, min_score=55, **FALLBACK_OPTIONS
+    )
+    assert [story["id"] for story in picked] == ["hltv1"]
+    assert picked[0]["single_source_fallback"] is True
+
+
+@pytest.mark.parametrize(
+    "story, categories",
+    [
+        (_hltv_story(trusted=False), ["esports"]),  # an outlet not trusted for first-hand work
+        (_hltv_story(), ["pc"]),  # a category without the fallback open
+    ],
+)
+def test_the_fallback_skips_untrusted_outlets_and_other_categories(story, categories):
+    assert score.pick_fallback_candidates(
+        [story], categories=categories, max_candidates=2, min_score=55, **FALLBACK_OPTIONS
+    ) == []
+
+
+def test_the_fallback_skips_stories_already_picked_and_low_scores():
+    story = _hltv_story()
+    assert score.pick_fallback_candidates(
+        [story], categories=["esports"], max_candidates=2, min_score=55, exclude=["hltv1"], **FALLBACK_OPTIONS
+    ) == []
+    assert score.pick_fallback_candidates(
+        [story], categories=["esports"], max_candidates=2, min_score=500, **FALLBACK_OPTIONS
+    ) == []
+
+
+def test_the_fallback_opens_only_for_a_category_quiet_for_after_hours():
+    import datetime as dt
+
+    now = dt.datetime(2026, 12, 4, 12, tzinfo=dt.timezone.utc)
+    settings = {"enabled": True, "categories": ["esports"], "after_hours": 12.0}
+    recent = [{"category": "esports", "pubDate": now - dt.timedelta(hours=3)}]
+    old = [{"category": "esports", "pubDate": (now - dt.timedelta(hours=13)).isoformat()}]
+    other = [{"category": "pc", "pubDate": now}]
+    assert score.fallback_categories(settings, recent, now=now) == []
+    assert score.fallback_categories(settings, old, now=now) == ["esports"]
+    assert score.fallback_categories(settings, other, now=now) == ["esports"]
+    assert score.fallback_categories({**settings, "enabled": False}, [], now=now) == []
+
+
+def test_the_fallback_setting_is_read_from_config():
+    settings = score.load_single_source_fallback(
+        {"score": {"single_source_fallback": {"enabled": True, "after_hours": 6}}}
+    )
+    assert settings == {
+        "enabled": True, "categories": ["esports"], "after_hours": 6.0, "min_score": 55.0, "max_candidates": 2,
+    }

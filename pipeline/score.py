@@ -25,6 +25,7 @@ categories so the writer, SEO and cover stages agree on a single category.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import logging
 from pathlib import Path
@@ -669,7 +670,14 @@ def rank(
     min_distinct_owners: int | None = None,
     blocked_topics: list[tuple] | None = None,
     gaming_scene_keywords: list[str] | None = None,
+    trusted_alone: bool = False,
 ) -> list[dict]:
+    """Score every cluster and mark which are eligible, best first.
+
+    ``trusted_alone`` (the single-source fallback, :func:`pick_fallback_candidates`) also treats a
+    cluster with a source trusted for its own first-hand work as confirmable; the facts stage's
+    ``trusted-outlet`` rule still decides whether it confirms.
+    """
     patterns = load_exclude_title_patterns() if exclude_patterns is None else list(exclude_patterns)
     topics = load_blocked_topics() if blocked_topics is None else list(blocked_topics)
     if gaming_scene_keywords is None:
@@ -692,7 +700,7 @@ def rank(
             news_verbs = default_verbs
     scored = []
     for cluster_dict in clusters:
-        confirmable = cluster.confirmable(cluster_dict)
+        confirmable = cluster.confirmable(cluster_dict) or (trusted_alone and bool(cluster_dict.get("trusted")))
         sources = source_count(cluster_dict)
         owners = owner_count(cluster_dict)
         excluded_by = cluster.excluded_title_pattern(
@@ -891,6 +899,97 @@ def pick_candidates(
         logger.info(
             "top story scored %.0f, below its threshold; nothing to cover", top["score"]
         )
+    return picked
+
+
+#: The single-source fallback (owner-requested 2026-12-04, docs/PLAN.md stage 4): stories in these categories
+#: from one trusted outlet may be tried when that category has had no article for ``after_hours``.
+DEFAULT_SINGLE_SOURCE_FALLBACK = {"enabled": False, "categories": ["esports"], "after_hours": 12.0,
+                                  "min_score": 55.0, "max_candidates": 2}
+
+
+def load_single_source_fallback(config: dict | None = None) -> dict:
+    """``score.single_source_fallback`` from config.yaml, over :data:`DEFAULT_SINGLE_SOURCE_FALLBACK`."""
+    if config is None:
+        config = load_config()
+    section = ((config or {}).get("score") or {}).get("single_source_fallback") or {}
+    merged = {**DEFAULT_SINGLE_SOURCE_FALLBACK, **(section if isinstance(section, dict) else {})}
+    return {
+        "enabled": bool(merged["enabled"]),
+        "categories": [str(category) for category in merged["categories"] or []],
+        "after_hours": float(merged["after_hours"]),
+        "min_score": float(merged["min_score"]),
+        "max_candidates": int(merged["max_candidates"]),
+    }
+
+
+def fallback_categories(
+    settings: dict, articles: Iterable[dict], *, now: dt.datetime
+) -> list[str]:
+    """The fallback categories with no article published in the last ``after_hours``.
+
+    ``articles`` are the site's article records (``category`` and ``pubDate``). A category that had an
+    article in that window has stories with two sources coming in, so it needs no fallback.
+    """
+    if not settings.get("enabled"):
+        return []
+    cutoff = now - dt.timedelta(hours=float(settings["after_hours"]))
+    recent: set[str] = set()
+    for article in articles:
+        published = _as_utc(article.get("pubDate"))
+        if published is not None and published >= cutoff:
+            recent.add(str(article.get("category") or ""))
+    return [category for category in settings["categories"] if category not in recent]
+
+
+def _as_utc(value: object) -> dt.datetime | None:
+    if isinstance(value, dt.datetime):
+        moment = value
+    elif isinstance(value, dt.date):
+        moment = dt.datetime(value.year, value.month, value.day)
+    else:
+        try:
+            moment = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=dt.timezone.utc)
+
+
+def pick_fallback_candidates(
+    clusters: Iterable[dict],
+    *,
+    categories: Iterable[str],
+    max_candidates: int,
+    min_score: float,
+    exclude: Iterable[str] = (),
+    **rank_options: Any,
+) -> list[dict]:
+    """Single-source stories for the fallback: one owner, a trusted source, in one of ``categories``.
+
+    Each is marked ``single_source_fallback: True``. The rest of eligibility (title patterns, relevance,
+    blocked topics) is unchanged, and ``exclude`` holds the ids already picked the normal way.
+    """
+    wanted = set(categories)
+    if not wanted or max_candidates <= 0:
+        return []
+    skip = set(exclude)
+    rank_options = {**rank_options, "min_sources": 1, "min_distinct_owners": 1}
+    picked: list[dict] = []
+    for candidate in rank(clusters, trusted_alone=True, **rank_options):
+        if len(picked) >= int(max_candidates):
+            break
+        if (
+            candidate.get("eligible") and candidate.get("trusted")
+            and candidate.get("owner_count") == 1
+            and candidate.get("category") in wanted
+            and candidate.get("id") not in skip
+            and candidate["score"] >= float(min_score)
+        ):
+            logger.info(
+                "single-source fallback: selected story %s (score=%.0f, category=%s)",
+                candidate["id"], candidate["score"], candidate["category"],
+            )
+            picked.append({**candidate, "single_source_fallback": True})
     return picked
 
 

@@ -810,6 +810,25 @@ def run(
                 blocked_topics=score_stage.load_blocked_topics(raw_config),
                 gaming_scene_keywords=score_stage.load_gaming_scene_keywords(raw_config),
             )
+            # Single-source fallback (owner-requested 2026-12-04, docs/PLAN.md stage 4): a category with no
+            # article for a while may also try stories from one trusted outlet, after the normal candidates.
+            if not manual:
+                fallback = score_stage.load_single_source_fallback(raw_config)
+                open_categories = score_stage.fallback_categories(
+                    fallback, _article_records(paths.articles_dir), now=now
+                )
+                if open_categories:
+                    candidates += score_stage.pick_fallback_candidates(
+                        clusters,
+                        categories=open_categories,
+                        max_candidates=fallback["max_candidates"],
+                        min_score=fallback["min_score"],
+                        exclude=[candidate.get("id") for candidate in candidates],
+                        weights=weights,
+                        performance=performance,
+                        blocked_topics=score_stage.load_blocked_topics(raw_config),
+                        gaming_scene_keywords=score_stage.load_gaming_scene_keywords(raw_config),
+                    )
         if not candidates:
             return finish("nothing", "no story scored high enough")
 
@@ -903,6 +922,11 @@ def run(
         run_limit_reached = False
         for candidate in candidates:
             cluster_id = candidate["id"]
+            # A single-source fallback story needs one source and one owner; the facts stage must then
+            # confirm it with the trusted-outlet rule (checked below).
+            single_source = bool(candidate.get("single_source_fallback"))
+            story_min_sources = 1 if single_source else readiness_min_sources
+            story_min_owners = 1 if single_source else min_distinct_owners
             # Hard wall-clock ceiling: checked between candidates only, so a
             # candidate already being gathered/fact-checked always runs to
             # completion. Hitting it stops the search and ends the run skipped.
@@ -938,7 +962,7 @@ def run(
             # Cheap readiness: reject a candidate whose gathered sources cannot
             # reach the source floor before spending any model call on it.
             countable = _readiness_source_count(gathered)
-            if countable < readiness_min_sources:
+            if countable < story_min_sources:
                 cluster.record_unconfirmed(failed, cluster_id, now=now)
                 failed["unconfirmed"][str(cluster_id)]["reason"] = "insufficient sources"
                 cluster.save_failed(failed, paths.failed)
@@ -949,7 +973,7 @@ def run(
                 )
                 logger.warning(
                     "candidate %s not ready: insufficient sources (%d usable < %d)",
-                    cluster_id, countable, readiness_min_sources,
+                    cluster_id, countable, story_min_sources,
                 )
                 gathered = None
                 facts = None
@@ -998,10 +1022,14 @@ def run(
             # breaker, and the search moves on to the next candidate.
             ready, not_ready = _facts_readiness(
                 facts,
-                min_sources=readiness_min_sources,
+                min_sources=story_min_sources,
                 min_claims=readiness_min_claims,
-                min_distinct_owners=min_distinct_owners,
+                min_distinct_owners=story_min_owners,
             )
+            rule = str((facts.get("confirmation") or {}).get("rule") or "")
+            if ready and single_source and rule != "trusted-outlet":
+                # One outlet alone may carry a story only for its own first-hand work.
+                ready, not_ready = False, f"single source not confirmed by its own work (rule {rule or 'none'})"
             if not ready:
                 cluster.record_unconfirmed(failed, cluster_id, now=now)
                 failed["unconfirmed"][str(cluster_id)]["reason"] = not_ready
@@ -1017,8 +1045,13 @@ def run(
                 continue
             chosen = candidate
             candidates_report.append(
-                _candidate_entry(candidate, confirmed=True, outcome="selected")
+                _candidate_entry(
+                    candidate, confirmed=True, outcome="selected",
+                    **({"single_source_fallback": True} if single_source else {}),
+                )
             )
+            if single_source:
+                gates_config = {**gates_config, "min_sources": 1}
             break
 
         _write_candidates_report(
