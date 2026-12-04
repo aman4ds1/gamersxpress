@@ -20,11 +20,11 @@ image: /covers/marvel-s-wolverine-december-update-adds-permadeath-and-trials.web
 imageAlt: GamersXpress cover image for "Marvel's Wolverine December update adds permadeath and trials" with the Gaming News label.
 hero:
   src: /images/marvel-s-wolverine-december-update-adds-permadeath-and-trials.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: Official key art for Marvel's Wolverine showing Wolverine with claws out against a yellow background
+  credit: Insomniac Games / Sony Interactive Entertainment
+  license: Official promotional image
+  width: 1600
+  height: 762
 ---
 ## What happened
 

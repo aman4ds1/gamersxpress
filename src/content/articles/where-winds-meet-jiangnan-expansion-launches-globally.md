@@ -19,11 +19,11 @@ image: /covers/where-winds-meet-jiangnan-expansion-launches-globally.webp
 imageAlt: GamersXpress cover image for "Where Winds Meet Jiangnan expansion launches globally" with the Gaming News label.
 hero:
   src: /images/where-winds-meet-jiangnan-expansion-launches-globally.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: Two martial artists on a wooden boat at sunset on a lotus-filled lake in Where Winds Meet's Jiangnan region
+  credit: Everstone Studio / NetEase Games
+  license: Official promotional image
+  width: 1088
+  height: 612
 ---
 ## What happened
 
