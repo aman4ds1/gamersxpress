@@ -25,7 +25,7 @@ image: /covers/geoff-keighley-teases-a-witcher-appearance-at-the-game-awards.web
 imageAlt: GamersXpress cover image for "Geoff Keighley teases a Witcher appearance at The Game Awards" with the Gaming News label.
 hero:
   src: /images/geoff-keighley-teases-a-witcher-appearance-at-the-game-awards.webp
-  alt: Photo of the Geoff Keighley
+  alt: Photo of Geoff Keighley presenting at The Game Awards 2022
   credit: Zion Grassl
   license: CC BY-SA 4.0
   licenseUrl: https://creativecommons.org/licenses/by-sa/4.0/
@@ -36,7 +36,7 @@ hero:
 ---
 ## What happened
 
-Geoff Keighley has teased a Witcher appearance at The Game Awards, and Something Witcher-y is coming to the show. Keighley posted on X that Witcher fans might want to keep an eye on The Game Awards. The CD Projekt Investor Relations account and the official Witcher account on X responded to the post.
+Geoff Keighley has teased a Witcher appearance at The Game Awards, hinting that something Witcher-related is coming to the show. Keighley posted on X that Witcher fans might want to keep an eye on The Game Awards. The CD Projekt Investor Relations account and the official Witcher account on X responded to the post.
 
 The Game Awards and CD Projekt Red's social media accounts jointly posted a tease. It shows a close-up of an ornate timepiece, a clock of some kind, ticking. Keighley also shared a brief shot of a clockwork-like mechanism in motion.
 
@@ -44,7 +44,7 @@ CD Projekt Red responded to a post on X with a close-up clip of Ciri, The Witche
 
 ## Why gamers should care
 
-The Witcher 4 is slated for release in 2028 on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), and Xbox Series X. CD Projekt Red has confirmed an official release window placing the game's launch in 2028. Ciri is the playable protagonist, replacing Geralt of Rivia in the new adventure.
+CD Projekt Red has confirmed that The Witcher 4 will launch in 2028 on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), and Xbox Series X. Ciri is the playable protagonist, replacing Geralt of Rivia in the new adventure.
 
 Michał Nowakowski of CD Projekt Red believes The Witcher 4 will deliver a Grand Theft Auto 6-like leap forward for players. The studio says the game is being developed with a console-first mindset.
 
@@ -52,4 +52,4 @@ Michał Nowakowski of CD Projekt Red believes The Witcher 4 will deliver a Grand
 
 The previous look at The Witcher 4 was a tech demonstration in summer 2025. CD Projekt Red had to quickly confirm that the demonstration did not represent the final game. The CGI announcement trailer shows Ciri battling a six-armed Bauk monster in a dark cave.
 
-Songs of the Past, a third expansion for The Witcher 3: Wild Hunt, is due in 2027 for PlayStation 5, Windows PC, and Xbox Series X. The expansion is designed to serve somewhat as a lead-in to The Witcher 4. CD Projekt Red also announced a surprise Remastered edition of The Witcher 3.
+Songs of the Past, a third expansion for The Witcher 3: Wild Hunt, is due in 2027 for PlayStation 5, Windows PC, and Xbox Series X. The expansion is designed to serve somewhat as a lead-in to The Witcher 4.
