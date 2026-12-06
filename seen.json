@@ -1,0 +1,584 @@
+{
+  "clusters": {
+    "4fa80a82eb65": {
+      "member_urls": [
+        "https://eurogamer.net/god-of-war-laufey-delayed-may-three-months",
+        "https://gamespot.com/articles/god-of-war-laufey-delayed/",
+        "https://gematsu.com/2026/11/god-of-war-laufey-delayed-to-may-20-2027",
+        "https://kotaku.com/god-of-war-laufey-delay-ps5-new-release-date-santa-monica-2000753374",
+        "https://polygon.com/god-of-war-laufey-delayed-ps5-2027/",
+        "https://pushsquare.com/news/2026/11/ps5-exclusive-god-of-war-laufey-has-officially-been-delayed-by-three-months",
+        "https://techpowerup.com/354471/god-of-war-laufey-delayed-to-may",
+        "https://videogameschronicle.com/news/god-of-war-laufey-has-officially-been-delayed/"
+      ],
+      "primary_entities": [
+        "big",
+        "god of war laufey",
+        "god of war laufey hit",
+        "officially been",
+        "ps5 exclusive god of war laufey",
+        "sony santa monica",
+        "three-month"
+      ],
+      "story_type": "delay",
+      "first_seen": "2026-11-05T03:33:08.237155+00:00",
+      "last_seen": "2026-11-05T03:33:08.237155+00:00"
+    },
+    "0a6e18587217": {
+      "member_urls": [
+        "https://dexerto.com/gaming/dragons-dogma-2-wins-fans-over-with-free-delicious-in-dungeon-crossover-3424633/",
+        "https://eurogamer.net/dragons-dogma-2-dungeon-meshi-collaboration-out-now",
+        "https://gematsu.com/2026/11/dragons-dogma-ii-dark-arisen-x-delicious-in-dungeon-collaboration-announced",
+        "https://kotaku.com/dragons-dogma-2-drops-surprise-delicious-in-dungeon-collab-2000753287",
+        "https://polygon.com/capcom-dragons-dogma-2-delicious-in-dungeon-collaboration-announced/"
+      ],
+      "primary_entities": [
+        "capcom officially",
+        "delicious",
+        "dragon's dogma 2",
+        "dragon’s dogma",
+        "dragon’s dogma 2",
+        "dragon’s dogma 2 drops surprise delicious",
+        "dragon’s dogma ii dark arisen",
+        "dungeon",
+        "dungeon collab",
+        "next collaboration delicious",
+        "pc playstation and xbox"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-06T01:37:11.438636+00:00",
+      "last_seen": "2026-11-06T01:37:11.438636+00:00"
+    },
+    "31a7b22eeba9": {
+      "member_urls": [
+        "https://gematsu.com/2026/11/halo-campaign-evolved-firefight-update-announced",
+        "https://insider-gaming.com/halo-campaign-evolved-firefight-update-adds-4-player-pve-mode/",
+        "https://kotaku.com/halo-campaign-evolveds-next-big-update-will-add-a-free-horde-mode-2000756326",
+        "https://news.xbox.com/en-us/2026/11/12/halo-campaign-evolved-firefight-free-update-this-winter/",
+        "https://videogameschronicle.com/news/halo-campaign-evolved-is-getting-firefight-in-a-free-update/"
+      ],
+      "primary_entities": [
+        "adds 4-player pve mode",
+        "can jump into firefight for free",
+        "firefight",
+        "halo campaign evolved",
+        "halo campaign evolved firefight",
+        "halo campaign evolved’s next big",
+        "will add a free horde mode",
+        "winter"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-12T20:04:25.673208+00:00",
+      "last_seen": "2026-11-12T20:04:25.673208+00:00"
+    },
+    "b761681674f3": {
+      "member_urls": [
+        "https://eurogamer.net/id-software-doing-great-losing-half-the-studio",
+        "https://insider-gaming.com/wolfenstein-3-confirmed-xbox-asha-sharma/",
+        "https://news.xbox.com/en-us/2026/11/12/xbox-25th-anniversary-news-recap/",
+        "https://pcgamer.com/games/fps/id-software-co-director-says-the-doom-developer-is-working-more-closely-with-machinegames-than-ever-after-xbox-laid-off-about-half-of-our-studio/",
+        "https://rockpapershotgun.com/wolfenstein-3-and-new-id-software-game-confirmed-as-xbox-boss-somehow-unrelatedly-shouts-about-one-person-soon-wieldling-capabilities-that-once-required-entire-nations"
+      ],
+      "primary_entities": [
+        "classic xbox games",
+        "doom",
+        "machinegames",
+        "pc everything",
+        "software",
+        "thanks for 25 years xbox",
+        "today",
+        "we're",
+        "wolfenstein 3",
+        "wolfenstein 3 and halo firefight",
+        "wolfenstein 3 officially",
+        "xbox",
+        "xbox ceo asha sharma"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-13T12:07:59.273844+00:00",
+      "last_seen": "2026-11-13T12:07:59.273844+00:00"
+    },
+    "1e61c5396f8e": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/11/03/grand-theft-auto-vi-pre-download-begins-november-10/",
+        "https://blog.playstation.com/2026/11/18/grand-theft-auto-vi-launches-tomorrow-november-19/",
+        "https://gamespot.com/videos/grand-theft-auto-vi-gta-6-everything-to-know/",
+        "https://gematsu.com/2026/11/arcade-archives-tx-1-v-8-launches-november-19",
+        "https://gematsu.com/2026/11/grand-theft-auto-vi-launch-screenshots",
+        "https://gematsu.com/2026/11/grand-theft-auto-vi-the-festival-live-event-set-for-november-21",
+        "https://news.xbox.com/en-us/2026/11/10/grand-theft-auto-6-comes-to-xbox-cloud-gaming-november-19/",
+        "https://rockstargames.com/newswire/article/k4ak9okk485712/grand-theft-auto-vi-pre-load-begins-on-november-10"
+      ],
+      "primary_entities": [
+        "arcade archives tx-1 v 8",
+        "grand theft auto vi",
+        "grand theft auto vi comes",
+        "grand theft auto vi gta 6 everything",
+        "grand theft auto vi pre-install begins",
+        "grand theft auto vi the festival",
+        "know",
+        "x s through xbox cloud gaming",
+        "xbox"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-19T07:11:03.998111+00:00",
+      "last_seen": "2026-11-19T07:11:03.998111+00:00"
+    },
+    "b30d96b3e444": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/11/10/the-outer-worlds-2s-first-dlc-arrives-december-2/",
+        "https://gematsu.com/2026/11/the-outer-worlds-2-dlc-side-effects-guaranteed-launches-december-2",
+        "https://rockpapershotgun.com/the-outer-worlds-2s-first-story-expansion-could-well-be-the-opening-to-the-series-last-hurrah-and-will-have-you-hunting-for-a-cure-to-explosive-cell-death-in-december",
+        "https://videogameschronicle.com/news/the-outer-worlds-2s-first-story-expansion-announced/"
+      ],
+      "primary_entities": [
+        "outer worlds",
+        "outer worlds 2 dlc side effects guaranteed"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-19T09:08:29.835980+00:00",
+      "last_seen": "2026-11-19T09:08:29.835980+00:00"
+    },
+    "93f164183375": {
+      "member_urls": [
+        "https://blogs.nvidia.com/blog/rubin-hpc/",
+        "https://tomshardware.com/pc-components/gpus/nvidia-announces-rubin-hpc-gpu-with-record-number-of-cuda-cores-at-supercomputing-2026-new-chip-accelerates-agentic-hpc-workloads-arrives-in-2028"
+      ],
+      "primary_entities": [
+        "accelerate agents for science engineering and analytics",
+        "cuda",
+        "gpu",
+        "nvidia",
+        "rubin hpc",
+        "rubin hpc gpu",
+        "supercomputing 2026"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-19T21:08:07.205692+00:00",
+      "last_seen": "2026-11-19T21:08:07.205692+00:00"
+    },
+    "f40956f28cd3": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/11/17/introducing-hounded-crafting-the-dog-adventure-coming-to-ps5-in-2027/",
+        "https://kitguru.net/gaming/mustafa-mahmoud/narrative-focused-dog-game-hounded-is-coming-to-ps5-and-pc-next-year/"
+      ],
+      "primary_entities": [
+        "hounded",
+        "introducing hounded crafting",
+        "narrative-focused",
+        "ps5",
+        "ps5 and pc"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-20T03:08:08.914401+00:00",
+      "last_seen": "2026-11-20T03:08:08.914401+00:00"
+    },
+    "e2d9708a0865": {
+      "member_urls": [
+        "https://gameinformer.com/2026/11/24/nioh-3-comes-to-xbox-in-january-second-story-dlc-launches-next-month",
+        "https://gematsu.com/2026/11/nioh-3-dlc-bloody-insurrection-launches-december-17-complete-edition-launches-january-28-2027-alongside-xbox-series-version",
+        "https://kitguru.net/gaming/mustafa-mahmoud/nioh-3-is-officially-coming-to-xbox-next-year/",
+        "https://news.xbox.com/en-us/2026/11/24/nioh-3-xbox-series-debut/"
+      ],
+      "primary_entities": [
+        "december 17 complete edition",
+        "january second story dlc",
+        "nioh 3",
+        "nioh 3 comes",
+        "nioh 3 dlc bloody insurrection",
+        "xbox"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-25T10:56:19.678379+00:00",
+      "last_seen": "2026-11-25T10:56:19.678379+00:00"
+    },
+    "43592e36911c": {
+      "member_urls": [
+        "https://dexerto.com/gaming/zelda-ocarina-of-time-remake-sells-5-2-million-copies-in-four-days-to-break-switch-2-record-3427243/",
+        "https://gamespot.com/articles/ocarina-of-time-is-2026s-best-selling-physical-game-in-the-us-but-gta-6-is-coming/",
+        "https://kitguru.net/gaming/matthew-wilson/zelda-ocarina-of-time-remake-off-to-record-breaking-start-with-5-2-million-sales/",
+        "https://kotaku.com/zelda-ocarina-of-time-remake-sold-1-million-physical-copies-in-its-first-week-the-most-since-tears-of-the-kingdom-2000757645",
+        "https://polygon.com/the-legend-of-zelda-ocarina-of-time-physical-sales/",
+        "https://techpowerup.com/354712/zelda-ocarina-of-time-remake-becomes-nintendos-fastest-selling-switch-2-game-at-launch",
+        "https://techpowerup.com/354955/zelda-ocarina-of-time-remake-tops-us-physical-sales-for-2026",
+        "https://videogameschronicle.com/news/zelda-ocarina-of-time-remake-is-the-best-selling-physical-game-in-the-us-in-2026-so-far-passing-1-million-in-its-first-week/"
+      ],
+      "primary_entities": [
+        "best-selling physical game",
+        "gta 6",
+        "keeping physical games alive",
+        "ocarina of time",
+        "physical",
+        "says",
+        "since tears of the kingdom",
+        "switch 2",
+        "us physical",
+        "zelda ocarina of time",
+        "zelda ocarina of time remake",
+        "zelda ocarina of time remake becomes nintendo's fastest-selling switch 2 game"
+      ],
+      "story_type": "sales",
+      "first_seen": "2026-11-28T21:08:08.286834+00:00",
+      "last_seen": "2026-11-28T21:08:08.286834+00:00"
+    },
+    "1ab617883584": {
+      "member_urls": [
+        "https://gamespot.com/articles/new-doom-game-seemingly-announced-in-the-weirdest-way-after-half-the-studio-was-laid-off/",
+        "https://insider-gaming.com/dark-outlaw-games-doom-inspired-game/",
+        "https://polygon.com/wolfenstein-doom-bethesda-new-game-announced/",
+        "https://techpowerup.com/354770/xbox-confirms-wolfenstein-3-coming-soon-and-id-software-teases-next-doom-game"
+      ],
+      "primary_entities": [
+        "dark outlaw games doom-inspired canceled game surfaced online",
+        "doom",
+        "doom game seemingly",
+        "game",
+        "half the studio",
+        "laid off",
+        "soon and id software teases next doom game",
+        "weirdest way",
+        "wolfenstein",
+        "wolfenstein 3",
+        "xbox"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-11-30T09:08:13.694633+00:00",
+      "last_seen": "2026-11-30T09:08:13.694633+00:00"
+    },
+    "84d7353c1d49": {
+      "member_urls": [
+        "https://eurogamer.net/steam-next-fest-february-2027-cancelled",
+        "https://pcgamer.com/software/ai/valve-cancels-steam-next-fest-planned-for-february-because-of-substantial-increase-in-games-on-the-platform-makes-no-mention-of-where-theyre-all-coming-from/"
+      ],
+      "primary_entities": [
+        "ai",
+        "february 2027 steam next fest",
+        "steam next fest",
+        "valve"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-01T09:08:06.657640+00:00",
+      "last_seen": "2026-12-01T09:08:06.657640+00:00"
+    },
+    "70ae0d63e814": {
+      "member_urls": [
+        "https://dexerto.com/gaming/kirby-and-the-world-beyond-gets-march-2027-release-date-and-adorable-joy-cons-3433038/",
+        "https://gamespot.com/videos/kirby-and-the-world-beyond-official-pre-order-gameplay-trailer/",
+        "https://gematsu.com/2026/12/kirby-and-the-world-beyond-launches-march-4-2027",
+        "https://insider-gaming.com/kirby-and-the-world-beyond-release-date/",
+        "https://polygon.com/kirby-and-the-world-beyond-nintendo-switch-2-release-date-announced/",
+        "https://siliconera.com/kirby-and-the-world-beyond-is-nintendos-march-2027-game/",
+        "https://videogameschronicle.com/news/kirby-and-the-world-beyond-release-date-and-special-joy-con-controllers-confirmed-by-nintendo/"
+      ],
+      "primary_entities": [
+        "joy-con",
+        "joy-cons",
+        "kirby and the world beyond",
+        "kirby and the world beyond official pre-order",
+        "kirby and the world beyond officially",
+        "nintendo",
+        "nintendo’s march 2027 game"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-01T18:08:05.537981+00:00",
+      "last_seen": "2026-12-01T18:08:05.537981+00:00"
+    },
+    "70368fa8a6c9": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/",
+        "https://rockpapershotgun.com/arrowhead-are-trying-out-a-new-type-of-essential-warbond-in-helldivers-2-that-isnt-as-essential-as-its-name-suggests-but-it-is-cheaper-than-normal-at-least"
+      ],
+      "primary_entities": [
+        "arrowhead",
+        "essential warbond",
+        "essential warbond helldrivers",
+        "helldivers 2"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-01T21:28:42.518073+00:00",
+      "last_seen": "2026-12-01T21:28:42.518073+00:00"
+    },
+    "5cbc930f56ce": {
+      "member_urls": [
+        "https://kotaku.com/level-5-announces-new-professor-layton-game-set-in-japan-2001002073",
+        "https://polygon.com/professor-layton-princess-kaguya-tsukiyomi-level-5-announces-title-in-japan/",
+        "https://videogameschronicle.com/news/the-ninth-professor-layton-game-has-been-announced-and-will-be-set-in-japan-for-the-first-time/"
+      ],
+      "primary_entities": [
+        "game",
+        "japan",
+        "level-5",
+        "newly",
+        "professor layton",
+        "professor layton game set",
+        "professor layton officially heads"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-02T03:08:07.402993+00:00",
+      "last_seen": "2026-12-02T03:08:07.402993+00:00"
+    },
+    "7d84f6839230": {
+      "member_urls": [
+        "https://dexerto.com/call-of-duty/dmz-gets-pve-mode-in-modern-warfare-4-season-1-reloaded-3432997/",
+        "https://eurogamer.net/call-of-duty-modern-warfare-4-dmz-pve-rules-season-1-reloaded",
+        "https://gamespot.com/articles/cod-modern-warfare-4-is-adding-a-pve-mode-for-dmz/",
+        "https://kitguru.net/gaming/mustafa-mahmoud/modern-warfare-4-season-1-reloaded-brings-highly-requested-pve-mode-to-dmz/"
+      ],
+      "primary_entities": [
+        "adding a pve mode for dmz",
+        "call of duty modern warfare 4",
+        "cod modern warfare 4",
+        "dmz",
+        "modern warfare 4 season 1 reloaded",
+        "pve",
+        "pve dmz"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-02T15:08:06.466685+00:00",
+      "last_seen": "2026-12-02T15:08:06.466685+00:00"
+    },
+    "92b858ec4dcd": {
+      "member_urls": [
+        "https://eurogamer.net/rockstar-founder-dan-houser-new-open-world-game-absurdaverse",
+        "https://kotaku.com/gta-5-and-red-dead-redemption-2-writer-dan-houser-says-his-new-comedy-open-world-game-is-headed-for-a-2027-reveal-2001002650",
+        "https://pcgamesn.com/grand-theft-auto-v/dan-houser-absurdaverse-game-smilegate"
+      ],
+      "primary_entities": [
+        "comedy open-world game",
+        "dan houser",
+        "ex gta",
+        "gta",
+        "gta 5 and red dead redemption 2 writer dan houser says his",
+        "headed for a 2027",
+        "rockstar",
+        "triple-a"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-02T17:33:25.971704+00:00",
+      "last_seen": "2026-12-02T17:33:25.971704+00:00"
+    },
+    "e200f3034487": {
+      "member_urls": [
+        "https://talkesport.com/news/fortnite/fortnite-linux-proton-beta-easy-anti-cheat-v2/",
+        "https://theverge.com/tech/1048679/epic-games-fortnite-linux-proton-anti-cheat"
+      ],
+      "primary_entities": [
+        "epic",
+        "epic games",
+        "finally playable",
+        "fortnite",
+        "left out",
+        "linux",
+        "proton",
+        "steam deck",
+        "steamos"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-03T06:08:11.905347+00:00",
+      "last_seen": "2026-12-03T06:08:11.905347+00:00"
+    },
+    "c62ec001bbe8": {
+      "member_urls": [
+        "https://eurogamer.net/state-of-decay-3-new-publisher-early-access",
+        "https://gameinformer.com/2026/12/02/state-of-decay-3-gets-a-march-early-access-launch-date",
+        "https://gamespot.com/articles/state-of-decay-3-launches-in-early-access-this-march-but-ps5-players-will-have-to-wait/",
+        "https://gamespot.com/videos/state-of-decay-3-early-access-release-date-reveal-trailer/",
+        "https://gamingonlinux.com/2026/12/state-of-decay-3-comes-to-early-access-in-march-2027/",
+        "https://gematsu.com/2026/12/railborn-launches-in-early-access-in-spring-2027",
+        "https://gematsu.com/2026/12/state-of-decay-3-launches-in-early-access-for-pc-on-march-2-2027",
+        "https://kotaku.com/state-of-decay-3-finally-has-an-early-access-release-date-six-years-after-being-announced-but-not-on-xbox-2001002654",
+        "https://pushsquare.com/news/2026/12/state-of-decay-3-debuts-first-in-early-access-on-pc-with-a-full-ps5-version-later",
+        "https://thexboxhub.com/state-of-decay-3-gets-march-2027-early-access-date/"
+      ],
+      "primary_entities": [
+        "being",
+        "early access",
+        "early access for pc",
+        "full ps5 version later",
+        "march 2027 early access",
+        "march early access",
+        "not",
+        "pc",
+        "ps5",
+        "railborn",
+        "six years",
+        "state of decay 3",
+        "state of decay 3 debuts",
+        "state of decay 3 early access",
+        "state of decay 3 finally",
+        "wait",
+        "will",
+        "xbox"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-03T09:08:22.672481+00:00",
+      "last_seen": "2026-12-03T09:08:22.672481+00:00"
+    },
+    "b74dc8038243": {
+      "member_urls": [
+        "https://insider-gaming.com/arc-raiders-shadow-drops-on-xbox-game-pass/",
+        "https://news.xbox.com/en-us/2026/12/03/arc-raiders-game-pass/",
+        "https://polygon.com/xbox-game-pass-adds-arc-raiders/",
+        "https://talkesport.com/news/arc-raiders-xbox-game-pass/"
+      ],
+      "primary_entities": [
+        "arc raiders",
+        "arc raiders drops into xbox game pass",
+        "arc raiders joins xbox game pass tiers platforms",
+        "arc raiders shadow drops",
+        "surprise dropped",
+        "xbox game pass"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-03T18:08:09.644666+00:00",
+      "last_seen": "2026-12-03T18:08:09.644666+00:00"
+    },
+    "aeab2711476d": {
+      "member_urls": [
+        "https://eurogamer.net/witcher-4-game-awards-cd-projekt-red",
+        "https://gamespot.com/articles/the-witcher-4-fans-might-want-to-tune-in-to-the-game-awards-next-week/",
+        "https://insider-gaming.com/the-witcher-4-teased-for-the-game-awards-2026/",
+        "https://pcgamer.com/games/the-witcher/geoff-keighley-teases-a-witcher-appearance-at-the-game-awards/",
+        "https://polygon.com/the-witcher-4-news-the-game-awards-2026/",
+        "https://pushsquare.com/news/2026/12/the-witcher-4-teased-for-the-game-awards-next-week",
+        "https://talkesport.com/news/the-witcher-4-game-awards-2026/"
+      ],
+      "primary_entities": [
+        "cd projekt red",
+        "game awards",
+        "game awards next",
+        "geoff keighley",
+        "tune",
+        "witcher",
+        "witcher 4",
+        "witcher 4 fans might want",
+        "witcher 4 officially set for big",
+        "witcher 4 teased for the game awards 2026",
+        "witcher 4 teased for the game awards next"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-03T19:38:14.336437+00:00",
+      "last_seen": "2026-12-03T19:38:14.336437+00:00"
+    },
+    "20ddfd8f4d66": {
+      "member_urls": [
+        "https://gameinformer.com/2026/12/03/activision-announces-new-studio-making-the-next-halo-game",
+        "https://gameinformer.com/2026/12/03/activision-announces-the-studio-making-the-next-halo-game",
+        "https://kotaku.com/activision-reveals-new-studio-making-the-next-halo-game-2001003324",
+        "https://videogameschronicle.com/news/activision-reveals-new-studio-to-lead-next-halo-game/"
+      ],
+      "primary_entities": [
+        "activision",
+        "halo",
+        "studio making the next halo game"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-04T09:08:17.567188+00:00",
+      "last_seen": "2026-12-04T09:08:17.567188+00:00"
+    },
+    "8b0e45b01d06": {
+      "member_urls": [
+        "https://eurogamer.net/dispatch-season-2-announced-aaron-paul-adhoc",
+        "https://gameinformer.com/2026/12/04/dispatch-season-2-is-happening-with-aaron-paul-returning-in-lead-role-season-1-choices",
+        "https://gematsu.com/2026/12/dispatch-season-2-announced",
+        "https://kitguru.net/gaming/matthew-wilson/dispatch-season-2-officially-announced-aaron-paul-returning/"
+      ],
+      "primary_entities": [
+        "aaron paul",
+        "aaron paul returning",
+        "dispatch season 2",
+        "happening",
+        "lead role season 1 choices will matter"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-04T15:08:03.049393+00:00",
+      "last_seen": "2026-12-04T15:08:03.049393+00:00"
+    },
+    "02abad0baed4": {
+      "member_urls": [
+        "https://news.xbox.com/en-us/2026/12/04/where-winds-meets-biggest-expansion-jiangnan-arrives-december-25/",
+        "https://talkesport.com/news/gaming/where-winds-meet-jiangnan-expansion-release-date/"
+      ],
+      "primary_entities": [
+        "beneath the misty canals where winds meet’s biggest expansion jiangnan arrives december 25",
+        "city built",
+        "water",
+        "where winds meet’s biggest expansion jiangnan arrives"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-04T20:05:38.692607+00:00",
+      "last_seen": "2026-12-04T20:05:38.692607+00:00"
+    },
+    "1f8ab8fda3ff": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/12/04/marvels-wolverine-december-update-out-today-brings-expanded-combat-options-permadeath-mode-and-more/",
+        "https://eurogamer.net/marvels-wolverine-update-combat-permadeath-boss-rush"
+      ],
+      "primary_entities": [
+        "marvel's wolverine december"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-04T20:14:03.566581+00:00",
+      "last_seen": "2026-12-04T20:14:03.566581+00:00"
+    },
+    "3b6af4c462b3": {
+      "member_urls": [
+        "https://dexerto.com/gaming/larian-boss-says-divinity-has-so-many-choices-it-makes-baldurs-gate-3-look-linear-3433965/",
+        "https://eurogamer.net/divinity-baldurs-gate-3-choices-linear",
+        "https://pcgamer.com/games/rpg/divinitys-choices-make-bg3-look-like-it-was-a-linear-game-says-larian-boss-swen-vincke/",
+        "https://polygon.com/divinity-rpg-larian-baldurs-gate-3-player-choice/",
+        "https://rockpapershotgun.com/thats-going-to-hit-you-any-minute-now-larian-tease-the-big-multiplayer-divinity-world-changes-you-can-make-that-muck-up-whatever-your-friends-are-doing"
+      ],
+      "primary_entities": [
+        "baldur's gate 3",
+        "baldur’s gate 3",
+        "baldur’s gate 3 look like",
+        "divinity",
+        "divinity's",
+        "divinity’s choices",
+        "larian",
+        "linear game teases larian",
+        "rpg",
+        "swen vincke",
+        "that's"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-05T09:08:21.475677+00:00",
+      "last_seen": "2026-12-05T09:08:21.475677+00:00"
+    },
+    "a0b55c7ee64c": {
+      "member_urls": [
+        "https://kitguru.net/components/cpu/joao-silva/intel-teases-core-ultra-series-4-ahead-of-ces-2027/",
+        "https://pcgamer.com/hardware/processors/finally-some-cpu-action-intel-drops-core-ultra-series-4-teaser-for-nova-lake-cpus-more-to-come-at-ces-27/",
+        "https://techpowerup.com/355513/intel-core-ultra-series-4-nova-lake-cpu-badges-surface"
+      ],
+      "primary_entities": [
+        "ces 2027",
+        "ces 27",
+        "core ultra",
+        "cpu",
+        "intel",
+        "intel core ultra",
+        "nova lake cpu badges surface",
+        "nova lake cpus"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-05T15:08:02.872595+00:00",
+      "last_seen": "2026-12-05T15:08:02.872595+00:00"
+    },
+    "574c34a9836b": {
+      "member_urls": [
+        "https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25/",
+        "https://respawn.outlookindia.com/gaming/gaming-news/where-winds-meet-reveals-jiangnan-expansion-and-2027-plans"
+      ],
+      "primary_entities": [
+        "jiangnan expansion and 2027 plans",
+        "where winds meet",
+        "where winds meet’s jiangnan"
+      ],
+      "story_type": "announcement",
+      "first_seen": "2026-12-06T12:08:19.571830+00:00",
+      "last_seen": "2026-12-06T12:08:19.571830+00:00"
+    }
+  }
+}
