@@ -603,6 +603,8 @@ ANAPHORIC_MARKERS = (
     "in addition to this", "beside this", "besides this", "following this",
     "in contrast", "as mentioned", "as noted", "the above", "additionally",
     "however", "this", "that", "these", "those", "such", "also",
+    # a pronoun opener leans on the speaker named in the sentence before it ("He described ...")
+    "he", "she", "they", "his", "her", "their",
 )
 
 #: The reason shown to the writer for each dependent sentence.
@@ -853,6 +855,10 @@ _RELATIVE_CLAUSE_OBJECT_RE = re.compile(
 )
 
 
+#: Sentence-initial pronouns the attribution patterns can mistake for a name.
+_PRONOUN_SPEAKERS = frozenset({"he", "she", "they", "it", "we", "i", "you"})
+
+
 def _attributions(sentence: str) -> set[str]:
     """Folded source names that ``sentence`` attributes its statement to."""
     found: set[str] = set()
@@ -861,7 +867,8 @@ def _attributions(sentence: str) -> set[str]:
             if pattern is _ATTRIBUTION_VERB_RE and _RELATIVE_CLAUSE_OBJECT_RE.search(sentence[: match.start()]):
                 continue
             name = _fold(match.group(1).strip(" \t.,:;"))
-            if name:
+            # "She said ..." names no one: a replacement may swap the pronoun for the speaker's name.
+            if name and name not in _PRONOUN_SPEAKERS:
                 found.add(name)
     return found
 

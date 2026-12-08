@@ -1457,3 +1457,18 @@ def test_a_rewrite_that_resembles_an_attributed_original_still_has_to_keep_its_s
     )
     problems = write_module.validate_repair(original, repaired, [free])
     assert any("drops the attribution to emerald light" in problem for problem in problems), problems
+
+
+def test_a_pronoun_speaker_may_be_replaced_by_the_speakers_name():
+    flagged = "She said the role was needed to work toward a shared goal and get things done."
+    original = repair_article(flagged, OVERVIEW_SENTENCE)
+    repaired = repair_article("Sharma said the position was needed to align efforts and deliver results.", OVERVIEW_SENTENCE)
+    assert write_module.validate_repair(original, repaired, [flagged]) == []
+
+
+def test_a_pronoun_sentence_after_a_deleted_flagged_sentence_may_go_with_it():
+    flagged = "Satoshi Aoyagi said the clear finish extends across the back of the controller."
+    follower = "He described vibrant orange, deep hunter green, and cool-toned storm gray as the color selections."
+    original = repair_article(flagged + " " + follower, OVERVIEW_SENTENCE)
+    repaired = repair_article(OVERVIEW_SENTENCE)
+    assert write_module.validate_repair(original, repaired, [flagged]) == []
