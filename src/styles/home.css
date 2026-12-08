@@ -40,13 +40,13 @@
 @media (max-width: 1059px) { .gx-top { grid-template-columns: minmax(0, 1fr); } }
 
 .gx-feature-wrap { border-radius: 16px; }
-.gx-feature { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 100%; min-height: 430px; overflow: hidden; border-radius: 14.5px; background: var(--gx-navy-2); }
+.gx-feature { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 100%; min-height: 340px; overflow: hidden; border-radius: 14.5px; background: var(--gx-navy-2); }
 .gx-feature-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .gx-feature-img.gx-thumb-contain { object-fit: contain; background: #0b0c10; }
 .gx-feature-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11, 12, 16, 0.8) 0%, rgba(11, 12, 16, 0.5) 40%, rgba(11, 12, 16, 0) 75%), linear-gradient(0deg, rgba(11, 12, 16, 0.55), transparent 50%); }
 .gx-feature-body { text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
-.gx-feature-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 640px; padding: 36px 40px; color: #f3f4f6; }
-.gx-feature-title { font-family: "Chakra Petch", var(--font-sans); font-size: clamp(28px, 3.6vw, 46px); font-weight: 700; line-height: 1.05; color: #FFFFFF; text-wrap: balance; }
+.gx-feature-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 640px; padding: 26px 36px; color: #f3f4f6; }
+.gx-feature-title { font-family: "Chakra Petch", var(--font-sans); font-size: clamp(26px, 3vw, 38px); font-weight: 700; line-height: 1.05; color: #FFFFFF; text-wrap: balance; }
 .gx-feature-title a { color: inherit; text-decoration: none; }
 /* the whole picture is the link; the Read More button is a visual duplicate of it */
 .gx-feature-title a::after { content: ''; position: absolute; inset: 0; z-index: 0; }
@@ -67,17 +67,17 @@
 @media (max-width: 1059px) { .gx-sides { grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .gx-sides { grid-template-columns: minmax(0, 1fr); } }
 .gx-side-wrap { height: 100%; border-radius: 14px; }
-.gx-side { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; min-height: 128px; overflow: hidden; border-radius: 12.5px; background: linear-gradient(100deg, #14161b 32%, color-mix(in srgb, var(--tint) 55%, #14161b)); color: #f3f4f6; }
+.gx-side { position: relative; isolation: isolate; display: flex; align-items: center; height: 100%; min-height: 100px; overflow: hidden; border-radius: 12.5px; background: linear-gradient(100deg, #14161b 32%, color-mix(in srgb, var(--tint) 55%, #14161b)); color: #f3f4f6; }
 .gx-side-img { position: absolute; top: 0; right: 0; z-index: -1; width: 64%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.6) 22%, #000 48%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.6) 22%, #000 48%); }
 /* the picture shows more (2026-12-02): the title keeps a soft shadow so it stays readable where it overlaps */
 .gx-side-body { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
-.gx-side-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 66%; padding: 16px 18px; }
+.gx-side-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 66%; padding: 12px 18px; }
 .gx-side-title { display: -webkit-box; overflow: hidden; font-family: "Chakra Petch", var(--font-sans); font-size: 18px; font-weight: 700; line-height: 1.15; color: #ffffff; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .gx-side .gx-meta { font-size: 12px; color: #c9ced6; }
 @media (min-width: 761px) and (max-width: 1059px) {
   /* three in a row on tablets: the picture goes on top */
   .gx-side { flex-direction: column; align-items: stretch; }
-  .gx-side-img { position: relative; z-index: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; -webkit-mask-image: none; mask-image: none; }
+  .gx-side-img { position: relative; z-index: 0; width: 100%; height: auto; min-height: 0; flex: none; aspect-ratio: 16 / 9; -webkit-mask-image: none; mask-image: none; }
   .gx-side-body { max-width: none; }
 }
 
@@ -106,7 +106,7 @@
 .gx-ncard-media img.gx-thumb-contain { object-fit: contain; }
 .gx-ncard-chip { position: absolute; top: 10px; left: 10px; }
 .gx-ncard-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
-.gx-ncard-title { font-family: "Chakra Petch", var(--font-sans); font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--gx-panel-ink); }
+.gx-ncard-title { font-family: "Chakra Petch", var(--font-sans); font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--gx-panel-ink); display: -webkit-box; overflow: hidden; min-height: 2.4em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .gx-ncard-desc { display: -webkit-box; overflow: hidden; font-size: 14.5px; line-height: 1.5; color: var(--gx-panel-muted); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .gx-ncard .gx-meta { padding-top: 4px; color: var(--gx-panel-muted); }
 

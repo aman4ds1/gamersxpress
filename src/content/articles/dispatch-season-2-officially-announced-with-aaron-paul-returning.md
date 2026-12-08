@@ -25,14 +25,11 @@ image: /covers/dispatch-season-2-officially-announced-with-aaron-paul-returning.
 imageAlt: GamersXpress cover image for "Dispatch Season 2 officially announced with Aaron Paul returning" with the Gaming News label.
 hero:
   src: /images/dispatch-season-2-officially-announced-with-aaron-paul-returning.webp
-  alt: Photo of the Aaron Paul
-  credit: Gage Skidmore from Peoria, AZ, United States of America
-  license: CC BY-SA 2.0
-  licenseUrl: https://creativecommons.org/licenses/by-sa/2.0/
-  title: Aaron Paul SDDC 2019
-  sourceUrl: https://commons.wikimedia.org/wiki/File:Aaron_Paul_SDDC_2019.jpg
-  width: 1198
-  height: 1600
+  alt: Official Dispatch key art showing the game's superhero cast in a restroom
+  credit: AdHoc Studio (Dispatch key art on Steam)
+  license: Official promotional image
+  width: 1600
+  height: 517
 ---
 ## What happened
 
