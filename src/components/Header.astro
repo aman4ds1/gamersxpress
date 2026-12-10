@@ -65,6 +65,7 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
   const label = () => button?.setAttribute('aria-label', `Switch to ${current() === 'dark' ? 'light' : 'dark'} mode`);
   const apply = (next: string) => {
     document.documentElement.dataset.theme = next;
+    document.getElementById('gx-theme-color')?.setAttribute('content', next === 'light' ? '#ffffff' : '#0b0c10');
     try {
       localStorage.setItem('gx-theme', next);
     } catch (e) {}

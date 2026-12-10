@@ -180,6 +180,17 @@
   .gx-ghost-run { transform: translateX(52vw); }
   .gx-ghost-run + .gx-ghost-run { transform: translateX(66vw); }
 }
+/* "Pause animations" in the footer (data-motion="paused" on <html>): the same still picture as reduced motion. */
+:root[data-motion='paused'] .gx-scene *, :root[data-motion='paused'] .gx-scene *::before { animation: none !important; }
+:root[data-motion='paused'] .gx-cl1 { transform: translateX(8vw); }
+:root[data-motion='paused'] .gx-cl2 { transform: translateX(46vw); }
+:root[data-motion='paused'] .gx-cl3 { transform: translateX(70vw); }
+:root[data-motion='paused'] .gx-cl4 { transform: translateX(28vw); }
+:root[data-motion='paused'] .gx-chomper-run { transform: translateX(34vw); }
+:root[data-motion='paused'] .gx-rev .gx-chomper-run { transform: translateX(70vw); }
+:root[data-motion='paused'] .gx-ghost-run { transform: translateX(52vw); }
+:root[data-motion='paused'] .gx-ghost-run + .gx-ghost-run { transform: translateX(66vw); }
+
 @media print {
   .gx-bg { display: none; }
 }

@@ -2,10 +2,11 @@
 // Search in place: a popup that opens right under the search button in the header, so the visitor never leaves
 // the page. It uses the same Pagefind index as /search (built into dist/pagefind), loaded the first time it opens.
 // It sits OUTSIDE the <header>: the header has a backdrop-filter, which would make position: fixed relative to it.
+// A native <dialog> opened with showModal(): the browser keeps focus inside, makes the page behind it inert,
+// closes it on Escape and puts focus back where it was (Chrome's Modern Web Guidance, dialog).
 ---
 
-<div class="gx-sp-backdrop" id="gx-sp-backdrop" hidden></div>
-<div class="gx-sp" id="gx-sp" role="dialog" aria-label="Search articles" hidden>
+<dialog class="gx-sp" id="gx-sp" aria-label="Search articles">
   <form class="gx-sp-box" role="search" onsubmit="return false">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
     <input
@@ -26,13 +27,12 @@
   </form>
   <p class="gx-sp-status" id="gx-sp-status" role="status" aria-live="polite"></p>
   <ul class="gx-sp-list" id="gx-sp-list" role="listbox" aria-label="Search results"></ul>
-</div>
+</dialog>
 
 <script>
   const MAX_RESULTS = 8;
   const opener = document.getElementById('search-open') as HTMLButtonElement | null;
-  const panel = document.getElementById('gx-sp') as HTMLElement | null;
-  const backdrop = document.getElementById('gx-sp-backdrop') as HTMLElement | null;
+  const panel = document.getElementById('gx-sp') as HTMLDialogElement | null;
   const input = document.getElementById('gx-sp-input') as HTMLInputElement | null;
   const closeButton = document.getElementById('gx-sp-close') as HTMLButtonElement | null;
   const status = document.getElementById('gx-sp-status') as HTMLElement | null;
@@ -40,7 +40,7 @@
 
   type Hit = { url: string; title: string; excerpt: string };
 
-  if (opener && panel && backdrop && input && closeButton && status && list) {
+  if (opener && panel && input && closeButton && status && list) {
     let pagefind: any = null;
     let articlesOnly = false; // true when the index can tell articles from topic and category pages
     let loading: Promise<boolean> | null = null;
@@ -68,7 +68,7 @@
       return loading;
     };
 
-    const isOpen = () => !panel.hidden;
+    const isOpen = () => panel.open;
 
     // Pagefind's excerpt is HTML with <mark> around the matches. Only those marks are kept; everything else is text.
     const decoder = document.createElement('textarea');
@@ -211,31 +211,36 @@
     const open = () => {
       if (isOpen()) return;
       place();
-      panel.hidden = false;
-      backdrop.hidden = false;
+      panel.showModal();
       opener.setAttribute('aria-expanded', 'true');
       document.dispatchEvent(new CustomEvent('gx-overlay', { detail: 'search' }));
       input.focus();
       input.select();
       void run(input.value.trim());
     };
-    const close = (returnFocus = true) => {
-      if (!isOpen()) return;
+    const close = () => {
+      if (isOpen()) panel.close();
+    };
+    // Runs however the dialog closes (the Esc key included); the browser puts focus back by itself.
+    panel.addEventListener('close', () => {
       token += 1;
       delete panel.dataset.center;
-      panel.hidden = true;
-      backdrop.hidden = true;
       opener.setAttribute('aria-expanded', 'false');
-      if (returnFocus) opener.focus();
-    };
+    });
 
     // Only one panel at a time: opening the menu closes the search popup.
     document.addEventListener('gx-overlay', (event) => {
-      if ((event as CustomEvent).detail !== 'search') close(false);
+      if ((event as CustomEvent).detail !== 'search') close();
     });
     opener.addEventListener('click', () => (isOpen() ? close() : open()));
     closeButton.addEventListener('click', () => close());
-    backdrop.addEventListener('pointerdown', () => close(false));
+    // A press on the dimmed page around the popup (the dialog's ::backdrop) closes it.
+    panel.addEventListener('pointerdown', (event) => {
+      const box = panel.getBoundingClientRect();
+      const outside =
+        event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+      if (outside) close();
+    });
     window.addEventListener('resize', replace);
     window.addEventListener('scroll', replace, { passive: true });
 
@@ -254,11 +259,6 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) {
-        event.preventDefault();
-        close();
-        return;
-      }
       const typing = (event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
       const shortcut = (event.key === 'k' || event.key === 'K') && (event.ctrlKey || event.metaKey);
       const slash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typing;

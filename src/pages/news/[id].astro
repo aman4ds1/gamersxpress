@@ -67,8 +67,8 @@ const shareHero = hero && hero.width >= 1200 ? hero : undefined;
         </ol>
       </nav>
       <header class="mt-5 flex flex-col items-start gap-4">
-        <span class="gx-chip gx-article-chip" style={chipStyle(category)}>{categoryLabel}</span>
-        <h1 class="gx-display text-[clamp(30px,4.6vw,50px)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
+        <span class="gx-chip" style={chipStyle(category)}>{categoryLabel}</span>
+        <h1 class="gx-display text-[clamp(1.875rem,4.6vw,3.125rem)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
         <p class="text-lg leading-relaxed text-ink-muted">{description}</p>
         <p class="gx-meta gx-article-meta">
           <span>
@@ -118,7 +118,7 @@ const shareHero = hero && hero.width >= 1200 ? hero : undefined;
                 decoding="async"
               />
             </div>
-            <figcaption class="mt-2 text-[13px] text-ink-muted">
+            <figcaption class="mt-2 text-[0.8125rem] text-ink-muted">
               Image:{' '}
               {hero.title && <>“{hero.title}” by{' '}</>}
               {

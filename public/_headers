@@ -1,0 +1,13 @@
+# Security headers for every page and file, read by Cloudflare Workers static assets (not served as a file).
+# From Chrome's Modern Web Guidance (security). HSTS starts short on purpose: raise max-age step by step
+# (300 -> 86400 -> 31536000) once the site has run on it without problems.
+# No script Content-Security-Policy yet: the site loads Google Analytics and inline scripts, so a script policy
+# needs a report-only trial first.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=300

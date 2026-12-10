@@ -29,6 +29,7 @@ const footerLinks = [
       <ul class="gx-footer-links">
         {footerLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         <li><button type="button" id="cookie-settings" class="hover:text-ink">Cookie settings</button></li>
+        <li><button type="button" id="motion-toggle" class="hover:text-ink">Pause animations</button></li>
       </ul>
     </nav>
     <a href="/rss.xml" class="gx-iconbtn gx-footer-rss" aria-label="RSS feed">
@@ -37,3 +38,24 @@ const footerLinks = [
   </div>
   <p class="gx-wrap gx-footer-copy">&copy; {year} GamersXpress</p>
 </footer>
+
+<script>
+  // "Pause animations": stops the moving backgrounds and other looping animations (WCAG 2.2.2 Pause, Stop, Hide).
+  // The choice is kept on this device (gx-motion in localStorage); BaseLayout applies it before the first paint.
+  const motionButton = document.getElementById('motion-toggle');
+  const root = document.documentElement;
+  const paused = () => root.dataset.motion === 'paused';
+  const showState = () => {
+    if (motionButton) motionButton.textContent = paused() ? 'Play animations' : 'Pause animations';
+  };
+  motionButton?.addEventListener('click', () => {
+    if (paused()) delete root.dataset.motion;
+    else root.dataset.motion = 'paused';
+    try {
+      if (paused()) localStorage.setItem('gx-motion', 'paused');
+      else localStorage.removeItem('gx-motion');
+    } catch (e) {}
+    showState();
+  });
+  showState();
+</script>

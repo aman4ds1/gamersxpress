@@ -7,7 +7,7 @@
 @keyframes gx-blink { 50% { opacity: 0; } }
 
 body { font-family: var(--font-sans); }
-.gx-display { font-family: "Chakra Petch", var(--font-sans); }
+.gx-display { font-family: "Chakra Petch", "Chakra Petch Fallback", var(--font-sans); }
 .gx-pixel { font-family: "Press Start 2P", ui-monospace, monospace; }
 
 
@@ -19,7 +19,8 @@ body { font-family: var(--font-sans); }
 .gx-iconbtn { min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; cursor: pointer; }
 .gx-iconbtn:hover { border-color: var(--gold); }
 .gx-px { animation: gx-px 1.6s ease-in-out infinite, gx-pxc 4.8s linear infinite; }
-.gx-blink { animation: gx-blink 1s steps(1) infinite; }
+/* the logo cursor blinks five times, then stays on (WCAG 2.2.2: nothing blinks for more than five seconds) */
+.gx-blink { animation: gx-blink 1s steps(1) 5; }
 .gx-footer { position: relative; border-top: 1px solid var(--line); background: var(--bar); backdrop-filter: blur(12px); }
 
 /* theme toggle: moon in light mode, sun in dark mode; they spin and swap */
@@ -34,8 +35,15 @@ body { font-family: var(--font-sans); }
   :root:not([data-theme='light']) .gx-moon { opacity: 0; transform: rotate(120deg) scale(0.4); }
   :root:not([data-theme='light']) .gx-sun { opacity: 1; transform: rotate(0) scale(1); }
 }
-/* page switch: the circular wipe is drawn by the script; without it, colors fade */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* theme switch: the circular wipe is drawn by the script (Header.astro), so the default fade is off while it runs */
+:root.gx-switching::view-transition-old(root), :root.gx-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* moving between pages: a short cross-fade instead of a hard cut (Chrome's Modern Web Guidance, cross-document
+   transitions). Browsers without support simply load the page as before. Off for reduced motion and "Pause animations". */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+:root[data-motion='paused']::view-transition-old(root), :root[data-motion='paused']::view-transition-new(root) { animation: none; }
 /* colours fade when the theme changes */
 body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-switching body { transition: none; }
@@ -52,8 +60,8 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
 /* labels */
 .gx-grad { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gx-flow 6s linear infinite; }
 .gx-gradbar { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1)); background-size: 200% 100%; animation: gx-flow 6s linear infinite; }
-.gx-chip { display: inline-block; padding: 5px 9px; border-radius: 6px; background: var(--chip, #6d28d9); color: var(--chip-ink, #fff); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
-.gx-topic { display: inline-block; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink-muted); font-size: 13px; font-weight: 600; text-decoration: none; background: var(--card); }
+.gx-chip { display: inline-block; padding: 5px 9px; border-radius: 6px; background: var(--chip, #6d28d9); color: var(--chip-ink, #fff); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.gx-topic { display: inline-block; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink-muted); font-size: 0.8125rem; font-weight: 600; text-decoration: none; background: var(--card); }
 .gx-topic:hover { color: var(--ink); border-color: var(--gold); }
 
 /* cards: still outline, it moves on hover / keyboard focus */
@@ -67,11 +75,11 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
 .gx-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
 .gx-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 .gx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 22px; }
-.gx-cta { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--gx-yellow); color: var(--gx-yellow-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); font-family: var(--font-sans); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
+.gx-cta { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--gx-yellow); color: var(--gx-yellow-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; }
 
 /* Layout components of the 2026-11 redesign, in the gold / silver palette. Breakpoints: desktop 1060px and up (the menu breakpoint),
    tablet 640-1059px, phone below 640px. */
-.gx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
+.gx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 0.9375rem; text-decoration: none; cursor: pointer; transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-btn-primary { background: var(--gx-yellow); color: var(--gx-yellow-ink); border: 1px solid color-mix(in srgb, var(--gold) 80%, #000); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); }
 .gx-btn-primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--gold) 85%, #fff); }
 .gx-btn-primary:active { transform: translateY(1px); box-shadow: 0 1px 0 color-mix(in srgb, var(--gold) 65%, #000); }
@@ -83,15 +91,15 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
 .gx-panel { background: var(--panel-bg); color: var(--ink); border: 1px solid var(--panel-border); border-radius: 16px; box-shadow: var(--panel-shadow); -webkit-backdrop-filter: var(--panel-blur); backdrop-filter: var(--panel-blur); padding: 24px; }
 .gx-panel a { color: inherit; }
 .gx-panel .gx-muted { color: var(--gx-panel-muted); }
-.gx-panel-title { font-family: "Chakra Petch", var(--font-sans); font-weight: 700; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; color: var(--gx-panel-ink); }
+.gx-panel-title { font-family: "Chakra Petch", "Chakra Petch Fallback", var(--font-sans); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; color: var(--gx-panel-ink); }
 .gx-rule { height: 3px; flex: 1; border-radius: 2px; background: linear-gradient(90deg, var(--a1), var(--a2) 50%, var(--a3) 80%, transparent); }
 
 /* a pill-shaped topic button */
-.gx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
+.gx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); font-weight: 600; font-size: 0.875rem; text-decoration: none; white-space: nowrap; transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-pill:hover, .gx-pill[aria-current='page'] { border-color: var(--gold); background: var(--surface-hover); }
 
 /* date and reading time under a title */
-.gx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: var(--ink-muted); }
+.gx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 0.8125rem; color: var(--ink-muted); }
 .gx-meta > span { display: inline-flex; align-items: center; gap: 6px; }
 .gx-meta svg { flex: none; }
 .gx-panel .gx-meta { color: var(--gx-panel-muted); }
@@ -105,6 +113,7 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
   .gx-lined:hover, .gx-lined:focus-visible { transform: none; }
   .gx-theme svg, body { transition: none; }
 }
+:root[data-motion='paused'] :is(.gx-grad, .gx-gradbar, .gx-px, .gx-blink) { animation: none; }
 
 /* Article pages only (BaseLayout's reading prop): the text sits on a solid panel, so the moving background never runs
    behind it. The sides and top of the page still show the animation. Home, category and other pages are unchanged. */

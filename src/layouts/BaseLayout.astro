@@ -67,18 +67,26 @@ const scene = sceneForPath(Astro.url.pathname);
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <!-- text sizes are in rem, so the page can follow the phone's own text-size setting -->
+    <meta name="text-scale" content="scale" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0b0c10" />
+    <meta name="theme-color" content="#0b0c10" id="gx-theme-color" />
     <script is:inline>
       // Lets the styles tell "JavaScript is on" (the menu collapses into a burger) from "off" (every link stays visible).
       document.documentElement.setAttribute('data-js', '');
       // Dark is the default; a visitor who picked light with the header switch gets light before the first paint.
       try {
-        if (localStorage.getItem('gx-theme') === 'light') document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('gx-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          // the phone's browser bar follows the theme (the header switch updates it too)
+          document.getElementById('gx-theme-color')?.setAttribute('content', '#ffffff');
+        }
+        // "Pause animations" in the footer, chosen earlier on this device
+        if (localStorage.getItem('gx-motion') === 'paused') document.documentElement.dataset.motion = 'paused';
       } catch (e) {}
     </script>
     <!-- Fonts are served from this site (see public/fonts), never from a font service. -->
