@@ -25,7 +25,7 @@ body { font-family: var(--font-sans); }
 
 /* theme toggle: moon in light mode, sun in dark mode; they spin and swap */
 .gx-theme { position: relative; width: 44px; padding: 0; }
-.gx-theme svg { position: absolute; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease; }
+.gx-theme svg { position: absolute; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-theme:hover svg { color: var(--gold); }
 .gx-moon { opacity: 1; transform: rotate(0) scale(1); }
 .gx-sun { opacity: 0; transform: rotate(-120deg) scale(0.4); }
@@ -38,7 +38,7 @@ body { font-family: var(--font-sans); }
 /* page switch: the circular wipe is drawn by the script; without it, colors fade */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 /* colours fade when the theme changes */
-body { transition: background-color 0.35s ease, color 0.35s ease; }
+body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-switching body { transition: none; }
 
 /* pictures: a thumbnail on a card, a wide banner on the top story */
@@ -58,7 +58,7 @@ body { transition: background-color 0.35s ease, color 0.35s ease; }
 .gx-topic:hover { color: var(--ink); border-color: var(--gold); }
 
 /* cards: still outline, it moves on hover / keyboard focus */
-.gx-lined { display: block; text-decoration: none; padding: 1.5px; border-radius: 14px; background: conic-gradient(from var(--gx-a), var(--l1) 0deg, var(--l2) 50deg, var(--l3) 95deg, var(--l1) 150deg, var(--l1) 210deg, var(--l2) 260deg, var(--l3) 305deg, var(--l1) 360deg); animation: gx-spin 2.6s linear infinite paused; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.gx-lined { display: block; text-decoration: none; padding: 1.5px; border-radius: 14px; background: conic-gradient(from var(--gx-a), var(--l1) 0deg, var(--l2) 50deg, var(--l3) 95deg, var(--l1) 150deg, var(--l1) 210deg, var(--l2) 260deg, var(--l3) 305deg, var(--l1) 360deg); animation: gx-spin 2.6s linear infinite paused; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-lined:hover, .gx-lined:focus-visible { transform: translateY(-3px); animation-play-state: running; box-shadow: 0 14px 34px var(--glow); }
 .gx-lined:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .gx-card { position: relative; height: 100%; box-sizing: border-box; border-radius: 12.5px; background: var(--card); padding: 26px 24px 22px; display: flex; flex-direction: column; gap: 12px; }
@@ -72,7 +72,7 @@ body { transition: background-color 0.35s ease, color 0.35s ease; }
 
 /* Layout components of the 2026-11 redesign, in the gold / silver palette. Breakpoints: desktop 1060px and up (the menu breakpoint),
    tablet 640-1059px, phone below 640px. */
-.gx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+.gx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-btn-primary { background: var(--gx-yellow); color: var(--gx-yellow-ink); border: 1px solid color-mix(in srgb, var(--gold) 80%, #000); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); }
 .gx-btn-primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--gold) 85%, #fff); }
 .gx-btn-primary:active { transform: translateY(1px); box-shadow: 0 1px 0 color-mix(in srgb, var(--gold) 65%, #000); }
@@ -88,7 +88,7 @@ body { transition: background-color 0.35s ease, color 0.35s ease; }
 .gx-rule { height: 3px; flex: 1; border-radius: 2px; background: linear-gradient(90deg, var(--a1), var(--a2) 50%, var(--a3) 80%, transparent); }
 
 /* a pill-shaped topic button */
-.gx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.gx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
 .gx-pill:hover, .gx-pill[aria-current='page'] { border-color: var(--gold); background: var(--surface-hover); }
 
 /* date and reading time under a title */
