@@ -8,7 +8,6 @@
 
 body { font-family: var(--font-sans); }
 .gx-display { font-family: "Chakra Petch", var(--font-sans); }
-.gx-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .gx-pixel { font-family: "Press Start 2P", ui-monospace, monospace; }
 
 
@@ -53,7 +52,7 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
 /* labels */
 .gx-grad { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gx-flow 6s linear infinite; }
 .gx-gradbar { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3), var(--a1)); background-size: 200% 100%; animation: gx-flow 6s linear infinite; }
-.gx-chip { display: inline-block; padding: 5px 9px; border-radius: 6px; background: var(--chip, #6d28d9); color: var(--chip-ink, #fff); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
+.gx-chip { display: inline-block; padding: 5px 9px; border-radius: 6px; background: var(--chip, #6d28d9); color: var(--chip-ink, #fff); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
 .gx-topic { display: inline-block; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink-muted); font-size: 13px; font-weight: 600; text-decoration: none; background: var(--card); }
 .gx-topic:hover { color: var(--ink); border-color: var(--gold); }
 
@@ -68,7 +67,7 @@ body { transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 
 .gx-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
 .gx-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 .gx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 22px; }
-.gx-cta { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--gx-yellow); color: var(--gx-yellow-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
+.gx-cta { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--gx-yellow); color: var(--gx-yellow-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--gold) 65%, #000); font-family: var(--font-sans); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
 
 /* Layout components of the 2026-11 redesign, in the gold / silver palette. Breakpoints: desktop 1060px and up (the menu breakpoint),
    tablet 640-1059px, phone below 640px. */

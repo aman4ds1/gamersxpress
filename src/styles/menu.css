@@ -47,7 +47,7 @@
   .gx-logo { gap: 9px; }
   .gx-logo svg { width: 38px; height: auto; }
   .gx-logo-name { font-size: 11px; }
-  .gx-logo-tag { font-size: 7px; }
+  .gx-logo-tag { display: none; }
 }
 @media (max-width: 380px) {
   .gx-logo-name { font-size: 10px; }

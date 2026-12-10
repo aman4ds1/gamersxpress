@@ -182,8 +182,6 @@
 .gx-sources-title { font-family: "Chakra Petch", var(--font-sans); font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 .gx-article-meta a { color: var(--link); font-weight: 600; text-decoration: none; }
 .gx-article-meta a:hover { text-decoration: underline; }
-/* a small uppercase label above a heading or list */
-.gx-eyebrow { font-family: "Chakra Petch", var(--font-sans); font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
 .gx-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .gx-share-label { margin-right: 6px; font-weight: 700; color: var(--ink); }
 .gx-sharebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
