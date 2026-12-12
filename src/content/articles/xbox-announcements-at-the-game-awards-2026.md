@@ -28,11 +28,12 @@ image: /covers/xbox-announcements-at-the-game-awards-2026.webp
 imageAlt: GamersXpress cover image for "Xbox announcements at The Game Awards 2026" with the Gaming News label.
 hero:
   src: /images/xbox-announcements-at-the-game-awards-2026.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: 'Homer Simpson driving a pink convertible outside the Simpsons house, key art for The Simpsons: Hit & Run from its Steam store page'
+  credit: Beenox
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/4231510/
+  width: 1600
+  height: 900
 ---
 ## What happened
 
