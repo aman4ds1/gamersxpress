@@ -1,7 +1,7 @@
 ---
 title: Divinity choices make Baldur's Gate 3 look linear says Larian
 description: Larian states that choices in Divinity make Baldur's Gate 3 look like a linear Game, offering expanded faction conflict and complex moral decisions.
-pubDate: 2026-12-05
+pubDate: 2026-12-05 09:11:00+00:00
 category: gaming-news
 tags:
   - divinity
@@ -23,12 +23,12 @@ image: /covers/divinity-choices-make-baldur-s-gate-3-look-linear-says-larian.web
 imageAlt: GamersXpress cover image for "Divinity choices make Baldur's Gate 3 look linear says Larian" with the Gaming News label.
 hero:
   src: /images/divinity-choices-make-baldur-s-gate-3-look-linear-says-larian.webp
-  alt: Key art for Baldur's Gate 3 from its Steam store page
+  alt: A screenshot of Baldur's Gate 3 from its Steam store page
   credit: Larian Studios
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/1086940/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

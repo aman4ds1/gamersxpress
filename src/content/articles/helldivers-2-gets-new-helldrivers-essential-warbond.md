@@ -1,7 +1,7 @@
 ---
 title: Helldivers 2 gets new Helldrivers Essential Warbond
 description: Helldivers 2 has announced the new Helldrivers Essential Warbond, which launches on December 8, 2026, and costs 700 Super Credits.
-pubDate: 2026-12-01
+pubDate: 2026-12-01 21:30:00+00:00
 category: gaming-news
 tags:
   - helldivers-2
@@ -19,12 +19,12 @@ image: /covers/helldivers-2-gets-new-helldrivers-essential-warbond.webp
 imageAlt: GamersXpress cover image for "Helldivers 2 gets new Helldrivers Essential Warbond" with the Gaming News label.
 hero:
   src: /images/helldivers-2-gets-new-helldrivers-essential-warbond.webp
-  alt: Key art for HELLDIVERS™ 2 from its Steam store page
+  alt: A screenshot of HELLDIVERS™ 2 from its Steam store page
   credit: Arrowhead Game Studios
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/553850/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

@@ -1,7 +1,7 @@
 ---
 title: 'Halo: Campaign Evolved update adds Firefight mode in 2026'
 description: 'Microsoft confirmed that a free update adding the four-player cooperative PvE mode Firefight will arrive for Halo: Campaign Evolved later in 2026.'
-pubDate: 2026-11-12
+pubDate: 2026-11-12 20:17:00+00:00
 category: gaming-news
 tags:
   - halo

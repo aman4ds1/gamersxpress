@@ -175,6 +175,58 @@ def blank_problem(image: Image.Image) -> str | None:
     return None
 
 
+#: Google Discover shows a large card only for an image at least 1200 px wide, and crops it to about
+#: 16:9; the structured data also lists 4:3 and 1:1 crops. A picture is "Discover-ready" when its
+#: 16:9 crop is still at least this size.
+DISCOVER_MIN_WIDTH = 1200
+DISCOVER_MIN_HEIGHT = 675
+
+
+def discover_ready(width: int, height: int) -> bool:
+    """Whether a ``width`` x ``height`` picture still gives a 1200 x 675 crop at 16:9."""
+    crop_width = min(width, height * 16 / 9)
+    return crop_width >= DISCOVER_MIN_WIDTH and crop_width * 9 / 16 >= DISCOVER_MIN_HEIGHT
+
+
+#: The crops Google asks for in an article's structured data, as (suffix, width ratio, height ratio).
+DISCOVER_CROPS = (("16x9", 16, 9), ("4x3", 4, 3), ("1x1", 1, 1))
+
+
+def crop_path(hero_path: str | Path, suffix: str) -> Path:
+    """Where the ``suffix`` crop of ``hero_path`` lives: ``<slug>-16x9.webp`` beside ``<slug>.webp``."""
+    path = Path(hero_path)
+    return path.with_name(f"{path.stem}-{suffix}{path.suffix}")
+
+
+def write_crops(hero_path: str | Path, *, settings: dict | None = None) -> list[Path]:
+    """Write the 16:9, 4:3 and 1:1 centre crops of a Discover-ready hero; return their paths.
+
+    Nothing is written for a picture too small for a 1200 x 675 crop at 16:9: the page then lists
+    only the picture itself. Each crop keeps as much of the picture as its shape allows.
+    """
+    cfg = settings or load_image_config()
+    path = Path(hero_path)
+    with Image.open(path) as opened:
+        image = opened.convert("RGB")
+    if not discover_ready(image.width, image.height):
+        return []
+    written: list[Path] = []
+    for suffix, ratio_w, ratio_h in DISCOVER_CROPS:
+        width = min(image.width, image.height * ratio_w // ratio_h)
+        height = width * ratio_h // ratio_w
+        left, top = (image.width - width) // 2, (image.height - height) // 2
+        crop = image.crop((left, top, left + width, top + height))
+        target = crop_path(path, suffix)
+        for quality in (cfg["quality"], 75, 68, 60):
+            buffer = io.BytesIO()
+            crop.save(buffer, "WEBP", quality=quality, method=6)
+            if len(buffer.getvalue()) <= cfg["max_bytes"]:
+                break
+        target.write_bytes(buffer.getvalue())
+        written.append(target)
+    return written
+
+
 def process_image(source: bytes | str | Path, dest: str | Path, *, settings: dict | None = None) -> dict[str, int]:
     """Resize ``source`` into a WebP file at ``dest``; return its ``width``, ``height`` and ``bytes``.
 

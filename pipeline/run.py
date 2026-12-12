@@ -1377,7 +1377,9 @@ def run(
                         )
                 except Exception:
                     logger.exception("image lookup failed: the article goes without a picture")
-                front = publish_stage.build_front_matter(facts, seo, cover, hero=(hero or {}).get("hero"))
+                front = publish_stage.build_front_matter(
+                    facts, seo, cover, hero=(hero or {}).get("hero"), pub_date=publish_stage.publish_time(now),
+                )
                 article = publish_stage.assemble_article(body, front)
 
             def run_gates(text: str, report: Any) -> Any:

@@ -1,7 +1,7 @@
 ---
 title: Dispatch Season 2 officially announced with Aaron Paul returning
 description: AdHoc Studio has officially announced Dispatch Season 2, with actor Aaron Paul returning to reprise his lead role as Robert Robertson III.
-pubDate: 2026-12-04
+pubDate: 2026-12-04 15:12:00+00:00
 category: gaming-news
 tags:
   - dispatch

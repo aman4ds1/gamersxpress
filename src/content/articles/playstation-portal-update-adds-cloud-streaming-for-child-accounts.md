@@ -1,7 +1,7 @@
 ---
 title: PlayStation Portal update adds cloud streaming for child accounts
 description: Sony has released a new system Software update for the PlayStation Portal remote player.
-pubDate: 2026-12-09
+pubDate: 2026-12-09 12:10:00+00:00
 category: playstation
 tags:
   - playstation-portal

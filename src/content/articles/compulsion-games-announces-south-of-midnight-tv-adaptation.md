@@ -1,7 +1,7 @@
 ---
 title: Compulsion Games announces South of Midnight TV adaptation
 description: Compulsion Games has announced a television adaptation of South of Midnight in partnership with Higher Ground and Undisputed Cinema.
-pubDate: 2026-12-09
+pubDate: 2026-12-09 15:14:00+00:00
 category: gaming-news
 tags:
   - compulsion-games

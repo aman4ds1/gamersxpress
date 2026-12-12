@@ -1,7 +1,7 @@
 ---
 title: Nintendo announces Kirby and the World Beyond for release
 description: Nintendo announced that Kirby and the World Beyond will be released on March 4, 2027, for Nintendo Switch 2 alongside matching Joy-Con 2 controllers.
-pubDate: 2026-12-01
+pubDate: 2026-12-01 18:10:00+00:00
 category: nintendo
 tags:
   - switch-2

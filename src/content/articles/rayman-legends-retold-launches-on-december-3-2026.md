@@ -1,7 +1,7 @@
 ---
 title: Rayman Legends Retold launches on December 3, 2026
 description: Rayman Legends Retold is available on Xbox Series X|S, PlayStation 5, PC and Nintendo Switch, featuring 3D visuals and a new realm.
-pubDate: 2026-12-07
+pubDate: 2026-12-07 15:19:00+00:00
 category: gaming-news
 tags:
   - rayman

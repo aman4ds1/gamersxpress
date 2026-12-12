@@ -1,7 +1,7 @@
 ---
 title: The Outer Worlds 2 expansion Side Effects Guaranteed arrives
 description: The first narrative expansion for The Outer Worlds 2 arrives on December 2, 2026, bringing a level cap increase, new region, and a skill respec update.
-pubDate: 2026-11-19
+pubDate: 2026-11-19 09:11:00+00:00
 category: gaming-news
 tags:
   - dlc
@@ -19,12 +19,12 @@ image: /covers/the-outer-worlds-2-expansion-side-effects-guaranteed-arrives.webp
 imageAlt: GamersXpress cover image for "The Outer Worlds 2 expansion Side Effects Guaranteed arrives" with the Gaming News label.
 hero:
   src: /images/the-outer-worlds-2-expansion-side-effects-guaranteed-arrives.webp
-  alt: Key art for The Outer Worlds 2 from its Steam store page
+  alt: A screenshot of The Outer Worlds 2 from its Steam store page
   credit: Obsidian Entertainment
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/1449110/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

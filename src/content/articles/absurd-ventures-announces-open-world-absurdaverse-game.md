@@ -1,7 +1,7 @@
 ---
 title: Absurd Ventures announces open-world Absurdaverse game
 description: Dan Houser's studio Absurd Ventures is making an untitled open-world comedy game set in its Absurdaverse, published by Smilegate, with a reveal due in 2027.
-pubDate: 2026-12-02
+pubDate: 2026-12-02 18:24:00+00:00
 category: gaming-news
 tags:
   - absurd-ventures

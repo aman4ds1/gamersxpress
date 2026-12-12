@@ -1,7 +1,7 @@
 ---
 title: Where Winds Meet Jiangnan expansion launches globally
 description: Where Winds Meet is releasing its biggest expansion, Jiangnan, globally for free on December 25, 2026, introducing the Hangzhou region.
-pubDate: 2026-12-04
+pubDate: 2026-12-04 20:07:00+00:00
 category: gaming-news
 tags:
   - expansion

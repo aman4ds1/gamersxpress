@@ -1,7 +1,7 @@
 ---
 title: Dragon's Dogma 2 adds Delicious in Dungeon collaboration
 description: Capcom announced a timed collaboration between Dragon's Dogma 2 and Delicious in Dungeon featuring recruitable Pawns and outfits.
-pubDate: 2026-11-06
+pubDate: 2026-11-06 09:43:00+00:00
 category: gaming-news
 tags:
   - capcom
@@ -28,12 +28,12 @@ image: /covers/dragon-s-dogma-2-adds-delicious-in-dungeon-collaboration.webp
 imageAlt: GamersXpress cover image for "Dragon's Dogma 2 adds Delicious in Dungeon collaboration" with the Gaming News label.
 hero:
   src: /images/dragon-s-dogma-2-adds-delicious-in-dungeon-collaboration.webp
-  alt: Key art for Dragon's Dogma 2 from its Steam store page
+  alt: A screenshot of Dragon's Dogma 2 from its Steam store page
   credit: CAPCOM Co., Ltd.
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/2054970/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

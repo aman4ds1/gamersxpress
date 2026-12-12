@@ -1,7 +1,7 @@
 ---
 title: Geoff Keighley teases a Witcher appearance at The Game Awards
 description: Geoff Keighley and CD Projekt Red have teased a Witcher appearance at The Game Awards.
-pubDate: 2026-12-03
+pubDate: 2026-12-03 19:41:00+00:00
 category: gaming-news
 tags:
   - the-game-awards

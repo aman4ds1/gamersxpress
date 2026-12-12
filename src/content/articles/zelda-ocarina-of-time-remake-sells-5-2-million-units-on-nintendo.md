@@ -1,7 +1,7 @@
 ---
 title: 'Zelda: Ocarina of Time remake sells 5.2 million units on Nintendo'
 description: 'Nintendo confirmed that The Legend of Zelda: Ocarina of Time remake sold over 5.2 million units worldwide in its first four days on Nintendo Switch 2.'
-pubDate: 2026-11-28
+pubDate: 2026-11-28 21:18:00+00:00
 category: nintendo
 tags:
   - nintendo

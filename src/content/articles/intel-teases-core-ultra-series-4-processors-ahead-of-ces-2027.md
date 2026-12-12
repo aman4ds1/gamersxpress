@@ -1,7 +1,7 @@
 ---
 title: Intel teases Core Ultra Series 4 processors ahead of CES 2027
 description: Intel has shared a teaser trailer for its upcoming Core Ultra Series 4 processors and confirmed its keynote event for January 5, 2027.
-pubDate: 2026-12-05
+pubDate: 2026-12-05 15:10:00+00:00
 category: hardware
 tags:
   - intel

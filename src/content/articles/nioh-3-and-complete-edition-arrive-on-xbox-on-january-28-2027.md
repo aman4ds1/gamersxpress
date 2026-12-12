@@ -1,7 +1,7 @@
 ---
 title: Nioh 3 and Complete Edition arrive on Xbox on January 28, 2027
 description: 'Team Ninja and Koei Tecmo bring Nioh 3 and Nioh 3: Complete Edition to Xbox Series X|S on January 28, 2027, marking the series debut on Xbox.'
-pubDate: 2026-11-25
+pubDate: 2026-11-25 11:00:00+00:00
 category: gaming-news
 tags:
   - nioh-3
@@ -25,12 +25,12 @@ image: /covers/nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027.web
 imageAlt: GamersXpress cover image for "Nioh 3 and Complete Edition arrive on Xbox on January 28, 2027" with the Gaming News label.
 hero:
   src: /images/nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027.webp
-  alt: Key art for Nioh 3 from its Steam store page
+  alt: A screenshot of Nioh 3 from its Steam store page
   credit: KOEI TECMO GAMES CO., LTD.
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/3681010/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

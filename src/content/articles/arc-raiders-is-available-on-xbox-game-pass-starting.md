@@ -1,7 +1,7 @@
 ---
 title: Arc Raiders joins Xbox Game Pass
 description: Arc Raiders is available on Xbox Game Pass as of December 3, 2026, across PC Game Pass, Game Pass Premium, and Game Pass Ultimate.
-pubDate: 2026-12-03
+pubDate: 2026-12-03 18:11:00+00:00
 category: gaming-news
 tags:
   - arc-raiders
@@ -26,12 +26,12 @@ image: /covers/arc-raiders-is-available-on-xbox-game-pass-starting.webp
 imageAlt: GamersXpress cover image for "Arc Raiders joins Xbox Game Pass" with the Gaming News label.
 hero:
   src: /images/arc-raiders-is-available-on-xbox-game-pass-starting.webp
-  alt: Key art for ARC Raiders from its Steam store page
+  alt: A screenshot of ARC Raiders from its Steam store page
   credit: Embark Studios
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/1808500/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

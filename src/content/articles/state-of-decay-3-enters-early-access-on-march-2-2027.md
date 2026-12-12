@@ -1,7 +1,7 @@
 ---
 title: State of Decay 3 enters early access on March 2, 2027
 description: State of Decay 3 will launch in early access on March 2, 2027, with Secret Mode taking over publishing duties for the franchise.
-pubDate: 2026-12-03
+pubDate: 2026-12-03 09:11:00+00:00
 category: gaming-news
 tags:
   - state-of-decay-3

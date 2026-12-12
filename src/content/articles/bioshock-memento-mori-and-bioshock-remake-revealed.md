@@ -1,7 +1,7 @@
 ---
 title: 'BioShock: Memento Mori and BioShock remake revealed'
 description: '2K officially revealed BioShock: Memento Mori and a remake of the original BioShock during The Game Awards.'
-pubDate: 2026-12-12
+pubDate: 2026-12-12 09:10:00+00:00
 category: gaming-news
 tags:
   - bioshock

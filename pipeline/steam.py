@@ -266,6 +266,15 @@ def image_candidates(app_id: int, details: dict) -> list[str]:
     return [url for url in urls if allowed_url(url)]
 
 
+def _picture_kind(url: str, app_id: int) -> str:
+    """How the alt text names the picture: the library art is key art, a screenshot is a screenshot."""
+    if url == LIBRARY_HERO_URL.format(app_id=app_id):
+        return "Key art for"
+    if "ss_" in url.rsplit("/", 1)[-1]:
+        return "A screenshot of"
+    return "Artwork for"
+
+
 def _credit(details: dict) -> str:
     for key in ("developers", "publishers"):
         names = [str(name).strip() for name in details.get(key) or [] if str(name).strip()]
@@ -340,6 +349,10 @@ def find_hero(
             return None
         say(f"steam: {game['name']} is a game by {_credit(details)}")
         destination = Path(public_dir) / "images" / f"{slug}.webp"
+        # The first Discover-ready picture wins (Steam's wide library art is about 3:1, too thin for
+        # a 1200 x 675 crop, so a 16:9 screenshot usually does); the first usable one is the fallback.
+        fallback: tuple[str, bytes] | None = None
+        chosen, chosen_url = None, ""
         for url in image_candidates(game["id"], details):
             try:
                 status, content_type, body = fetch(url)
@@ -354,11 +367,23 @@ def find_hero(
             except images_stage.ImageError as error:
                 say(f"steam: that picture is unusable: {error}")
                 continue
+            if images_stage.discover_ready(info["width"], info["height"]):
+                chosen, chosen_url = info, url
+                break
+            say(f"steam: {info['width']}x{info['height']} is too thin for a 16:9 crop of 1200x675; trying the next")
+            fallback = fallback or (url, body)
+        if chosen is None and fallback is not None:
+            say(f"steam: no Discover-ready picture; using {fallback[0]}")
+            chosen = images_stage.process_image(fallback[1], destination, settings=image_settings)
+            chosen_url = fallback[0]
+        if chosen is not None:
+            info = chosen
             name = str(details.get("name") or game["name"])
+            kind = _picture_kind(chosen_url, game["id"])
             hero = {
                 "src": f"/images/{slug}.webp",
-                "alt": (f"Key art for {name}, an earlier game in the series, from its Steam store page" if earlier
-                        else f"Key art for {name} from its Steam store page"),
+                "alt": (f"{kind} {name}, an earlier game in the series, from its Steam store page" if earlier
+                        else f"{kind} {name} from its Steam store page"),
                 "credit": _credit(details),
                 "license": "Steam store",
                 "sourceUrl": STORE_PAGE_URL.format(app_id=game["id"]),

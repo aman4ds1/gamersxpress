@@ -1,7 +1,7 @@
 ---
 title: Activision reveals Methodical Games is making the next Halo game
 description: Activision has announced that internal studio Methodical Games is developing the next entry in the Halo franchise.
-pubDate: 2026-12-04
+pubDate: 2026-12-04 09:14:00+00:00
 category: gaming-news
 tags:
   - activision
@@ -22,12 +22,12 @@ image: /covers/activision-reveals-methodical-games-is-making-the-next-halo-game.
 imageAlt: GamersXpress cover image for "Activision reveals Methodical Games is making the next Halo game" with the Gaming News label.
 hero:
   src: /images/activision-reveals-methodical-games-is-making-the-next-halo-game.webp
-  alt: 'A Halo ring in orbit, key art for Halo: The Master Chief Collection from its Steam store page'
+  alt: 'A screenshot of Halo: The Master Chief Collection from its Steam store page'
   credit: 343 Industries, Splash Damage
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/976730/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

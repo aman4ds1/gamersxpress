@@ -1,7 +1,7 @@
 ---
 title: Twin Peaks gets an official isometric adventure Game
 description: Observer Interactive and PM Studios are developing an official Twin Peaks isometric adventure Game featuring Dale Cooper in the Black Lodge.
-pubDate: 2026-12-10
+pubDate: 2026-12-10 12:12:00+00:00
 category: gaming-news
 tags:
   - observer-interactive

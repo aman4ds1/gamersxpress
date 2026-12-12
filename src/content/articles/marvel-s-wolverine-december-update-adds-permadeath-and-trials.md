@@ -1,7 +1,7 @@
 ---
 title: Marvel's Wolverine December update adds permadeath and trials
 description: The December update for Marvel's Wolverine brings permadeath, new Nightmare Trials, expanded combat options, and quality-of-life improvements.
-pubDate: 2026-12-04
+pubDate: 2026-12-04 20:16:00+00:00
 category: gaming-news
 tags:
   - permadeath

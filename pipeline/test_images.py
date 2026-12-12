@@ -614,3 +614,26 @@ def test_a_season_story_also_searches_the_games_own_name():
     assert images.base_game_name("Fortnite Season 3") == ""  # one word is never searched alone
     assert images.base_game_name("Elden Ring Nightreign") == ""
     assert images.base_game_name("Marvel Rivals Season 5.5 update") == "Marvel Rivals"
+
+
+# --- Discover crops -----------------------------------------------------------------
+
+def _picture(path, size):
+    image = Image.new("RGB", size, (20, 60, 140))
+    image.paste((240, 240, 240), (0, 0, size[0] // 2, size[1] // 2))
+    image.save(path, "WEBP")
+    return path
+
+
+def test_a_discover_ready_hero_gets_centred_16_9_4_3_and_1_1_crops(tmp_path):
+    hero = _picture(tmp_path / "story.webp", (1600, 1000))
+    written = images.write_crops(hero)
+    assert [path.name for path in written] == ["story-16x9.webp", "story-4x3.webp", "story-1x1.webp"]
+    sizes = [Image.open(path).size for path in written]
+    assert sizes == [(1600, 900), (1333, 999), (1000, 1000)]
+
+
+def test_a_thin_or_small_hero_gets_no_crops(tmp_path):
+    assert images.write_crops(_picture(tmp_path / "banner.webp", (1600, 517))) == []
+    assert images.write_crops(_picture(tmp_path / "small.webp", (1088, 612))) == []
+    assert not list(tmp_path.glob("*-1x1.webp"))

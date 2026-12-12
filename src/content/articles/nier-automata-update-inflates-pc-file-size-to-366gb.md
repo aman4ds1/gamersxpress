@@ -1,7 +1,7 @@
 ---
 title: 'Nier: Automata Update Inflates PC File Size to 366GB'
 description: 'Square Enix is investigating a Steam update bug that inflated the required storage for Nier: Automata from about 50GB to 366GB.'
-pubDate: 2026-11-10
+pubDate: 2026-11-10 11:14:00+00:00
 category: pc
 tags:
   - nier-automata
@@ -24,12 +24,12 @@ image: /covers/nier-automata-update-inflates-pc-file-size-to-366gb.webp
 imageAlt: 'GamersXpress cover image for "Nier: Automata Update Inflates PC File Size to 366GB" with the PC label.'
 hero:
   src: /images/nier-automata-update-inflates-pc-file-size-to-366gb.webp
-  alt: Key art for NieR:Automata™ from its Steam store page
+  alt: A screenshot of NieR:Automata™ from its Steam store page
   credit: Square Enix, PlatinumGames Inc.
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/524220/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

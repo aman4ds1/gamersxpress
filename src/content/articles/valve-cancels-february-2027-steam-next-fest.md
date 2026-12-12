@@ -1,7 +1,7 @@
 ---
 title: Valve cancels February 2027 Steam Next Fest
 description: Valve has cancelled the Steam Next Fest scheduled for February 2027 to implement system improvements and handle an increase in submissions.
-pubDate: 2026-12-01
+pubDate: 2026-12-01 09:10:00+00:00
 category: gaming-news
 tags:
   - valve

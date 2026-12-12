@@ -1,7 +1,7 @@
 ---
 title: Xbox announcements at The Game Awards 2026
 description: Xbox showcased several updates at The Game Awards 2026, including the Forza Horizon 6 Racers Paradise expansion and a remaster of The Simpsons Hit Run.
-pubDate: 2026-12-12
+pubDate: 2026-12-12 07:44:00+00:00
 category: gaming-news
 tags:
   - forza-horizon-6

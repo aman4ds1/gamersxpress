@@ -1,7 +1,7 @@
 ---
 title: Nintendo has no plans for another Nintendo Switch 2 price hike
 description: Nintendo says it has secured enough memory supply to keep Switch 2 prices where they are, with no further price increase planned for now.
-pubDate: 2026-11-06
+pubDate: 2026-11-06 10:38:00+00:00
 category: gaming-news
 tags:
   - nintendo

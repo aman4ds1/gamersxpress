@@ -1,7 +1,7 @@
 ---
 title: NVIDIA announces Rubin HPC GPU with over 50000 CUDA cores
 description: NVIDIA announced the Rubin HPC graphics processor on November 16, 2026, featuring over 50,000 CUDA cores to accelerate scientific and engineering workflows.
-pubDate: 2026-11-19
+pubDate: 2026-11-19 21:12:00+00:00
 category: hardware
 tags:
   - nvidia

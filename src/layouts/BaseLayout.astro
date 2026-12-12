@@ -15,6 +15,8 @@ interface Props {
   description?: string;
   image?: string;
   imageAlt?: string;
+  /** Crops of `image` for the structured data (Google Discover). */
+  images?: string[];
   type?: 'website' | 'article';
   datePublished?: Date;
   dateModified?: Date;
@@ -30,6 +32,7 @@ const {
   description = SITE_DESCRIPTION,
   image,
   imageAlt,
+  images,
   type = 'website',
   datePublished,
   dateModified,
@@ -107,6 +110,7 @@ const scene = sceneForPath(Astro.url.pathname);
       title={title}
       description={description}
       image={image}
+      images={images}
       type={type}
       datePublished={datePublished}
       dateModified={dateModified}

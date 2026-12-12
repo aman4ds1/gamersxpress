@@ -25,7 +25,7 @@ export function readingMinutes(body: string | undefined): number {
 
 /** One date style everywhere: "Nov 20, 2026". */
 export const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
 export interface CardImage {
   src: string;

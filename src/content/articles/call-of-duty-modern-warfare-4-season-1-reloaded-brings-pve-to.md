@@ -1,7 +1,7 @@
 ---
 title: 'Call of Duty: Modern Warfare 4 Season 1 Reloaded brings PvE to'
 description: Season 1 Reloaded launches on December 2, 2026, introducing a new PvE playlist called Neutral and a PvPvE playlist called Contested in DMZ.
-pubDate: 2026-12-02
+pubDate: 2026-12-02 15:10:00+00:00
 category: gaming-news
 tags:
   - pve

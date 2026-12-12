@@ -1,7 +1,7 @@
 ---
 title: Control Resonant gets a free Steam demo and patch 1.5
 description: Remedy released update 1.5 for Control Resonant on December 10, 2026, adding a story mode, photo mode, and a free demo on Steam.
-pubDate: 2026-12-10
+pubDate: 2026-12-10 18:10:00+00:00
 category: gaming-news
 tags:
   - demo

@@ -1,7 +1,7 @@
 ---
 title: Level-5 announces Professor Layton and the Princess Kaguya of
 description: Level-5 announced the next Professor Layton title in Tokyo, taking the series to Japan with development in its early stages.
-pubDate: 2026-12-02
+pubDate: 2026-12-02 03:10:00+00:00
 category: gaming-news
 tags:
   - level-5

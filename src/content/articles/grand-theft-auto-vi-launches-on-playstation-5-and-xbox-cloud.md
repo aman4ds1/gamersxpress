@@ -1,7 +1,7 @@
 ---
 title: Grand Theft Auto VI launches on PlayStation 5 and Xbox Cloud
 description: Grand Theft Auto VI arrives on PlayStation 5 and Xbox Cloud Gaming on November 19, 2026, offering a single-player experience set in Leonida.
-pubDate: 2026-11-19
+pubDate: 2026-11-19 07:14:00+00:00
 category: gaming-news
 tags:
   - gta-vi

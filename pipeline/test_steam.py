@@ -188,15 +188,34 @@ def test_a_story_about_a_game_gets_its_steam_art_credited_and_passing_the_hero_c
     hero = result["hero"]
     assert hero["src"] == "/images/poe-2.webp" and hero["license"] == "Steam store"
     assert hero["credit"] == "Grinding Gear Games" and hero["sourceUrl"] == f"https://store.steampowered.com/app/{APP}/"
-    assert "Path of Exile 2" in hero["alt"] and (hero["width"], hero["height"]) == (1600, 517)
+    assert hero["alt"] == "A screenshot of Path of Exile 2 from its Steam store page"
+    assert (hero["width"], hero["height"]) == (1600, 900)
     assert result["path"] == tmp_path / "images" / "poe-2.webp" and result["path"].is_file()
     assert images.hero_failures(hero, tmp_path) == []
 
 
-def test_the_wide_library_art_is_preferred_over_a_screenshot(tmp_path):
+def test_a_16_9_screenshot_is_preferred_over_the_thin_library_art(tmp_path):
+    # Steam's library art is about 3:1 (1600x517 here): too thin for Discover's 1200x675 crop.
     fake = happy()
-    find(fake, tmp_path)
-    assert HERO in fake.calls and SHOT not in fake.calls
+    result = find(fake, tmp_path)
+    assert HERO in fake.calls and SHOT in fake.calls
+    assert images.discover_ready(result["hero"]["width"], result["hero"]["height"])
+
+
+def test_the_thin_library_art_is_still_used_when_nothing_better_exists(tmp_path):
+    fake = happy()
+    fake.routes[SHOT] = (404, "text/html", b"")
+    result = find(fake, tmp_path)
+    assert (result["hero"]["width"], result["hero"]["height"]) == (1600, 517)
+    assert result["hero"]["alt"] == "Key art for Path of Exile 2 from its Steam store page"
+    assert images.hero_failures(result["hero"], tmp_path) == []
+
+
+def test_discover_ready_needs_a_1200_by_675_crop_at_16_9():
+    assert images.discover_ready(1600, 900) and images.discover_ready(1200, 675)
+    assert not images.discover_ready(1600, 517)   # Steam library art
+    assert not images.discover_ready(1088, 612)   # too narrow
+    assert images.discover_ready(1200, 1200)      # a square still gives 1200x675
 
 
 def test_a_screenshot_is_used_when_there_is_no_library_art(tmp_path):
@@ -312,7 +331,8 @@ def test_the_trace_reports_every_step_of_a_successful_lookup(tmp_path):
     assert "searching for ['Path of Exile 2']" in text
     assert "searched 'Path of Exile 2': 2 result(s) (Path of Exile 2, Path of Exile)" in text
     assert f"matched Path of Exile 2 (app {APP})" in text and "is a game by Grinding Gear Games" in text
-    assert f"tried {HERO}: 200 image/jpeg" in text and "(1600x517," in lines[-1] and lines[-1].startswith("steam: Path of Exile 2")
+    assert f"tried {HERO}: 200 image/jpeg" in text and "too thin for a 16:9 crop" in text
+    assert "(1600x900," in lines[-1] and lines[-1].startswith("steam: Path of Exile 2")
 
 
 def test_the_trace_says_why_a_lookup_found_nothing(tmp_path):

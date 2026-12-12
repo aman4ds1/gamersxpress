@@ -28,7 +28,7 @@ SEO = {
 def test_build_front_matter_uses_facts_and_seo():
     cover = {"image": "/covers/x.webp", "imageAlt": "Cover image."}
     front = publish.build_front_matter(FACTS, SEO, cover)
-    assert front["pubDate"] == dt.date(2026, 10, 9)
+    assert front["pubDate"] == dt.datetime(2026, 10, 9, 10, 0, tzinfo=dt.timezone.utc)
     assert front["category"] == "hardware"
     assert front["sources"] == [
         {"name": "Tier One", "url": "https://a.example/1"},
@@ -270,6 +270,22 @@ def test_publish_copies_the_hero_picture_next_to_the_cover(tmp_path):
     assert result["hero_path"] == str(tmp_path / "images" / "example-story.webp")
 
 
+def test_publish_writes_the_discover_crops_beside_a_large_enough_hero(tmp_path):
+    from PIL import Image
+    hero = tmp_path / "staged.webp"
+    picture = Image.new("RGB", (1600, 900), (20, 60, 140))
+    picture.paste((240, 240, 240), (0, 0, 800, 450))
+    picture.save(hero, "WEBP")
+    publish.publish(
+        "---\ntitle: x\n---\nbody\n", slug="example-story", title="Example story", category="pc", mode="draft",
+        hero_path=hero, images_dir=tmp_path / "images", articles_dir=tmp_path / "articles", covers_dir=tmp_path / "covers",
+        log_path=tmp_path / "log.json", seen_path=tmp_path / "seen.json", now=NOW,
+    )
+    for suffix, size in (("16x9", (1600, 900)), ("4x3", (1200, 900)), ("1x1", (900, 900))):
+        with Image.open(tmp_path / "images" / f"example-story-{suffix}.webp") as crop:
+            assert crop.size == size
+
+
 def test_publish_without_a_hero_writes_no_image_and_reports_none(tmp_path):
     result = publish.publish(
         "---\ntitle: x\n---\nbody\n", slug="example-story", title="Example story", category="pc", mode="draft",
@@ -277,3 +293,13 @@ def test_publish_without_a_hero_writes_no_image_and_reports_none(tmp_path):
         log_path=tmp_path / "log.json", seen_path=tmp_path / "seen.json", now=NOW,
     )
     assert result["hero_path"] is None and not (tmp_path / "images").exists()
+
+
+def test_the_publish_time_is_a_full_utc_time_to_the_minute():
+    # Discover and the feeds rank by freshness; a date alone read as midnight UTC (5:30 AM IST).
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    moment = dt.datetime(2026, 12, 12, 13, 10, 42, 123, tzinfo=ist)
+    assert publish.publish_time(moment) == dt.datetime(2026, 12, 12, 7, 40, tzinfo=dt.timezone.utc)
+    article = publish.assemble_article("## What happened\n\nText.\n", publish.build_front_matter(
+        FACTS, SEO, None, pub_date=publish.publish_time(moment)))
+    assert "pubDate: 2026-12-12 07:40:00+00:00" in article

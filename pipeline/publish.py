@@ -28,6 +28,8 @@ from typing import Any
 
 import yaml
 
+import images as images_stage
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ARTICLES_DIR = PROJECT_ROOT / "src" / "content" / "articles"
 DEFAULT_COVERS_DIR = PROJECT_ROOT / "public" / "covers"
@@ -97,14 +99,28 @@ def effective_mode(mode: str, verification: str | None) -> str:
     return "draft" if verification == SINGLE_ORIGIN else mode
 
 
-def _generated_date(facts: dict) -> dt.date:
+def _generated_date(facts: dict) -> dt.datetime:
+    """When the facts sheet was made, to the minute in UTC: the fallback ``pubDate``.
+
+    A full time, not a date: Google Discover and the feeds rank by freshness, and a date alone
+    reads as midnight UTC, hours before the story actually went up.
+    """
     raw = facts.get("generated_at")
+    moment = None
     if raw:
         try:
-            return dt.datetime.fromisoformat(str(raw).replace("Z", "+00:00")).date()
+            moment = dt.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
         except ValueError:
-            pass
-    return dt.datetime.now(dt.timezone.utc).date()
+            moment = None
+    return publish_time(moment)
+
+
+def publish_time(moment: dt.datetime | None = None) -> dt.datetime:
+    """``moment`` (default: now) in UTC with seconds dropped, as an article's ``pubDate``."""
+    moment = moment or dt.datetime.now(dt.timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=dt.timezone.utc)
+    return moment.astimezone(dt.timezone.utc).replace(second=0, microsecond=0)
 
 
 # A very large YAML line width so PyYAML never folds a long scalar (a title or
@@ -285,6 +301,11 @@ def publish(
         images_dir.mkdir(parents=True, exist_ok=True)
         destination_hero = images_dir / f"{slug}.webp"
         shutil.copyfile(hero_path, destination_hero)
+        try:
+            # The structured data lists these crops for Google Discover (src/pages/news/[id].astro).
+            images_stage.write_crops(destination_hero)
+        except Exception:  # a crop must never stop a story from publishing
+            logger.exception("publish: could not write the hero crops for %s", slug)
 
     append_log(
         {

@@ -1,7 +1,7 @@
 ---
 title: Sony announces dog adventure game Hounded for release in 2027
 description: Sony announces Hounded, an adventure platformer where players control a Border Collie named Duke searching for his lost master in Anglodia.
-pubDate: 2026-11-20
+pubDate: 2026-11-20 03:13:00+00:00
 category: playstation
 tags:
   - hounded
@@ -20,12 +20,12 @@ image: /covers/sony-announces-dog-adventure-game-hounded-for-release-in-2027.web
 imageAlt: GamersXpress cover image for "Sony announces dog adventure game Hounded for release in 2027" with the PlayStation label.
 hero:
   src: /images/sony-announces-dog-adventure-game-hounded-for-release-in-2027.webp
-  alt: Key art for Hounded from its Steam store page
+  alt: A screenshot of Hounded from its Steam store page
   credit: IMPRNT STUDIOS LTD
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/3695350/
   width: 1600
-  height: 517
+  height: 900
 ---
 ## What happened
 

@@ -159,6 +159,8 @@ Site-level checks on every push: build, Lighthouse CI, linkinator, and a scan of
 
 Title, meta description, canonical URL, Open Graph and Twitter cards, JSON-LD (Organization, WebSite, NewsArticle with author and publisher, BreadcrumbList), XML sitemap, robots.txt, RSS feed, image alt text, heading structure, internal links, fast static pages. Trust pages are required: About, Editorial Policy, AI disclosure, Corrections, Contact. Articles show an "Updated" date when edited.
 
+Google Discover (2026-12-12): `pubDate` is the publish time to the minute in UTC, and dates show in IST. A hero is Discover-ready when its 16:9 crop is at least 1200x675 (`images.discover_ready`); Steam lookups prefer such a picture over the 3:1 library art. Publishing writes 16:9, 4:3 and 1:1 crops beside a Discover-ready hero (`images.write_crops`), and the NewsArticle structured data lists them; any other hero is shown on the page while search and social cards use the cover.
+
 After deploy: ping IndexNow (Bing, Yandex), resubmit the sitemap through the Search Console API. Do not use the Google Indexing API for articles.
 
 ## 11. Safety layer

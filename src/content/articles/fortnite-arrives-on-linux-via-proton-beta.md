@@ -1,7 +1,7 @@
 ---
 title: Fortnite arrives on linux via proton beta
 description: Epic Games brings Fortnite to Linux through a Proton beta using Easy Anti-Cheat for Linux v2, while the Steam Deck is left out.
-pubDate: 2026-12-03
+pubDate: 2026-12-03 06:11:00+00:00
 category: gaming-news
 tags:
   - fortnite

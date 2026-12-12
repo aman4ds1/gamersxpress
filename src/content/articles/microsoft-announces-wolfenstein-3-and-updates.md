@@ -1,7 +1,7 @@
 ---
 title: Microsoft announces Wolfenstein 3 and updates
 description: Microsoft announced updates on November 12, 2026, including Wolfenstein 3 in production at MachineGames and Halo Firefight.
-pubDate: 2026-11-13
+pubDate: 2026-11-13 12:22:00+00:00
 category: gaming-news
 tags:
   - wolfenstein
