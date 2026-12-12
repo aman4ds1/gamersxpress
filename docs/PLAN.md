@@ -118,7 +118,7 @@ Each stage reads and writes JSON files so it can be tested alone. A run publishe
 8. **Verify.** A different model family checks each claim in the draft against the facts sheet; a clause fails when it asserts more than the facts (`exceeds_facts`, such as a dropped hedge or an added reason), while a clause that only states less than its fact passes and is recorded as a note. Code also checks that every number, price, date, and spec in the article appears in the facts sheet. Any unsupported claim fails the run.
 9. **SEO.** Generate title, description, slug, tags, entities, and image alt text. Code validates lengths and formats.
 10. **Internal links.** Match entities and keywords against existing articles. Link first mentions only, 3-5 links max, plus a related-articles block.
-11. **Quality gates** (section 9).
+11. **Quality gates** (section 9). Lengthen pass (owner-approved 2026-12-12, `safety.lengthen_short_drafts`): when the body word floor is a verified draft's only gate failure, one `writer`-role call (`prompts/writer-lengthen.md`) may add sentences stating facts the draft left out. Code (`write.validate_lengthen`) refuses any other change: edited, moved or removed sentences, a new heading, front-matter changes, or growth beyond the floor plus 60 words. The whole draft is then verified again (stage 8) and the gates re-run; a refused or rejected lengthen keeps the original failure.
 12. **Publish.** Pass: commit to `main`. Fail: write to `drafts/` and open an Issue.
 
 ## 8. Providers and models
@@ -165,7 +165,7 @@ After deploy: ping IndexNow (Bing, Yandex), resubmit the sitemap through the Sea
 
 - **Kill switch:** repo variable `PAUSED=true` stops all runs.
 - **Daily cap:** `DAILY_CAP` (start at 2-4).
-- **Circuit breaker:** after 3 consecutive failed runs, set `PAUSED=true` and open an Issue.
+- **Circuit breaker:** after `safety.breaker_threshold` (5) consecutive faulted runs, set `PAUSED=true` and open an Issue. A fault is the pipeline itself misbehaving: a crash, bad configuration, a missing writer family, a verifier with no usable verdict. A story the fact checker or the publish gates reject is the checks working, not a fault (owner decision, 2026-12-12, after five rejections of different stories paused publishing for 11 hours): it counts toward the separate `safety.rejection_threshold` (10, about 30 hours of runs with every story failing), which still opens the breaker. A publish clears both counts; the Telegram alert says which count a failure went to.
 - **Concurrency:** one publish run at a time.
 - **Publish modes** (`PUBLISH_MODE`): `draft` opens a PR per article for human merge; `auto` commits directly when all gates pass. Stay in `draft` until about 50 articles have been reviewed.
 - **Alerts:** failed workflows email the owner; optional Telegram message.

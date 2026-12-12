@@ -1474,3 +1474,46 @@ def test_a_pronoun_sentence_after_a_deleted_flagged_sentence_may_go_with_it():
     original = repair_article(flagged + " " + follower, OVERVIEW_SENTENCE)
     repaired = repair_article(OVERVIEW_SENTENCE)
     assert write_module.validate_repair(original, repaired, [flagged]) == []
+
+
+# --- lengthen pass ---------------------------------------------------------------
+
+_SHORT = (
+    "---\ntitle: \"T\"\n---\n## What happened\n\n"
+    "Microsoft says the game streams on Samsung TVs. Players open the Xbox app and sign in.\n"
+)
+
+
+def test_a_lengthen_that_only_adds_sentences_is_accepted():
+    longer = _SHORT.replace(
+        "and sign in.", "and sign in. Microsoft suggests a connection of 20 Mbps or faster for streaming."
+    )
+    assert write_module.validate_lengthen(_SHORT, longer, min_words=20) == []
+
+
+def test_a_lengthen_that_rewords_an_existing_sentence_is_refused():
+    longer = _SHORT.replace("Players open", "Gamers open") + "\nMicrosoft suggests a fast connection for streaming.\n"
+    problems = write_module.validate_lengthen(_SHORT, longer, min_words=20)
+    assert any("existing sentence" in problem for problem in problems)
+
+
+def test_a_lengthen_that_adds_a_heading_or_stays_short_is_refused():
+    longer = _SHORT + "\n## Extra\n\nMicrosoft suggests a fast connection for streaming here.\n"
+    problems = write_module.validate_lengthen(_SHORT, longer, min_words=200)
+    assert any("heading" in problem for problem in problems)
+    assert any("(min 200)" in problem for problem in problems)
+
+
+def test_a_lengthen_that_changes_the_front_matter_or_adds_too_much_is_refused():
+    padded = _SHORT.replace('"T"', '"U"') + "\n" + "Microsoft says players can stream it. " * 30 + "\n"
+    problems = write_module.validate_lengthen(_SHORT, padded, min_words=20)
+    assert "lengthen changed the front matter" in problems
+    assert any(problem.startswith("lengthen added") for problem in problems)
+
+
+def test_the_lengthen_prompt_carries_the_counts_the_draft_and_numbered_facts():
+    facts = {"claims": [{"claim": "Speed", "value": "20 Mbps or higher", "kind": "confirmed"}], "sources": []}
+    prompt = write_module.build_lengthen_prompt(_SHORT, facts, words=161, min_words=200)
+    assert "161 words" in prompt and "at least 200" in prompt
+    assert "Players open the Xbox app" in prompt and "F1" in prompt
+    assert "{{" not in prompt

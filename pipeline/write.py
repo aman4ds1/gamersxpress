@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from gates import SENTENCE_SPLIT_RE, _content_words, find_leaks
+from gates import SENTENCE_SPLIT_RE, _content_words, _count_words, find_leaks
 from providers import (
     Generation,
     RunState,
@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROMPT_PATH = PROJECT_ROOT / "prompts" / "writer.md"
 DEFAULT_REPAIR_PROMPT_PATH = PROJECT_ROOT / "prompts" / "writer-repair.md"
+DEFAULT_LENGTHEN_PROMPT_PATH = PROJECT_ROOT / "prompts" / "writer-lengthen.md"
 FACTS_SHEET_TOKEN = "{{facts_sheet}}"
 ARTICLE_TOKEN = "{{article}}"
 UNSUPPORTED_CLAUSES_TOKEN = "{{unsupported_clauses}}"
@@ -537,6 +538,99 @@ def repair(
     if prompt is None:
         prompt = build_repair_prompt(article, unsupported_clauses, facts, template_path=prompt_path)
     return generate("writer", prompt, run_state=run_state, **kwargs)
+
+
+# --- lengthen pass ---------------------------------------------------------------
+#
+# A verified draft that only misses the publish gate's word floor gets one writer call
+# that may add sentences stating facts the draft leaves out, and change nothing else.
+# ``validate_lengthen`` holds it to that on the text; the verifier then checks every
+# sentence again, so an added claim the facts do not support still fails the run.
+
+#: The most words the lengthen pass may add beyond what the floor needs.
+LENGTHEN_SLACK_WORDS = 60
+
+
+def build_lengthen_prompt(
+    article: str,
+    facts: Any,
+    *,
+    words: int,
+    min_words: int,
+    template: str | None = None,
+    template_path: str | Path = DEFAULT_LENGTHEN_PROMPT_PATH,
+) -> str:
+    """The lengthen prompt for ``article`` (``words`` long, needing ``min_words``)."""
+    _reject_source_prose(facts, "facts")
+    if template is None:
+        template = load_template(template_path)
+    for token in (ARTICLE_TOKEN, FACTS_SHEET_TOKEN):
+        if token not in template:
+            raise ValueError(f"lengthen prompt template has no {token} placeholder: {template_path}")
+    text = (
+        template.replace("{{words}}", str(words))
+        .replace("{{min_words}}", str(min_words))
+        .replace(FACTS_SHEET_TOKEN, _numbered_facts(writer_view(facts)))
+    )
+    # Substitute the article last so its own text is never rescanned for tokens.
+    return text.replace(ARTICLE_TOKEN, str(article))
+
+
+def lengthen(
+    article: str,
+    facts: Any,
+    *,
+    words: int,
+    min_words: int,
+    run_state: RunState,
+    generate: Callable[..., Generation] = default_generate,
+    prompt_path: str | Path = DEFAULT_LENGTHEN_PROMPT_PATH,
+    **kwargs: Any,
+) -> Generation:
+    """Ask the writer once to add unused facts to a draft under the word floor."""
+    prompt = build_lengthen_prompt(article, facts, words=words, min_words=min_words, template_path=prompt_path)
+    return generate("writer", prompt, run_state=run_state, **kwargs)
+
+
+def body_words(article: str) -> int:
+    """The body's word count as the publish gate counts it."""
+    return _count_words(_body_of_article(str(article or "")))
+
+
+def validate_lengthen(original: str, lengthened: str, *, min_words: int) -> list[str]:
+    """Every reason to refuse a lengthened draft; an empty list means it may be verified.
+
+    The front matter is unchanged, every original sentence and heading is still there in
+    the same order, no heading was added, the body now clears ``min_words`` and grew by at
+    most :data:`LENGTHEN_SLACK_WORDS` beyond what that needed, and nothing of the facts
+    sheet leaked.
+    """
+    original, lengthened = str(original or ""), str(lengthened or "")
+    if not lengthened.strip():
+        return ["lengthened draft is empty"]
+    problems: list[str] = []
+    if _front_matter_block(original) != _front_matter_block(lengthened):
+        problems.append("lengthen changed the front matter")
+    before, after = _body_of_article(original), _body_of_article(lengthened)
+    if after.lstrip().startswith(("```", "# ")):
+        problems.append("lengthened body opens with a code fence or an H1")
+    kept = [_norm(sentence) for sentence in _sentences(before)]
+    remaining = iter(_norm(sentence) for sentence in _sentences(after))
+    missing = [sentence for sentence in kept if not any(sentence == other for other in remaining)]
+    if missing:
+        problems.append(f"lengthen changed or moved {len(missing)} existing sentence(s): {missing[0][:80]!r}")
+    def headings(body: str) -> list[str]:
+        return [_norm(line) for line in body.splitlines() if line.lstrip().startswith("#")]
+    if headings(before) != headings(after):
+        problems.append("lengthen added, removed or changed a heading")
+    words_before, words_after = _count_words(before), _count_words(after)
+    if words_after < min_words:
+        problems.append(f"lengthened body has {words_after} words (min {min_words})")
+    allowed = max(min_words - words_before, 0) + LENGTHEN_SLACK_WORDS
+    if words_after - words_before > allowed:
+        problems.append(f"lengthen added {words_after - words_before} words (at most {allowed})")
+    problems.extend(f"lengthen leaked the facts sheet: {leak}" for leak in find_leaks(after))
+    return problems
 
 
 # --- surgical repair validation ----------------------------------------------

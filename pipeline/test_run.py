@@ -121,11 +121,12 @@ def test_fail_verify_writes_draft_and_counts_failure(tmp_path):
     assert drafts, "expected a draft after verify failure"
     assert not list((state / "articles").glob("*.md"))
     breaker = json.loads((state / "breaker.json").read_text(encoding="utf-8"))
-    assert breaker["consecutive_failures"] == 1
+    assert breaker["consecutive_rejections"] == 1 and breaker["consecutive_failures"] == 0
     assert any("article_rejected" in entry for entry in breaker["recent_failures"])
+    assert result.report["failure_kind"] == "rejection"
 
 
-def test_fail_gate_exits_3_and_increments_breaker(tmp_path):
+def test_fail_gate_exits_3_and_counts_a_rejection_not_a_fault(tmp_path):
     result = run_once(tmp_path, dry_run=True, scenario="fail-gate")
     assert result.status == "failed"
     assert result.exit_code == 3
@@ -135,7 +136,7 @@ def test_fail_gate_exits_3_and_increments_breaker(tmp_path):
     assert drafts and len(drafts) == 1
     assert not list((state / "articles").glob("*.md"))
     breaker = json.loads((state / "breaker.json").read_text(encoding="utf-8"))
-    assert breaker["consecutive_failures"] == 1
+    assert breaker["consecutive_rejections"] == 1 and breaker["consecutive_failures"] == 0
 
 
 def _no_attempt_limit_config(tmp_path):
@@ -152,9 +153,10 @@ def _no_attempt_limit_config(tmp_path):
     return str(path)
 
 
-def test_breaker_opens_after_the_configured_number_of_gate_failures_and_pauses(tmp_path):
+def test_breaker_opens_after_the_configured_number_of_story_rejections_and_pauses(tmp_path):
     config = yaml.safe_load((Path(run_module.__file__).resolve().parent / "config.yaml").read_text(encoding="utf-8"))
-    threshold = int(config["safety"]["breaker_threshold"])
+    threshold = int(config["safety"]["rejection_threshold"])
+    assert threshold > int(config["safety"]["breaker_threshold"])
     for index in range(threshold):
         # Advance past the 24h failed-story cooldown so the same story is retried.
         result = run_once(tmp_path, dry_run=True, scenario="fail-gate", now=NOW + dt.timedelta(hours=25 * index),
@@ -163,7 +165,7 @@ def test_breaker_opens_after_the_configured_number_of_gate_failures_and_pauses(t
     assert result.exit_code == 3
     breaker = json.loads((tmp_path / "state" / "breaker.json").read_text(encoding="utf-8"))
     assert breaker["open"] is True
-    assert breaker["consecutive_failures"] == threshold
+    assert breaker["consecutive_rejections"] == threshold and breaker["consecutive_failures"] == 0
     issue = tmp_path / "state" / "reports" / "issue.md"
     assert issue.is_file()
     issue_text = issue.read_text(encoding="utf-8")
@@ -174,7 +176,24 @@ def test_breaker_opens_after_the_configured_number_of_gate_failures_and_pauses(t
     assert paused.status == "paused"
     assert paused.exit_code == 0
     breaker = json.loads((tmp_path / "state" / "breaker.json").read_text(encoding="utf-8"))
-    assert breaker["consecutive_failures"] == threshold
+    assert breaker["consecutive_rejections"] == threshold
+
+
+def test_story_rejections_below_their_own_threshold_never_pause_publishing(tmp_path):
+    # 2026-12-11: five different stories rejected in a row (three short drafts, one verifier
+    # rejection) opened the breaker and paused publishing for 11 hours although nothing was broken.
+    config = yaml.safe_load((Path(run_module.__file__).resolve().parent / "config.yaml").read_text(encoding="utf-8"))
+    for index in range(int(config["safety"]["breaker_threshold"])):
+        result = run_once(tmp_path, dry_run=True, scenario="fail-gate", now=NOW + dt.timedelta(hours=25 * index),
+                          config_path=_no_attempt_limit_config(tmp_path))
+    assert result.status == "failed"
+    breaker = _breaker(tmp_path)
+    assert breaker["open"] is False and breaker["consecutive_failures"] == 0
+    threshold = int(config["safety"]["breaker_threshold"])
+    published = run_once(tmp_path, dry_run=True, scenario="pass", now=NOW + dt.timedelta(hours=25 * threshold),
+                         config_path=_no_attempt_limit_config(tmp_path))
+    assert published.status == "completed", published.report.get("failures")
+    assert _breaker(tmp_path)["consecutive_rejections"] == 0, "a publish clears the rejection count"
 
 
 def _breaker(tmp_path):
@@ -183,7 +202,7 @@ def _breaker(tmp_path):
 
 def _open_breaker(tmp_path):
     config = yaml.safe_load((Path(run_module.__file__).resolve().parent / "config.yaml").read_text(encoding="utf-8"))
-    for index in range(int(config["safety"]["breaker_threshold"])):
+    for index in range(int(config["safety"]["rejection_threshold"])):
         opened = NOW + dt.timedelta(hours=25 * index)
         run_once(tmp_path, dry_run=True, scenario="fail-gate", now=opened, config_path=_no_attempt_limit_config(tmp_path))
     return opened + dt.timedelta(hours=1)  # the next hourly run
@@ -879,7 +898,7 @@ def test_a_repair_that_leaks_the_facts_sheet_is_rejected(tmp_path):
     assert (drafts / "repaired.md").read_text(encoding="utf-8") == repaired, "the rejected repair is kept"
 
     breaker = json.loads(paths.breaker.read_text(encoding="utf-8"))
-    assert breaker["consecutive_failures"] == 1, "a rejected repair still counts one failed attempt"
+    assert breaker["consecutive_rejections"] == 1, "a rejected repair still counts one rejected story"
 
 
 def test_after_a_leaking_repair_the_flagged_sentence_is_deleted_from_the_original_draft(tmp_path):
@@ -2376,6 +2395,46 @@ def test_a_deletion_that_would_leave_too_few_words_is_skipped(tmp_path, monkeypa
     assert len(calls) == 2, "no verifier call is spent on a deletion the gates would refuse"
     failures = " ".join(map(str, result.report.get("failures") or []))
     assert "would leave" in failures and "(min 100000)" in failures
+
+
+# --- a verified draft short of the word floor gets one lengthen pass ----------------------
+
+SIMPSONS_FAILURES = [
+    "body has 195 words (min 200)",
+    "check-articles failed: check-articles: 1 article(s) in /tmp/gx-gate-0go508ga\n\n"
+    "Article  Title  Desc  Sources  Words  H1  Headings  Status\n"
+    "\u2717 the-simpsons-hit-run-remaster-arrives-in-summer-2027: body has 195 words (min 200)\n\n"
+    "check-articles: 1 of 1 article(s) failed",
+]
+
+
+def test_only_the_word_floor_counts_as_short_of_words():
+    assert run_module._only_short_of_words(SIMPSONS_FAILURES) == (195, 200)
+    assert run_module._only_short_of_words([*SIMPSONS_FAILURES, "title is 70 characters"]) is None
+    other = SIMPSONS_FAILURES[1].replace("body has 195 words (min 200)", "description is too short")
+    assert run_module._only_short_of_words([SIMPSONS_FAILURES[0], other]) is None
+    assert run_module._only_short_of_words([]) is None
+
+
+def test_a_short_verified_draft_is_lengthened_reverified_and_published(tmp_path):
+    seen = []
+
+    def lengthen(draft, facts, *, words, min_words, **kwargs):
+        seen.append((words, min_words))
+        return providers.Generation("writer", "mock", "m", "google", draft.rstrip() + "\n\n" + dryrun._prose_filler(170) + "\n")
+
+    result = run_once(tmp_path, dry_run=True, scenario="fail-gate", lengthen_fn=lengthen)
+    assert result.status == "completed", result.report.get("failures")
+    assert seen and seen[0][1] == 200
+    assert _breaker(tmp_path)["consecutive_rejections"] == 0
+
+
+def test_a_lengthen_that_changes_the_draft_is_refused_and_the_story_still_fails(tmp_path):
+    def rewrite(draft, facts, **kwargs):
+        return providers.Generation("writer", "mock", "m", "google", dryrun.sample_body())
+
+    result = run_once(tmp_path, dry_run=True, scenario="fail-gate", lengthen_fn=rewrite)
+    assert result.status == "failed" and result.report["failure_kind"] == "rejection"
 
 
 def test_an_unmatched_number_is_not_deleted_away(tmp_path):

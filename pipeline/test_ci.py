@@ -187,6 +187,7 @@ def test_reset_breaker_closes_it_and_keeps_the_last_failure_date(tmp_path):
     ci.reset_breaker(tmp_path)
     assert json.loads((tmp_path / "breaker.json").read_text()) == {
         "consecutive_failures": 0,
+        "consecutive_rejections": 0,
         "open": False,
         "last_failure_date": "2026-10-30",
         "recent_failures": [],

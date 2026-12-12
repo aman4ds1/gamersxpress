@@ -206,10 +206,15 @@ def build_message(
         run_link = _link(run_url, "Workflow run (draft attached)")
         if run_link:
             lines.append(run_link)
-        failures_so_far = breaker.get("consecutive_failures")
-        limit = report.get("breaker_threshold")
-        if isinstance(failures_so_far, int) and failures_so_far > 0 and isinstance(limit, int) and limit > 0:
-            lines.append(f"Failures in a row: {failures_so_far}/{limit}")
+        if report.get("failure_kind") == "rejection":
+            counted, limit = breaker.get("consecutive_rejections"), report.get("rejection_threshold")
+            lines.append("Story rejected by the checks; this is not a pipeline fault.")
+            label = "Rejections in a row"
+        else:
+            counted, limit = breaker.get("consecutive_failures"), report.get("breaker_threshold")
+            label = "Faults in a row"
+        if isinstance(counted, int) and counted > 0 and isinstance(limit, int) and limit > 0:
+            lines.append(f"{label}: {counted}/{limit}")
         if breaker.get("open"):
             lines.append("🛑 <b>Circuit breaker is open.</b> Runs stay paused until it is reset.")
     elif status == "paused" and report.get("breaker_reminder") and breaker.get("open"):

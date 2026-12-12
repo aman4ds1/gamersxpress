@@ -20,13 +20,15 @@ Safety (PLAN.md section 11):
 * ``DAILY_CAP`` (environment, else ``safety.daily_cap``) stops the run once that
   many articles have been published today.
 * The circuit breaker opens after ``safety.breaker_threshold`` consecutive
-  failures; ``data/reports/issue.md`` records the last failures. Skips and
-  "nothing to cover" runs do not count.
+  faults (the pipeline misbehaving), or after ``safety.rejection_threshold``
+  consecutive story rejections (a draft refused by the fact checker or the
+  publish gates); ``data/reports/issue.md`` records the last failures. Skips
+  and "nothing to cover" runs do not count.
 
 Exit codes: ``0`` published / nothing-to-cover / paused, ``1`` configuration
 error, ``2`` skipped (provider rate limit/outage, or no different-family
 verifier available), ``3`` failed run (publish gate, verification, or write/SEO
-failure). The breaker increments on ``3`` only, resets to 0 on a successful
+failure). The breaker counts ``3`` only, resets both counts on a successful
 publish, and is untouched by skips and "nothing to cover" runs.
 
 ``python -m pipeline.run`` runs the real pipeline; ``python -m pipeline.run
@@ -43,6 +45,7 @@ import http.client
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -387,6 +390,7 @@ def load_breaker(path: str | Path = DEFAULT_BREAKER_PATH) -> dict:
     if not isinstance(data, dict):
         data = {}
     data.setdefault("consecutive_failures", 0)
+    data.setdefault("consecutive_rejections", 0)
     data.setdefault("last_failure_date", None)
     data.setdefault("open", False)
     data.setdefault("recent_failures", [])
@@ -399,13 +403,32 @@ def save_breaker(breaker: dict, path: str | Path = DEFAULT_BREAKER_PATH) -> None
     path.write_text(json.dumps(breaker, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def record_failure(breaker: dict, message: str, *, now: dt.datetime, threshold: int) -> dict:
-    breaker["consecutive_failures"] = int(breaker.get("consecutive_failures", 0)) + 1
+#: Failure kinds. A "fault" is the pipeline itself misbehaving (a crash, bad config, a verifier
+#: that returns no usable verdict): it counts toward ``safety.breaker_threshold``. A "rejection" is
+#: one story's draft refused by the fact checker or the publish gates, which is the checks doing
+#: their job; it counts toward the much higher ``safety.rejection_threshold`` instead, a backstop
+#: that still pauses publishing when every story fails for a reason no one has looked at.
+FAULT = "fault"
+REJECTION = "rejection"
+REJECTION_THRESHOLD = 10
+
+
+def record_failure(
+    breaker: dict, message: str, *, now: dt.datetime, threshold: int,
+    kind: str = FAULT, rejection_threshold: int = REJECTION_THRESHOLD,
+) -> dict:
+    if kind == REJECTION:
+        breaker["consecutive_rejections"] = int(breaker.get("consecutive_rejections", 0)) + 1
+        tripped = breaker["consecutive_rejections"] >= rejection_threshold
+        message = f"rejected: {message}"
+    else:
+        breaker["consecutive_failures"] = int(breaker.get("consecutive_failures", 0)) + 1
+        tripped = breaker["consecutive_failures"] >= threshold
     breaker["last_failure_date"] = now.date().isoformat()
     recent = list(breaker.get("recent_failures") or [])
     recent.append(message)
     breaker["recent_failures"] = recent[-3:]
-    if breaker["consecutive_failures"] >= threshold:
+    if tripped:
         if not breaker.get("open"):
             # The failing run's own alert announces the opening, so the paused-run reminder counts from here.
             breaker["last_paused_alert"] = now.isoformat()
@@ -433,6 +456,7 @@ def _paused_reminder_due(breaker: dict, now: dt.datetime) -> bool:
 
 def reset_breaker(breaker: dict) -> dict:
     breaker["consecutive_failures"] = 0
+    breaker["consecutive_rejections"] = 0
     breaker["open"] = False
     breaker["recent_failures"] = []
     breaker.pop("last_paused_alert", None)
@@ -611,6 +635,7 @@ def run(
     write_fn: Callable[..., Generation] | None = None,
     repair_fn: Callable[..., Generation] | None = None,
     edit_fn: Callable[..., Generation] | None = None,
+    lengthen_fn: Callable[..., Generation] | None = None,
     verify_fn: Callable[..., Any] | None = None,
     seo_fn: Callable[..., dict] | None = None,
     link_fn: Callable[..., Any] | None = None,
@@ -629,10 +654,12 @@ def run(
     safety = raw_config.get("safety") or {}
     score_section = raw_config.get("score") or {}
     threshold = int(safety.get("breaker_threshold", CIRCUIT_BREAKER_THRESHOLD))
+    rejection_threshold = int(safety.get("rejection_threshold", REJECTION_THRESHOLD))
     daily_cap = int(env.get("DAILY_CAP") or safety.get("daily_cap", 4))
     modes = tuple(safety.get("publish_modes") or publish_stage.PUBLISH_MODES)
     gate_repair = bool(safety.get("gate_repair", True))
     delete_unsupported = bool(safety.get("delete_unsupported", True))
+    lengthen_short = bool(safety.get("lengthen_short_drafts", True))
     # The editor pass (owner-approved 2026-12-04, docs/PLAN.md stage 7): one copy-edit call after the writer.
     editor_enabled = bool((raw_config.get("editor") or {}).get("enabled", False))
     publish_mode = str(env.get("PUBLISH_MODE", "draft"))
@@ -682,6 +709,7 @@ def run(
     facts_fn = facts_fn or facts_stage.facts
     write_fn = write_fn or write_stage.write
     repair_fn = repair_fn or write_stage.repair
+    lengthen_fn = lengthen_fn or write_stage.lengthen
     verify_fn = verify_fn or verify_stage.verify
     seo_fn = seo_fn or seo_stage.generate_seo
     link_fn = link_fn or link_stage.add_links
@@ -703,6 +731,7 @@ def run(
             "generated_at": now.isoformat(),
             "breaker": dict(breaker),
             "breaker_threshold": threshold,
+            "rejection_threshold": rejection_threshold,
             "manual_topic": manual["topic"] if manual else None,
             "timings": durations,
             "model_calls": run_state.calls,
@@ -1309,6 +1338,8 @@ def run(
                 self_finish=finish, breaker=breaker, paths=paths, threshold=threshold, now=now,
                 status="failed", exit_code=EXIT_FAIL,
                 error=f"verification failed ({reason})",
+                kind=REJECTION if reason == "article_rejected" else FAULT,
+                rejection_threshold=rejection_threshold,
                 slug=provisional_slug, cluster_id=cluster_id, chosen=chosen,
                 article=draft, cover_path=None,
                 failures=failures or ["verify failed"],
@@ -1442,11 +1473,61 @@ def run(
                             draft, verify_report = fixed.value, recheck
                             article, gate_result = fixed_article, fixed_result
 
+            # Last rescue: a verified draft whose only failure is the word floor gets one
+            # writer call that may add facts it left out (and change nothing else), then
+            # a full re-verification and the gates again.
+            short_by = _only_short_of_words(gate_result.failures) if not gate_result.passed else None
+            if short_by and lengthen_short:
+                words_now, min_words = short_by
+                with timings.stage("lengthen"):
+                    longer = lengthen_fn(
+                        draft, facts, words=words_now, min_words=min_words,
+                        run_state=run_state, generate=generate,
+                    )
+                    publish_stage.save_repair(
+                        draft, longer.value, slug=slug, drafts_dir=paths.drafts_dir, changed_clauses=[],
+                    )
+                    lengthen_problems = write_stage.validate_lengthen(draft, longer.value, min_words=min_words)
+                if lengthen_problems:
+                    logger.warning("lengthen rejected (the draft is kept): %s", "; ".join(lengthen_problems))
+                else:
+                    with timings.stage("verify"):
+                        recheck = verify_fn(
+                            longer.value, facts, run_state=run_state, generate=generate,
+                            report_dir=paths.reports_dir, id=cluster_id,
+                            source_texts=gates_stage.gathered_texts(gathered),
+                            repair={
+                                "attempted": True,
+                                "stage": "lengthen",
+                                "changed_clauses": [],
+                                "original_chars": len(draft),
+                                "repaired_chars": len(longer.value),
+                            },
+                        )
+                    if not recheck.passed:
+                        logger.warning(
+                            "lengthened draft failed re-verification (%s): the draft is kept",
+                            recheck.failure_reason,
+                        )
+                    else:
+                        longer_linked = link_fn(longer.value, index, self_id=slug, now=now)
+                        longer_article = publish_stage.assemble_article(_body_of(longer_linked.article), front)
+                        with timings.stage("gates"):
+                            longer_result = run_gates(longer_article, recheck)
+                        logger.info(
+                            "lengthen: %d -> %d words, gates %s",
+                            words_now, write_stage.body_words(longer.value),
+                            "passed" if longer_result.passed else "still fail",
+                        )
+                        draft, verify_report = longer.value, recheck
+                        article, gate_result = longer_article, longer_result
+
             if not gate_result.passed:
                 _record_attempt("gate failure")
                 return _fail(
                     self_finish=finish, breaker=breaker, paths=paths, threshold=threshold, now=now,
                     status="failed", exit_code=EXIT_FAIL, error="publish gates failed",
+                    kind=REJECTION, rejection_threshold=rejection_threshold,
                     slug=slug, cluster_id=cluster_id, chosen=chosen,
                     article=article, cover_path=cover.get("path"), failures=gate_result.failures,
                     gates=gate_result.to_dict(),
@@ -1557,6 +1638,30 @@ def _skip(
     )
 
 
+_SHORT_BODY_RE = re.compile(r"body has (\d+) words \(min (\d+)\)")
+
+
+def _only_short_of_words(failures: list[Any]) -> tuple[int, int] | None:
+    """``(words, min_words)`` when the word floor is the gates' only complaint, else None.
+
+    The site's own check-articles run repeats the same finding in its table; it counts as
+    the same failure only when every article it fails ("\u2717" lines) fails for words alone.
+    """
+    found: tuple[int, int] | None = None
+    for failure in failures or []:
+        text = str(failure)
+        if text.startswith("check-articles failed"):
+            reasons = [line.split(": ", 1)[-1] for line in text.splitlines() if line.lstrip().startswith("\u2717")]
+            if not reasons or not all(_SHORT_BODY_RE.fullmatch(reason.strip()) for reason in reasons):
+                return None
+            continue
+        match = _SHORT_BODY_RE.fullmatch(text.strip())
+        if not match:
+            return None
+        found = (int(match.group(1)), int(match.group(2)))
+    return found
+
+
 def _fail(
     *,
     self_finish: Callable[..., RunResult],
@@ -1573,6 +1678,8 @@ def _fail(
     article: str | None = None,
     cover_path: str | Path | None = None,
     failures: list[str] | None = None,
+    kind: str = FAULT,
+    rejection_threshold: int = REJECTION_THRESHOLD,
     **extra: Any,
 ) -> RunResult:
     if article is not None and slug:
@@ -1580,14 +1687,17 @@ def _fail(
             article, slug=slug, cover_path=cover_path, drafts_dir=paths.drafts_dir,
             failures=failures,
         )
-    record_failure(breaker, f"{error}: {slug or cluster_id or 'run'}", now=now, threshold=threshold)
+    record_failure(
+        breaker, f"{error}: {slug or cluster_id or 'run'}", now=now, threshold=threshold,
+        kind=kind, rejection_threshold=rejection_threshold,
+    )
     save_breaker(breaker, paths.breaker)
     if breaker.get("open"):
         publish_stage.write_issue(breaker, paths.issue, now=now)
     return self_finish(
         status, error, exit_code=exit_code,
         slug=slug, cluster_id=cluster_id, category=(chosen or {}).get("category"),
-        failures=failures or [], **extra,
+        failures=failures or [], failure_kind=kind, **extra,
     )
 
 

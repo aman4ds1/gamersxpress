@@ -1236,6 +1236,12 @@ safety:
   daily_cap: 4
   publish_modes: [draft, auto]
   breaker_threshold: 5
+  # A story the fact checker or the publish gates refuse is the checks working, not a
+  # pipeline fault, so it does not count toward breaker_threshold (owner decision,
+  # 2026-12-12, after five rejections of different stories paused publishing for 11 hours).
+  # This many rejections in a row, with no publish between, still open the breaker: at
+  # one run every three hours that is about 30 hours of every story failing.
+  rejection_threshold: 10
   # When the publish gates reject a draft and every failure traces to specific sentences
   # (a restated sentence, a date said a third time, copied source wording, a banned
   # phrase), one repair rewrites or deletes just those sentences, the draft is verified
@@ -1247,6 +1253,12 @@ safety:
   # once more. A deletion adds no claim; the lead is never deleted and no more than a
   # third of the body may go. Costs one extra verifier call on a draft that needs it.
   delete_unsupported: true
+  # When a verified draft's only gate failure is the body word floor
+  # (content_limits.min_words), one writer call (prompts/writer-lengthen.md) may add
+  # sentences stating facts the draft left out, changing nothing else; code refuses any
+  # other change, the verifier checks the whole draft again and the gates re-run.
+  # Owner-approved 2026-12-12. Costs one writer and one verifier call on a draft that needs it.
+  lengthen_short_drafts: true
 
 # Per-provider and per-role timeouts and TPM limits.
 provider:

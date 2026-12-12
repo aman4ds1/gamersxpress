@@ -216,8 +216,18 @@ def test_a_failed_run_shows_how_close_the_breaker_is():
     message = notify.build_message(
         {"status": "failed", "slug": "s", "breaker": {"consecutive_failures": 3, "open": False}, "breaker_threshold": 5}
     )
-    assert "Failures in a row: 3/5" in message
+    assert "Faults in a row: 3/5" in message
     assert "Circuit breaker is open" not in message
+
+
+def test_a_rejected_story_says_it_is_not_a_fault_and_counts_against_its_own_limit():
+    message = notify.build_message({
+        "status": "failed", "slug": "s", "failure_kind": "rejection",
+        "breaker": {"consecutive_failures": 0, "consecutive_rejections": 4, "open": False},
+        "breaker_threshold": 5, "rejection_threshold": 10,
+    })
+    assert "not a pipeline fault" in message
+    assert "Rejections in a row: 4/10" in message and "Faults in a row" not in message
 
 
 def test_a_failed_run_without_a_threshold_shows_no_count():

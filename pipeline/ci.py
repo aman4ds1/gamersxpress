@@ -229,7 +229,7 @@ def reset_breaker(data_dir: Path) -> dict:
     breaker: dict[str, Any] = {}
     if path.is_file():
         breaker = json.loads(path.read_text(encoding="utf-8"))
-    breaker.update(consecutive_failures=0, open=False, recent_failures=[])
+    breaker.update(consecutive_failures=0, consecutive_rejections=0, open=False, recent_failures=[])
     breaker.pop("last_paused_alert", None)
     breaker.setdefault("last_failure_date", None)
     path.parent.mkdir(parents=True, exist_ok=True)
