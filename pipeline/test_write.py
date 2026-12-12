@@ -1101,6 +1101,8 @@ def test_the_description_and_body_length_rules_match_the_gates():
     template = write_module.load_template()
     assert "one line only, with no outlet names" in template
     assert "200-400 words" in template
+    assert "aim for about 250" in template
+    assert "eight or more source words" in template and "your own words" in template
     assert "must clear 200 words" in template
     assert "320-450" not in template
 

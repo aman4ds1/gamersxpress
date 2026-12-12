@@ -1251,6 +1251,22 @@ def run(
             and not verify_report.unmatched_numbers
         ):
             trimmed, removed = write_stage.delete_flagged_sentences(draft, list(verify_report.unsupported))
+            # A deletion that leaves the body under the publish gate's word floor can only
+            # fail at the gates, so skip it (and its extra verifier call) and fail here,
+            # naming the real cause.
+            min_words = int(gates_stage.load_content_limits()["min_words"])
+            trimmed_words = gates_stage._count_words(write_stage._body_of_article(trimmed)) if removed else 0
+            if removed and trimmed_words < min_words:
+                logger.info(
+                    "verify still rejected %d clause(s); deleting %d sentence(s) would leave %d words "
+                    "(min %d), so the draft is not trimmed",
+                    len(verify_report.unsupported), len(removed), trimmed_words, min_words,
+                )
+                repair_problems = [
+                    *repair_problems,
+                    f"deleting the flagged sentences would leave {trimmed_words} words (min {min_words})",
+                ]
+                removed = []
             if removed:
                 logger.info(
                     "verify still rejected %d clause(s); deleted %d sentence(s) in code and verifying again: %s",

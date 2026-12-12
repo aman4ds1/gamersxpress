@@ -77,11 +77,11 @@ sources:
 ## Body
 
 - **Start the body with `##`.** The page already renders the title as the only `<h1>`; a `#` heading here breaks the site. Use `##` and `###` only, and never skip a level (`##` then `####` is wrong).
-- 200-400 words. The article must clear 200 words, but never pad with restatement or filler to reach the count.
+- 200-400 words. The article must clear 200 words; aim for about 250 when the sheet allows. Never pad with restatement or filler.
 - Sections, in this order:
   1. `## What happened` - the core news in 1-3 short paragraphs, strongest fact first.
   2. `## Why gamers should care` (optional, rule 22) - what changes for players: price, availability, performance, platform, dates. With fewer than two such facts, put them in `## What happened`. If the sheet has regional price claims, add a `### Pricing` subsection listing one line per region, exactly as the sheet states them (for example `- **US:** $69.99`). If it has none, add no pricing. Put gameplay or feature descriptions under their own `##` heading, not here.
   3. `## Context and comparison` - only what the sheet supports: previous generation, earlier model, prior announcement, same-class product. If the sheet gives nothing to compare against, omit this section rather than writing from memory.
 - **Do not write a `## Sources` or any other Sources section in the body.** The front matter `sources` field is the only place sources live, and the page renders them from there; a body Sources section duplicates it, so the verifier rejects the article. Do not put source URLs in the body. Never drop, merge or reorder the front matter sources to compensate.
 - Paragraphs of 1-4 sentences. Bullet lists only for `### Pricing`.
-- The article must be original writing from the sheet, not a rewrite of any source article's prose.
+- Put every fact in your own words, keeping its figures, names and hedges: values often copy a source, and a sentence repeating eight or more source words is deleted. Quotes stay exact.

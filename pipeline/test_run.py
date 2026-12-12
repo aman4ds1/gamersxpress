@@ -2363,6 +2363,21 @@ def test_the_deletion_can_be_switched_off(tmp_path):
     assert result.status == "failed" and len(calls) == 2
 
 
+def test_a_deletion_that_would_leave_too_few_words_is_skipped(tmp_path, monkeypatch):
+    # GTA 6 on Samsung TVs, 2026-12-11: five sentences deleted in code took a 264-word draft
+    # to 163, which could only fail the 200-word gate. The deletion is skipped instead.
+    calls = []
+    verify, target = _rejecting_verify(calls)
+    real_limits = run_module.gates_stage.load_content_limits
+    monkeypatch.setattr(run_module.gates_stage, "load_content_limits",
+                        lambda *a, **k: {**real_limits(*a, **k), "min_words": 100000})
+    result = run_once(tmp_path, dry_run=True, scenario="pass", verify_fn=verify, repair_fn=_unchanged_repair)
+    assert result.status == "failed"
+    assert len(calls) == 2, "no verifier call is spent on a deletion the gates would refuse"
+    failures = " ".join(map(str, result.report.get("failures") or []))
+    assert "would leave" in failures and "(min 100000)" in failures
+
+
 def test_an_unmatched_number_is_not_deleted_away(tmp_path):
     calls = []
     verify, _target = _rejecting_verify(calls, unmatched=True)
