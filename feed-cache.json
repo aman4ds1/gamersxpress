@@ -1,0 +1,124 @@
+{
+  "feeds": {
+    "https://nvidianews.nvidia.com/cats/gaming.xml": {
+      "etag": "\"6b008499-11c02\"",
+      "last_modified": "Fri, 20 Nov 2026 17:34:17 GMT"
+    },
+    "https://feeds.feedburner.com/nvidiablog": {
+      "last_modified": "Fri, 11 Dec 2026 17:53:31 GMT"
+    },
+    "http://feeds.feedburner.com/psblog": {
+      "last_modified": "Sat, 12 Dec 2026 06:03:23 GMT"
+    },
+    "https://news.xbox.com/en-us/feed/": {
+      "etag": "\"3779f25426d1014313ee4813b8cd1766\"",
+      "last_modified": "Sat, 12 Dec 2026 00:58:15 GMT"
+    },
+    "https://newsroom.amd.com/rss.xml": {},
+    "https://newsroom.intel.com/feed/": {
+      "etag": "\"8bcdb-65fecb8e2d4e7-gzip\""
+    },
+    "https://www.tomshardware.com/feeds.xml": {},
+    "https://www.techpowerup.com/rss/news": {},
+    "https://gamersnexus.net/rss.xml": {
+      "etag": "\"1797073771\"",
+      "last_modified": "Sat, 12 Dec 2026 11:09:31 GMT"
+    },
+    "https://www.pcgamer.com/feeds.xml": {},
+    "https://www.eurogamer.net/feed": {
+      "last_modified": "Sat, 12 Dec 2026 11:44:40 GMT"
+    },
+    "https://www.rockpapershotgun.com/feed": {
+      "last_modified": "Sat, 12 Dec 2026 12:00:20 GMT"
+    },
+    "https://www.vg247.com/feed": {
+      "last_modified": "Tue, 02 Jun 2026 08:41:21 GMT"
+    },
+    "https://www.pushsquare.com/feeds/latest": {},
+    "https://www.gamespot.com/feeds/mashup/": {},
+    "https://dotesports.com/feed": {
+      "last_modified": "Thu, 05 Nov 2026 19:28:24 GMT"
+    },
+    "https://esports-news.co.uk/feed": {
+      "etag": "W/\"24b3d3c1da7c7a382876eca9a76229eb\"",
+      "last_modified": "Sat, 12 Dec 2026 03:40:04 GMT"
+    },
+    "https://thebridge.in/category/esports/google_feeds.xml": {
+      "etag": "W/\"6785-1796019979207\"",
+      "last_modified": "Mon, 30 Nov 2026 06:26:19 GMT"
+    },
+    "https://respawn.outlookindia.com/rss/gaming": {
+      "last_modified": "Sat, 12 Dec 2026 11:16:26 GMT"
+    },
+    "https://insider-gaming.com/feed/": {
+      "etag": "\"6179c94c881ff21c588f7d73aa88958e\"",
+      "last_modified": "Sat, 12 Dec 2026 10:55:53 GMT"
+    },
+    "https://www.dexerto.com/feed/": {
+      "last_modified": "Sat, 12 Dec 2026 11:13:53 GMT"
+    },
+    "https://kotaku.com/rss": {
+      "etag": "\"c0714259001d80c6c2084a3929531455\"",
+      "last_modified": "Sat, 12 Dec 2026 07:26:59 GMT"
+    },
+    "https://www.polygon.com/rss/index.xml": {},
+    "https://www.kitguru.net/feed/": {
+      "etag": "\"854895710a6968bb336f57423de3115c\"",
+      "last_modified": "Sat, 12 Dec 2026 11:16:53 GMT"
+    },
+    "https://www.videogameschronicle.com/feed/": {
+      "etag": "W/\"6b1d388c-a87\"",
+      "last_modified": "Sat, 12 Dec 2026 12:05:32 GMT"
+    },
+    "https://www.gematsu.com/feed": {
+      "etag": "\"e1b33af1fa4561f36f31576bcff93dbf\"",
+      "last_modified": "Sat, 12 Dec 2026 06:00:10 GMT"
+    },
+    "https://www.talkesport.com/feed/": {
+      "etag": "W/\"5a36a7fdbb9c2c31880797e4bb537a29\"",
+      "last_modified": "Sat, 12 Dec 2026 12:00:20 GMT"
+    },
+    "https://www.vlr.gg/rss": {},
+    "https://esports.gg/feed/": {
+      "etag": "W/\"bfc0c77c3a8ebdbf59f3fa14d3d944a3\"",
+      "last_modified": "Sat, 12 Dec 2026 10:59:39 GMT"
+    },
+    "https://www.pcgamesn.com/mainrss.xml": {
+      "etag": "\"87dacf86243d872c959f863eb516464b\"",
+      "last_modified": "Fri, 11 Dec 2026 19:44:02 GMT"
+    },
+    "https://www.siliconera.com/feed/": {
+      "etag": "W/\"5488c4a5a59691403b1c5ea2529b3a7f\"",
+      "last_modified": "Sat, 12 Dec 2026 11:00:19 GMT"
+    },
+    "https://www.theverge.com/rss/games/index.xml": {
+      "etag": "\"9353f8f8ae68f328e9029b7a54d772ec\""
+    },
+    "https://www.thexboxhub.com/feed/": {
+      "etag": "W/\"97b79deb3bab358bc731439c37e9082c\"",
+      "last_modified": "Sat, 12 Dec 2026 09:38:45 GMT"
+    },
+    "https://www.gamingonlinux.com/article_rss.php": {
+      "etag": "W/\"e45b7f374da7cb439730312e721dead1-gzip\""
+    },
+    "https://gameinformer.com/rss.xml": {
+      "etag": "W/\"1797045956\"",
+      "last_modified": "Sat, 12 Dec 2026 03:25:56 GMT"
+    },
+    "https://nvidianews.nvidia.com/rss.xml": {
+      "etag": "W/\"6b1c6112-67b8\"",
+      "last_modified": "Fri, 11 Dec 2026 20:46:10 GMT"
+    },
+    "https://store.steampowered.com/feeds/news/app/730/": {
+      "last_modified": "Sat, 12 Dec 2026 12:04:00 GMT"
+    },
+    "https://store.steampowered.com/feeds/news/app/570/": {
+      "last_modified": "Sat, 12 Dec 2026 12:08:00 GMT"
+    },
+    "https://www.hltv.org/rss/news": {},
+    "https://www.dexerto.com/feed/category/esports/": {
+      "last_modified": "Thu, 10 Dec 2026 18:08:20 GMT"
+    }
+  },
+  "updated_at": "2026-12-12T12:08:26.392827+00:00"
+}

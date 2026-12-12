@@ -1,0 +1,285 @@
+{
+  "articles": [
+    {
+      "published_at": "2026-11-05T03:33:08.237155+00:00",
+      "slug": "sony-delays-god-of-war-laufey-to-may-20-2027",
+      "title": "Sony delays God of War Laufey to May 20, 2027",
+      "category": "gaming-news",
+      "mode": "draft",
+      "cluster_id": "4fa80a82eb65"
+    },
+    {
+      "published_at": "2026-11-06T01:37:11.438636+00:00",
+      "slug": "dragon-s-dogma-2-adds-delicious-in-dungeon-collaboration",
+      "title": "Dragon's Dogma 2 adds Delicious in Dungeon collaboration",
+      "category": "gaming-news",
+      "mode": "draft",
+      "cluster_id": "0a6e18587217"
+    },
+    {
+      "published_at": "2026-11-12T20:04:25.673208+00:00",
+      "slug": "halo-campaign-evolved-update-adds-firefight-mode-in-2026",
+      "title": "Halo: Campaign Evolved update adds Firefight mode in 2026",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "31a7b22eeba9"
+    },
+    {
+      "published_at": "2026-11-13T12:07:59.273844+00:00",
+      "slug": "microsoft-announces-wolfenstein-3-and-updates",
+      "title": "Microsoft announces Wolfenstein 3 and updates",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "b761681674f3"
+    },
+    {
+      "published_at": "2026-11-19T07:11:03.998111+00:00",
+      "slug": "grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud",
+      "title": "Grand Theft Auto VI launches on PlayStation 5 and Xbox Cloud",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "1e61c5396f8e"
+    },
+    {
+      "published_at": "2026-11-19T09:08:29.835980+00:00",
+      "slug": "the-outer-worlds-2-expansion-side-effects-guaranteed-arrives",
+      "title": "The Outer Worlds 2 expansion Side Effects Guaranteed arrives",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "b30d96b3e444"
+    },
+    {
+      "published_at": "2026-11-19T21:08:07.205692+00:00",
+      "slug": "nvidia-announces-rubin-hpc-gpu-with-over-50000-cuda-cores",
+      "title": "NVIDIA announces Rubin HPC GPU with over 50000 CUDA cores",
+      "category": "hardware",
+      "mode": "auto",
+      "cluster_id": "93f164183375"
+    },
+    {
+      "published_at": "2026-11-20T03:08:08.914401+00:00",
+      "slug": "sony-announces-dog-adventure-game-hounded-for-release-in-2027",
+      "title": "Sony announces dog adventure game Hounded for release in 2027",
+      "category": "playstation",
+      "mode": "auto",
+      "cluster_id": "f40956f28cd3"
+    },
+    {
+      "published_at": "2026-11-25T10:56:19.678379+00:00",
+      "slug": "nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027",
+      "title": "Nioh 3 and Complete Edition arrive on Xbox on January 28, 2027",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "e2d9708a0865"
+    },
+    {
+      "published_at": "2026-11-28T21:08:08.286834+00:00",
+      "slug": "zelda-ocarina-of-time-remake-sells-5-2-million-units-on-nintendo",
+      "title": "Zelda: Ocarina of Time remake sells 5.2 million units on Nintendo",
+      "category": "nintendo",
+      "mode": "auto",
+      "cluster_id": "43592e36911c"
+    },
+    {
+      "published_at": "2026-11-30T09:08:13.694633+00:00",
+      "slug": "wolfenstein-3-confirmed-in-production-alongside-new-id-software",
+      "title": "Wolfenstein 3 confirmed in production alongside new Id Software",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "1ab617883584"
+    },
+    {
+      "published_at": "2026-12-01T09:08:06.657640+00:00",
+      "slug": "valve-cancels-february-2027-steam-next-fest",
+      "title": "Valve cancels February 2027 Steam Next Fest",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "84d7353c1d49"
+    },
+    {
+      "published_at": "2026-12-01T18:08:05.537981+00:00",
+      "slug": "nintendo-announces-kirby-and-the-world-beyond-for-release",
+      "title": "Nintendo announces Kirby and the World Beyond for release",
+      "category": "nintendo",
+      "mode": "auto",
+      "cluster_id": "70ae0d63e814"
+    },
+    {
+      "published_at": "2026-12-01T21:28:42.518073+00:00",
+      "slug": "helldivers-2-gets-new-helldrivers-essential-warbond",
+      "title": "Helldivers 2 gets new Helldrivers Essential Warbond",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "70368fa8a6c9"
+    },
+    {
+      "published_at": "2026-12-02T03:08:07.402993+00:00",
+      "slug": "level-5-announces-professor-layton-and-the-princess-kaguya-of",
+      "title": "Level-5 announces Professor Layton and the Princess Kaguya of",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "5cbc930f56ce"
+    },
+    {
+      "published_at": "2026-12-02T15:08:06.466685+00:00",
+      "slug": "call-of-duty-modern-warfare-4-season-1-reloaded-brings-pve-to",
+      "title": "Call of Duty: Modern Warfare 4 Season 1 Reloaded brings PvE to",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "7d84f6839230"
+    },
+    {
+      "published_at": "2026-12-02T17:33:25.971704+00:00",
+      "slug": "dan-houser-announces-new-absurdaverse-open-world-game",
+      "title": "Dan Houser announces new Absurdaverse open-world Game",
+      "category": "gaming-news",
+      "mode": "draft",
+      "cluster_id": "92b858ec4dcd",
+      "verification": "single-origin"
+    },
+    {
+      "published_at": "2026-12-03T06:08:11.905347+00:00",
+      "slug": "fortnite-arrives-on-linux-via-proton-beta",
+      "title": "Fortnite arrives on linux via proton beta",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "e200f3034487"
+    },
+    {
+      "published_at": "2026-12-03T09:08:22.672481+00:00",
+      "slug": "state-of-decay-3-enters-early-access-on-march-2-2027",
+      "title": "State of Decay 3 enters early access on March 2, 2027",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "c62ec001bbe8"
+    },
+    {
+      "published_at": "2026-12-03T18:08:09.644666+00:00",
+      "slug": "arc-raiders-is-available-on-xbox-game-pass-starting",
+      "title": "Arc Raiders is available on Xbox Game Pass starting",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "b74dc8038243"
+    },
+    {
+      "published_at": "2026-12-03T19:38:14.336437+00:00",
+      "slug": "geoff-keighley-teases-a-witcher-appearance-at-the-game-awards",
+      "title": "Geoff Keighley teases a Witcher appearance at The Game Awards",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "aeab2711476d"
+    },
+    {
+      "published_at": "2026-12-04T09:08:17.567188+00:00",
+      "slug": "activision-reveals-methodical-games-is-making-the-next-halo-game",
+      "title": "Activision reveals Methodical Games is making the next Halo Game",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "20ddfd8f4d66"
+    },
+    {
+      "published_at": "2026-12-04T15:08:03.049393+00:00",
+      "slug": "dispatch-season-2-officially-announced-with-aaron-paul-returning",
+      "title": "Dispatch Season 2 officially announced with Aaron Paul returning",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "8b0e45b01d06"
+    },
+    {
+      "published_at": "2026-12-04T20:05:38.692607+00:00",
+      "slug": "where-winds-meet-jiangnan-expansion-launches-globally",
+      "title": "Where Winds Meet Jiangnan expansion launches globally",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "02abad0baed4"
+    },
+    {
+      "published_at": "2026-12-04T20:14:03.566581+00:00",
+      "slug": "marvel-s-wolverine-december-update-adds-permadeath-and-trials",
+      "title": "Marvel's Wolverine December update adds permadeath and trials",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "1f8ab8fda3ff"
+    },
+    {
+      "published_at": "2026-12-05T09:08:21.475677+00:00",
+      "slug": "divinity-choices-make-baldur-s-gate-3-look-linear-says-larian",
+      "title": "Divinity choices make Baldur's Gate 3 look linear says Larian",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "3b6af4c462b3"
+    },
+    {
+      "published_at": "2026-12-05T15:08:02.872595+00:00",
+      "slug": "intel-teases-core-ultra-series-4-processors-ahead-of-ces-2027",
+      "title": "Intel teases Core Ultra Series 4 processors ahead of CES 2027",
+      "category": "hardware",
+      "mode": "auto",
+      "cluster_id": "a0b55c7ee64c"
+    },
+    {
+      "published_at": "2026-12-06T12:08:19.571830+00:00",
+      "slug": "where-winds-meet-gets-jiangnan-expansion",
+      "title": "Where Winds Meet gets Jiangnan Expansion",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "574c34a9836b"
+    },
+    {
+      "published_at": "2026-12-07T15:08:09.922601+00:00",
+      "slug": "rayman-legends-retold-launches-on-december-3-2026",
+      "title": "Rayman Legends Retold launches on December 3, 2026",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "87443f2d9e38"
+    },
+    {
+      "published_at": "2026-12-09T12:08:06.117514+00:00",
+      "slug": "playstation-portal-update-adds-cloud-streaming-for-child-accounts",
+      "title": "PlayStation Portal update adds cloud streaming for child accounts",
+      "category": "playstation",
+      "mode": "auto",
+      "cluster_id": "d844fb0b97c7"
+    },
+    {
+      "published_at": "2026-12-09T15:08:05.129944+00:00",
+      "slug": "compulsion-games-announces-south-of-midnight-tv-adaptation",
+      "title": "Compulsion Games announces South of Midnight TV adaptation",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "8f072341647d"
+    },
+    {
+      "published_at": "2026-12-10T12:08:05.654530+00:00",
+      "slug": "twin-peaks-gets-an-official-isometric-adventure-game",
+      "title": "Twin Peaks gets an official isometric adventure Game",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "1c347b741cb2"
+    },
+    {
+      "published_at": "2026-12-10T18:08:02.988565+00:00",
+      "slug": "control-resonant-gets-a-free-steam-demo-and-patch-1-5",
+      "title": "Control Resonant gets a free Steam demo and patch 1.5",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "338b737dedb4"
+    },
+    {
+      "published_at": "2026-12-12T07:41:22.044693+00:00",
+      "slug": "xbox-announcements-at-the-game-awards-2026",
+      "title": "Xbox announcements at The Game Awards 2026",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "94599b5c1e42"
+    },
+    {
+      "published_at": "2026-12-12T09:08:06.517387+00:00",
+      "slug": "bioshock-memento-mori-and-bioshock-remake-revealed",
+      "title": "BioShock: Memento Mori and BioShock remake revealed",
+      "category": "gaming-news",
+      "mode": "auto",
+      "cluster_id": "283a4b1b2429"
+    }
+  ]
+}
