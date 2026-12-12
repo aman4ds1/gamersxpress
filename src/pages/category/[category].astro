@@ -37,6 +37,7 @@ const label = CATEGORY_LABELS[category];
     { name: 'GamersXpress', path: '/' },
     { name: label, path: `/category/${category}` },
   ]}
+  noindex={articles.length === 0}
 >
   <div class="gx-wrap flex flex-col gap-8 pt-10 pb-20">
     <header class="gx-pagehead">

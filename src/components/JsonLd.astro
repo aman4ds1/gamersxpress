@@ -1,5 +1,6 @@
 ---
 import { SITE_NAME, SITE_DESCRIPTION } from '../data/site';
+import { withSlash } from '../integrations/site-finish.mjs';
 
 interface Props {
   title?: string;
@@ -68,7 +69,7 @@ if (type === 'article' && datePublished) {
     author: {
       '@type': 'Person',
       name: 'Aman Verma',
-      url: new URL('/about#editor', site).href,
+      url: new URL(withSlash('/about#editor'), site).href,
     },
     publisher: { '@id': organizationId },
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical.href },
@@ -83,7 +84,7 @@ if (breadcrumbs?.length) {
       '@type': 'ListItem',
       position: index + 1,
       name: crumb.name,
-      item: new URL(crumb.path, site).href,
+      item: new URL(withSlash(crumb.path), site).href,
     })),
   });
 }
