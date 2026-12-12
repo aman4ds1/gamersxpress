@@ -66,9 +66,9 @@ if (type === 'article' && datePublished) {
     datePublished: datePublished.toISOString(),
     dateModified: (dateModified ?? datePublished).toISOString(),
     author: {
-      '@type': 'Organization',
-      name: `${SITE_NAME} Editorial`,
-      url: new URL('/about', site).href,
+      '@type': 'Person',
+      name: 'Aman Verma',
+      url: new URL('/about#editor', site).href,
     },
     publisher: { '@id': organizationId },
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical.href },
