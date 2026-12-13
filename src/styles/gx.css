@@ -120,13 +120,24 @@ main.gx-reading {
   width: min(1040px, calc(100% - 24px));
   margin: 20px auto;
   padding: 24px clamp(16px, 3vw, 36px);
-  /* frosted glass: mostly opaque, with the background softly blurred behind it */
-  background: var(--panel-bg);
-  -webkit-backdrop-filter: var(--panel-blur);
-  backdrop-filter: var(--panel-blur);
-  border: 1px solid var(--panel-border);
+  /* frosted glass, heavier than the site's other panels: a whiter (or darker) haze and a stronger blur, so the moving
+     background only shows as soft colour behind the text */
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, var(--frost-sheen)), transparent 60%),
+    linear-gradient(150deg, var(--frost-top), var(--frost-bottom));
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  /* a fine hairline edge, with a 1px inner highlight so the glass reads as a pane */
+  border: 1px solid var(--frost-edge);
   border-radius: 18px;
-  box-shadow: var(--panel-shadow);
+  box-shadow: inset 0 1px 0 var(--frost-glint), var(--panel-shadow);
+}
+/* frost levels for the article panel: tint 10% in both themes (white in light, the page colour in dark), blur 20px
+   light / 16px dark, plus a white sheen at the top (15% light, 3% dark). Edge: a 1px hairline, ink at 12% in light, white at 14% in dark. */
+main.gx-reading { --frost-top: rgba(255, 255, 255, 0.1); --frost-bottom: rgba(255, 255, 255, 0.1); --frost-sheen: 0.15; --frost-blur: blur(8px) saturate(160%); --frost-edge: rgba(17, 18, 22, 0.12); --frost-glint: rgba(255, 255, 255, 0.9); }
+:root[data-theme='dark'] main.gx-reading { --frost-top: rgba(11, 12, 16, 0.1); --frost-bottom: rgba(11, 12, 16, 0.1); --frost-sheen: 0.03; --frost-blur: blur(8px) saturate(120%); --frost-edge: rgba(255, 255, 255, 0.14); --frost-glint: rgba(255, 255, 255, 0.06); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) main.gx-reading { --frost-top: rgba(11, 12, 16, 0.1); --frost-bottom: rgba(11, 12, 16, 0.1); --frost-sheen: 0.03; --frost-blur: blur(8px) saturate(120%); --frost-edge: rgba(255, 255, 255, 0.14); --frost-glint: rgba(255, 255, 255, 0.06); }
 }
 @media (max-width: 480px) { main.gx-reading { margin: 12px auto; } }
 @media print { main.gx-reading { border: 0; box-shadow: none; } }

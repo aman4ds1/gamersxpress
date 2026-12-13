@@ -4,6 +4,11 @@
    panel under the bar. Everything that hides the links is scoped to :root[data-js], so with JavaScript off all links
    stay visible. */
 
+/* the bar's height including its 1px bottom border; the reading progress line sits right under it */
+:root { --gx-bar-h: 65px; }
+@media (max-width: 1059px) { :root[data-js] { --gx-bar-h: 61px; } }
+@media (max-width: 480px) { :root, :root[data-js] { --gx-bar-h: 57px; } }
+
 /* ---- the bar's palette: white in light mode, near-black in dark mode, amber accent in both ---------------------- */
 .gx-bar {
   --hx-amber: #f5b52a;
@@ -74,7 +79,8 @@
 .gx-bar::before { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
 .gx-bar::after { bottom: -1px; right: 0; clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%); }
 
-.gx-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
+.gx-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; }
+.gx-logo svg { width: 44px; height: auto; }
 .gx-logo { display: flex; align-items: center; gap: 12px; flex: none; text-decoration: none; }
 .gx-actions { display: flex; align-items: center; gap: 12px; flex: none; padding: 0 6px; }
 
@@ -86,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 17px;
   color: var(--hx-muted);
   text-decoration: none;
@@ -133,8 +139,8 @@
     left: 0;
     top: 50%;
     width: var(--glide-w, 0px);
-    height: 44px;
-    margin-top: -22px;
+    height: 40px;
+    margin-top: -20px;
     transform: translateX(var(--glide-x, 0px)) skewX(var(--hx-skew));
     background: linear-gradient(180deg, color-mix(in srgb, var(--hx-amber) 22%, transparent), color-mix(in srgb, var(--hx-amber) 6%, transparent));
     border: 1px solid color-mix(in srgb, var(--hx-accent) 55%, transparent);
@@ -154,8 +160,9 @@
 .gx-bar .gx-iconbtn {
   position: relative;
   isolation: isolate;
-  width: 46px;
-  min-width: 46px;
+  width: 44px;
+  min-width: 44px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -183,7 +190,7 @@
 .gx-bar .gx-iconbtn:focus-visible::before { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
 .gx-bar .gx-theme:hover svg { color: inherit; }
 
-.gx-bar .gx-searchbtn { width: 52px; min-width: 52px; color: #111216; }
+.gx-bar .gx-searchbtn { width: 50px; min-width: 50px; color: #111216; }
 .gx-bar .gx-searchbtn::before {
   border-color: transparent;
   background: linear-gradient(180deg, var(--hx-amber-hi) 0%, var(--hx-amber) 45%, var(--hx-amber-lo) 100%);
@@ -220,7 +227,7 @@
 }
 
 @media (max-width: 1059px) {
-  :root[data-js] .gx-bar-row { flex-wrap: nowrap; min-height: 68px; }
+  :root[data-js] .gx-bar-row { flex-wrap: nowrap; min-height: 60px; }
   :root[data-js] .gx-burger { display: inline-flex; }
   :root[data-js] .gx-bar .gx-nav { display: none; }
   :root[data-js] .gx-bar[data-menu-open] .gx-nav {
@@ -234,8 +241,8 @@
     flex-wrap: nowrap;
     align-items: stretch;
     gap: 6px;
-    max-height: calc(100vh - 72px);
-    max-height: calc(100dvh - 72px);
+    max-height: calc(100vh - var(--gx-bar-h));
+    max-height: calc(100dvh - var(--gx-bar-h));
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 14px 20px 18px;
@@ -259,8 +266,8 @@
 
 /* phones: a smaller logo so the row always fits; the buttons keep the 44px touch size */
 @media (max-width: 480px) {
-  .gx-bar-row { gap: 8px; min-height: 64px; }
-  :root[data-js] .gx-bar-row { min-height: 64px; }
+  .gx-bar-row { gap: 8px; min-height: 56px; }
+  :root[data-js] .gx-bar-row { min-height: 56px; }
   .gx-bar .gx-actions { gap: 10px; padding: 0 4px; }
   .gx-bar .gx-iconbtn { width: 44px; min-width: 44px; height: 44px; --hx-skew: -14deg; }
   .gx-bar::before, .gx-bar::after { width: 72px; }
