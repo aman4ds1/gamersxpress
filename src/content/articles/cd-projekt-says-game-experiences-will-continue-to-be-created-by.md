@@ -21,11 +21,12 @@ image: /covers/cd-projekt-says-game-experiences-will-continue-to-be-created-by.w
 imageAlt: GamersXpress cover image for "CD Projekt says Game experiences will continue to be created by" with the Gaming News label.
 hero:
   src: /images/cd-projekt-says-game-experiences-will-continue-to-be-created-by.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: Ciri swings her sword at a winged beast under a purple sky, a screenshot of The Witcher 4 from its Steam store page
+  credit: CD PROJEKT RED
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/5660540/
+  width: 1600
+  height: 900
 ---
 ## What happened
 
