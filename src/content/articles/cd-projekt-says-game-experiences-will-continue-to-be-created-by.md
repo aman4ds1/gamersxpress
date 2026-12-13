@@ -1,6 +1,6 @@
 ---
-title: CD Projekt says Game experiences will continue to be created by
-description: CD Projekt states that Game experiences will continue to be created by people while working on AI tools for development.
+title: CD Projekt says its games will still be made by people
+description: CD Projekt says everything players see in its games, from story to music, will be made by people, even as it builds AI tools for development.
 pubDate: 2026-12-13 00:08:00+00:00
 category: gaming-news
 tags:
@@ -10,7 +10,7 @@ tags:
   - ai
 entities:
   - CD Projekt
-  - Game
+  - The Witcher 4
   - AI
 sources:
   - name: PC Gamer
@@ -18,7 +18,7 @@ sources:
   - name: Eurogamer
     url: https://eurogamer.net/cd-projekt-red-the-witcher-4-cyberpunk-2-gen-ai-made-by-people
 image: /covers/cd-projekt-says-game-experiences-will-continue-to-be-created-by.webp
-imageAlt: GamersXpress cover image for "CD Projekt says Game experiences will continue to be created by" with the Gaming News label.
+imageAlt: 'GamersXpress cover image for "CD Projekt says its games will still be made by people" with the Gaming News label.'
 hero:
   src: /images/cd-projekt-says-game-experiences-will-continue-to-be-created-by.webp
   alt: Ciri swings her sword at a winged beast under a purple sky, a screenshot of The Witcher 4 from its Steam store page
