@@ -12,10 +12,7 @@ body { font-family: var(--font-sans); }
 
 
 /* header / footer */
-.gx-bar { position: sticky; top: 0; z-index: 30; background: var(--bar); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .gx-wrap { max-width: 1240px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
-.gx-nav a { text-decoration: none; padding: 12px 2px; border-bottom: 2px solid transparent; }
-.gx-nav a:hover, .gx-nav a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--a1); }
 .gx-iconbtn { min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; cursor: pointer; }
 .gx-iconbtn:hover { border-color: var(--gold); }
 .gx-px { animation: gx-px 1.6s ease-in-out infinite, gx-pxc 4.8s linear infinite; }

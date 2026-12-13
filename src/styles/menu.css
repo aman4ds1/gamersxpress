@@ -1,7 +1,204 @@
-/* The header's menu (src/components/Header.astro). Wide screens show the links inline. Below 1060px, where the bar
-   no longer fits on one row, the links collapse behind a burger button and open as a panel under the header.
-   Everything that hides the links is scoped to :root[data-js], so with JavaScript off all links stay visible. */
+/* The site header (src/components/Header.astro): the "Bold & Dynamic" bar of 2026-12-13. An angular bar, white in
+   light mode and near-black in dark mode, with slanted link panels, a filled amber panel for the current page and an amber-outlined search button.
+   Wide screens (1060px and up) show the links inline; below that they collapse behind the burger button and open as a
+   panel under the bar. Everything that hides the links is scoped to :root[data-js], so with JavaScript off all links
+   stay visible. */
 
+/* ---- the bar's palette: white in light mode, near-black in dark mode, amber accent in both ---------------------- */
+.gx-bar {
+  --hx-amber: #f5b52a;
+  --hx-amber-hi: #ffd36b;
+  --hx-amber-lo: #e9a114;
+  /* amber as a line or icon colour: deeper gold on white so it keeps 3:1 contrast */
+  --hx-accent: #b8860b;
+  --hx-ink: #111216;
+  --hx-muted: #3f4350;
+  --hx-edge: rgba(17, 18, 22, 0.1);
+  --hx-btn-edge: #d6d3cb;
+  --hx-panel: rgba(17, 18, 22, 0.025);
+  --hx-bg:
+    repeating-linear-gradient(115deg, transparent 0 26px, rgba(17, 18, 22, 0.022) 26px 27px),
+    linear-gradient(180deg, #ffffff 0%, #f7f7f5 100%);
+  --hx-menu-bg: linear-gradient(180deg, #ffffff, #f7f7f5);
+  --hx-glow: rgba(184, 134, 11, 0.28);
+  --hx-skew: -18deg;
+  --gold: var(--hx-accent);
+  --gx-x: var(--hx-accent);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  color: var(--hx-ink);
+  background: var(--hx-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--hx-accent) 40%, transparent);
+  box-shadow: 0 10px 28px -20px var(--hx-glow);
+}
+/* dark: the same selectors global.css uses for the theme */
+:root[data-theme='dark'] .gx-bar {
+  --hx-accent: var(--hx-amber);
+  --hx-ink: #f3f4f6;
+  --hx-muted: #c3c7d0;
+  --hx-edge: rgba(255, 255, 255, 0.09);
+  --hx-btn-edge: #30333b;
+  --hx-panel: rgba(255, 255, 255, 0.03);
+  --hx-bg:
+    repeating-linear-gradient(115deg, transparent 0 26px, rgba(255, 255, 255, 0.018) 26px 27px),
+    linear-gradient(180deg, #131418 0%, #0b0c0f 100%);
+  --hx-menu-bg: linear-gradient(180deg, #111216, #0b0c0f);
+  --hx-glow: rgba(245, 181, 42, 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .gx-bar {
+    --hx-accent: var(--hx-amber);
+    --hx-ink: #f3f4f6;
+    --hx-muted: #c3c7d0;
+    --hx-edge: rgba(255, 255, 255, 0.09);
+    --hx-btn-edge: #30333b;
+    --hx-panel: rgba(255, 255, 255, 0.03);
+    --hx-bg:
+      repeating-linear-gradient(115deg, transparent 0 26px, rgba(255, 255, 255, 0.018) 26px 27px),
+      linear-gradient(180deg, #131418 0%, #0b0c0f 100%);
+    --hx-menu-bg: linear-gradient(180deg, #111216, #0b0c0f);
+    --hx-glow: rgba(245, 181, 42, 0.45);
+  }
+}
+/* amber corner accents: top-left and bottom-right, cut on the same slant as the panels */
+.gx-bar::before,
+.gx-bar::after {
+  content: '';
+  position: absolute;
+  width: 120px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hx-amber), var(--hx-amber-lo));
+  pointer-events: none;
+}
+.gx-bar::before { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+.gx-bar::after { bottom: -1px; right: 0; clip-path: polygon(3px 0, 100% 0, 100% 100%, 0 100%); }
+
+.gx-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
+.gx-logo { display: flex; align-items: center; gap: 12px; flex: none; text-decoration: none; }
+.gx-actions { display: flex; align-items: center; gap: 12px; flex: none; padding: 0 6px; }
+
+/* ---- links ------------------------------------------------------------------------------------------------------ */
+.gx-nav { display: flex; flex-wrap: wrap; align-items: center; font-size: 0.875rem; font-weight: 600; }
+.gx-nav a {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 17px;
+  color: var(--hx-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+/* the slanted panel behind each link; the link's own box (and its text) stays upright */
+.gx-nav a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--hx-skew));
+  background: var(--hx-panel);
+  border-right: 1px solid var(--hx-edge);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.gx-nav a:first-of-type::before { border-left: 1px solid var(--hx-edge); }
+.gx-nav-icon { flex: none; }
+.gx-nav a:hover { color: var(--hx-ink); }
+.gx-nav a:hover::before {
+  background: linear-gradient(180deg, rgba(245, 181, 42, 0.16), rgba(245, 181, 42, 0.04));
+  box-shadow: inset 0 -2px 0 var(--hx-accent), 0 0 16px -6px var(--hx-glow);
+}
+.gx-nav a[aria-current='page'] { color: #111216; }
+.gx-nav a[aria-current='page']::before {
+  background: linear-gradient(180deg, var(--hx-amber-hi) 0%, var(--hx-amber) 45%, var(--hx-amber-lo) 100%);
+  border-color: transparent;
+  box-shadow: 0 0 18px -6px var(--hx-glow);
+}
+.gx-nav a:focus-visible { outline: none; }
+.gx-nav a:focus-visible::before { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
+
+/* ---- the gliding hover panel (added by Header.astro's script, wide screens only) ------------------------------ */
+.gx-nav-glide { display: none; }
+@media (min-width: 1060px) {
+  .gx-nav[data-glide] { position: relative; }
+  .gx-nav[data-glide] a { z-index: 1; }
+  /* the glide does the hover highlight, so the links' own hover panel stays plain */
+  .gx-nav[data-glide] a:not([aria-current='page']):hover::before { background: var(--hx-panel); box-shadow: none; }
+  .gx-nav-glide {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--glide-w, 0px);
+    height: 44px;
+    margin-top: -22px;
+    transform: translateX(var(--glide-x, 0px)) skewX(var(--hx-skew));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--hx-amber) 22%, transparent), color-mix(in srgb, var(--hx-amber) 6%, transparent));
+    border: 1px solid color-mix(in srgb, var(--hx-accent) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--hx-accent), 0 0 18px -6px var(--hx-glow);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .gx-nav-glide.is-on { opacity: 1; }
+  .gx-nav-glide.is-ready { transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* no sliding: the panel just appears on the hovered link */
+  .gx-nav-glide.is-ready { transition: opacity 0.12s ease; }
+}
+
+/* ---- buttons: the same slanted panels as the links. Theme and menu are outlined; search is the solid amber one --- */
+.gx-bar .gx-iconbtn {
+  position: relative;
+  isolation: isolate;
+  width: 46px;
+  min-width: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hx-ink);
+  transition: color 0.18s ease;
+}
+.gx-bar .gx-iconbtn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--hx-skew));
+  background: var(--hx-panel);
+  border: 1px solid var(--hx-btn-edge);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.gx-bar .gx-iconbtn:hover { color: var(--hx-accent); }
+.gx-bar .gx-iconbtn:hover::before {
+  border-color: var(--hx-accent);
+  background: color-mix(in srgb, var(--hx-amber) 10%, transparent);
+  box-shadow: 0 0 16px -6px var(--hx-glow);
+}
+.gx-bar .gx-iconbtn:focus-visible { outline: none; }
+.gx-bar .gx-iconbtn:focus-visible::before { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
+.gx-bar .gx-theme:hover svg { color: inherit; }
+
+.gx-bar .gx-searchbtn { width: 52px; min-width: 52px; color: #111216; }
+.gx-bar .gx-searchbtn::before {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--hx-amber-hi) 0%, var(--hx-amber) 45%, var(--hx-amber-lo) 100%);
+  box-shadow: 0 0 18px -6px var(--hx-glow);
+}
+.gx-bar .gx-searchbtn:hover { color: #111216; }
+.gx-bar .gx-searchbtn:hover::before {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffe08f 0%, var(--hx-amber-hi) 50%, var(--hx-amber) 100%);
+  box-shadow: 0 0 22px -4px var(--hx-glow);
+}
+.gx-bar .gx-searchbtn svg { transition: transform 0.18s ease; }
+.gx-bar .gx-searchbtn:hover svg { transform: scale(1.08); }
+
+/* ---- burger ----------------------------------------------------------------------------------------------------- */
 .gx-burger { display: none; }
 .gx-burger-bars { position: relative; display: block; width: 18px; height: 14px; }
 .gx-burger-bars i { position: absolute; left: 0; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -11,53 +208,76 @@
 .gx-burger[aria-expanded='true'] .gx-burger-bars i:nth-child(1) { top: 6px; transform: rotate(45deg); }
 .gx-burger[aria-expanded='true'] .gx-burger-bars i:nth-child(2) { opacity: 0; }
 .gx-burger[aria-expanded='true'] .gx-burger-bars i:nth-child(3) { top: 6px; transform: rotate(-45deg); }
-.gx-burger[aria-expanded='true'] { border-color: var(--gold); }
+.gx-bar .gx-burger[aria-expanded='true'] { color: var(--hx-accent); }
+.gx-bar .gx-burger[aria-expanded='true']::before { border-color: var(--hx-accent); }
 
-.gx-menu-extras { display: none; }
-.gx-menu-scene { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-muted); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; }
-.gx-menu-scene:hover { background: var(--surface-hover); color: var(--ink); }
-.gx-menu-scene strong { color: var(--ink); font-weight: 600; }
-.gx-menu-scene-icon { display: inline-flex; width: 18px; justify-content: center; }
+/* ---- widths ----------------------------------------------------------------------------------------------------- */
+/* between the menu breakpoint and full desktop width the icons give way to keep the links on one row */
+@media (min-width: 1060px) and (max-width: 1279px) {
+  .gx-bar-row { gap: 14px; }
+  .gx-nav a { padding: 0 13px; }
+  .gx-nav-icon { display: none; }
+}
 
 @media (max-width: 1059px) {
-  :root[data-js] .gx-bar .gx-wrap { flex-wrap: nowrap; }
+  :root[data-js] .gx-bar-row { flex-wrap: nowrap; min-height: 68px; }
   :root[data-js] .gx-burger { display: inline-flex; }
-  /* the background switch moves into the menu */
-  :root[data-js] .gx-iconbtn.gx-scenebtn { display: none; }
   :root[data-js] .gx-bar .gx-nav { display: none; }
-  :root[data-js] .gx-bar[data-menu-open] .gx-nav { display: flex; position: absolute; left: 0; right: 0; top: 100%; z-index: 35; flex-direction: column; flex-wrap: nowrap; gap: 2px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 10px 12px 14px; background: var(--card); border-bottom: 1px solid var(--line-strong); box-shadow: 0 28px 40px -24px rgba(8, 9, 14, 0.5); font-size: 1rem; }
-  :root[data-js] .gx-bar .gx-nav a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-bottom: 0; border-radius: 10px; color: var(--ink); }
-  :root[data-js] .gx-bar .gx-nav a:hover { background: var(--surface-hover); }
-  :root[data-js] .gx-bar .gx-nav a[aria-current='page'] { background: color-mix(in srgb, var(--a1) 12%, transparent); font-weight: 700; }
-  :root[data-js] .gx-bar .gx-menu-extras { display: block; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  :root[data-js] .gx-bar[data-menu-open] .gx-nav {
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 35;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 20px 18px;
+    background: var(--hx-menu-bg);
+    border-bottom: 2px solid var(--hx-accent);
+    box-shadow: 0 28px 40px -24px rgba(8, 9, 14, 0.5);
+    font-size: 1rem;
+  }
+  /* the panels lean less on full-width rows; they are inset so the slant stays inside the screen */
+  :root[data-js] .gx-bar .gx-nav a { --hx-skew: -10deg; min-height: 52px; gap: 14px; padding: 0 18px; margin: 0 6px; color: var(--hx-ink); }
+  :root[data-js] .gx-bar .gx-nav a::before { border: 1px solid var(--hx-edge); }
+  :root[data-js] .gx-bar .gx-nav a[aria-current='page']::before { border-color: transparent; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes gx-menu-in { from { opacity: 0; transform: translateY(-6px); } }
-  :root[data-js] .gx-bar[data-menu-open] .gx-nav { animation: gx-menu-in 0.16s ease-out; }
+  :root[data-js] .gx-bar[data-menu-open] .gx-nav { animation: gx-menu-in 0.18s ease-out; }
 }
-@media (prefers-reduced-motion: reduce) { .gx-burger-bars i { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .gx-burger-bars i, .gx-nav a, .gx-nav a::before, .gx-bar .gx-iconbtn, .gx-bar .gx-iconbtn::before, .gx-bar .gx-searchbtn svg { transition: none; }
+}
 
-/* phones: the logo gets a little smaller so the row always fits. The buttons keep the 44px touch size (only search,
-   theme and menu show here since the 2026-11 redesign) with an explicit width and no side padding: the base style gives
-   them min-width 44px, 12px padding and, for the theme button, width 44px. */
+/* phones: a smaller logo so the row always fits; the buttons keep the 44px touch size */
 @media (max-width: 480px) {
-  .gx-bar .gx-wrap { gap: 8px; min-height: 68px; }
-  .gx-bar .gx-actions { gap: 6px; }
-  .gx-bar .gx-iconbtn { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+  .gx-bar-row { gap: 8px; min-height: 64px; }
+  :root[data-js] .gx-bar-row { min-height: 64px; }
+  .gx-bar .gx-actions { gap: 10px; padding: 0 4px; }
+  .gx-bar .gx-iconbtn { width: 44px; min-width: 44px; height: 44px; --hx-skew: -14deg; }
+  .gx-bar::before, .gx-bar::after { width: 72px; }
   .gx-logo { gap: 9px; }
   .gx-logo svg { width: 38px; height: auto; }
   .gx-logo-name { font-size: 11px; }
   .gx-logo-tag { display: none; }
+  :root[data-js] .gx-bar[data-menu-open] .gx-nav { padding: 12px 14px 16px; }
 }
 @media (max-width: 380px) {
   .gx-logo-name { font-size: 10px; }
 }
 @media (max-width: 350px) {
-  .gx-bar .gx-actions { gap: 4px; }
-  .gx-bar .gx-iconbtn { width: 36px; min-width: 36px; height: 36px; }
+  .gx-bar .gx-actions { gap: 8px; }
+  .gx-bar .gx-iconbtn { width: 38px; min-width: 38px; height: 38px; }
   .gx-logo { gap: 8px; }
   .gx-logo svg { width: 32px; }
   .gx-logo-name { font-size: 9px; }
-  .gx-logo-tag { display: none; }
 }
-@media print { .gx-burger, .gx-menu-extras { display: none; } }
+@media print { .gx-burger { display: none; } }

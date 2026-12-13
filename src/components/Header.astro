@@ -2,21 +2,35 @@
 import PixelLogo from './PixelLogo.astro';
 import SearchPopup from './SearchPopup.astro';
 
+// Icons: Lucide 1.91.0 (https://lucide.dev), inlined so the site loads no icon package.
+// Lucide is ISC licensed: Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or
+// distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright
+// notice and this permission notice appear in all copies. The console icons are generic gamepads, not platform logos.
+const icons: Record<string, string> = {
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  pc: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  playstation: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/>',
+  xbox: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+  nintendo: '<path d="M11.146 15.854a1.207 1.207 0 0 1 1.708 0l1.56 1.56A2 2 0 0 1 15 18.828V21a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2.172a2 2 0 0 1 .586-1.414z"/><path d="M18.828 15a2 2 0 0 1-1.414-.586l-1.56-1.56a1.207 1.207 0 0 1 0-1.708l1.56-1.56A2 2 0 0 1 18.828 9H21a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1z"/><path d="M6.586 14.414A2 2 0 0 1 5.172 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2.172a2 2 0 0 1 1.414.586l1.56 1.56a1.207 1.207 0 0 1 0 1.708z"/><path d="M9 3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.172a2 2 0 0 1-.586 1.414l-1.56 1.56a1.207 1.207 0 0 1-1.708 0l-1.56-1.56A2 2 0 0 1 9 5.172z"/>',
+  hardware: '<path d="M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  esports: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+};
+const searchIcon = '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';
 const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'PC', href: '/category/pc' },
-  { label: 'PlayStation', href: '/category/playstation' },
-  { label: 'Xbox', href: '/category/xbox' },
-  { label: 'Nintendo', href: '/category/nintendo' },
-  { label: 'Hardware', href: '/category/hardware' },
-  { label: 'Esports', href: '/category/esports' },
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'PC', href: '/category/pc', icon: 'pc' },
+  { label: 'PlayStation', href: '/category/playstation', icon: 'playstation' },
+  { label: 'Xbox', href: '/category/xbox', icon: 'xbox' },
+  { label: 'Nintendo', href: '/category/nintendo', icon: 'nintendo' },
+  { label: 'Hardware', href: '/category/hardware', icon: 'hardware' },
+  { label: 'Esports', href: '/category/esports', icon: 'esports' },
 ];
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
 
 <header class="gx-bar">
-  <div class="gx-wrap flex min-h-[76px] flex-wrap items-center justify-between gap-4">
-    <a href="/" aria-label="GamersXpress home" class="gx-logo flex items-center gap-3 no-underline">
+  <div class="gx-wrap gx-bar-row">
+    <a href="/" aria-label="GamersXpress home" class="gx-logo">
       <PixelLogo width={52} />
       <span class="flex flex-col gap-2 leading-none">
         <span class="gx-pixel gx-logo-name text-[14px] text-ink">GAMERS<span class="gx-logo-x">X</span>PRESS</span>
@@ -25,30 +39,31 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
         </span>
       </span>
     </a>
-    <nav id="gx-menu" class="gx-nav flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-ink-muted" aria-label="Main">
+    <nav id="gx-menu" class="gx-nav" aria-label="Main">
       {
         navItems.map((item) => (
           <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-            {item.label}
+            <svg class="gx-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[item.icon]} />
+            <span>{item.label}</span>
           </a>
         ))
       }
     </nav>
-    <div class="gx-actions flex items-center gap-2.5">
-      <button type="button" class="gx-iconbtn" id="search-open" aria-label="Search" aria-haspopup="dialog" aria-expanded="false" aria-controls="gx-sp" title="Search ( / )">
+    <div class="gx-actions">
+      <button type="button" class="gx-iconbtn gx-theme" id="theme-toggle" aria-label="Switch theme">
+        <svg class="gx-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+        <svg class="gx-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+      <button type="button" class="gx-iconbtn gx-searchbtn" id="search-open" aria-label="Search" aria-haspopup="dialog" aria-expanded="false" aria-controls="gx-sp" title="Search ( / )">
         <span class="gx-search-label" aria-hidden="true">Search games, topics…</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={searchIcon} />
       </button>
       <noscript>
         <style>#search-open { display: none; }</style>
-        <a href="/search" class="gx-iconbtn" aria-label="Search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <a href="/search" class="gx-iconbtn gx-searchbtn" aria-label="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={searchIcon} />
         </a>
       </noscript>
-      <button type="button" class="gx-iconbtn gx-theme" id="theme-toggle" aria-label="Switch theme">
-        <svg class="gx-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
-        <svg class="gx-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-      </button>
       <button type="button" class="gx-iconbtn gx-burger" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="gx-menu">
         <span class="gx-burger-bars" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
@@ -94,6 +109,43 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
     });
   });
   label();
+
+  // The gliding hover panel: on wide screens one amber panel slides between the links as the pointer or keyboard focus
+  // moves along the bar. Without JavaScript (or on narrow screens) each link lights up on its own instead.
+  const navForGlide = document.getElementById('gx-menu');
+  if (navForGlide) {
+    const glide = document.createElement('span');
+    glide.className = 'gx-nav-glide';
+    glide.setAttribute('aria-hidden', 'true');
+    navForGlide.prepend(glide);
+    navForGlide.dataset.glide = '';
+    const wideNav = window.matchMedia('(min-width: 1060px)');
+    const moveTo = (link: HTMLElement | null) => {
+      if (!link || !wideNav.matches) {
+        glide.classList.remove('is-on');
+        return;
+      }
+      glide.style.setProperty('--glide-x', `${link.offsetLeft}px`);
+      glide.style.setProperty('--glide-w', `${link.offsetWidth}px`);
+      glide.classList.add('is-on');
+    };
+    // start on the current page's link, without sliding, so the first hover glides away from it
+    const start = navForGlide.querySelector<HTMLElement>('a[aria-current="page"]') ?? navForGlide.querySelector<HTMLElement>('a');
+    if (start && wideNav.matches) {
+      glide.style.setProperty('--glide-x', `${start.offsetLeft}px`);
+      glide.style.setProperty('--glide-w', `${start.offsetWidth}px`);
+    }
+    requestAnimationFrame(() => glide.classList.add('is-ready'));
+    navForGlide.addEventListener('pointerover', (event) => moveTo((event.target as HTMLElement).closest('a')));
+    navForGlide.addEventListener('pointerleave', () => moveTo(null));
+    navForGlide.addEventListener('focusin', (event) => {
+      if ((event.target as HTMLElement).matches(':focus-visible')) moveTo((event.target as HTMLElement).closest('a'));
+    });
+    navForGlide.addEventListener('focusout', (event) => {
+      if (!navForGlide.contains(event.relatedTarget as Node)) moveTo(null);
+    });
+    wideNav.addEventListener('change', () => moveTo(null));
+  }
 
   // The menu: below 1060px the links collapse behind the burger button (CSS decides; this only opens and closes it).
   const bar = document.querySelector<HTMLElement>('header.gx-bar');

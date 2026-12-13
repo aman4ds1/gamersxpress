@@ -6,16 +6,7 @@
 /* ---- header ----------------------------------------------------------------------------------------- */
 .gx-logo-x { color: var(--gx-x); }
 .gx-search-label { display: none; }
-@media (min-width: 1060px) {
-  .gx-bar .gx-nav { column-gap: 4px; align-items: center; }
-  .gx-bar .gx-nav a { padding: 7px 11px; border-bottom: 0; border-radius: 8px; }
-  .gx-bar .gx-nav a:hover { color: var(--ink); background: var(--surface-hover); }
-  .gx-bar .gx-nav a[aria-current='page'] { color: var(--surface); background: var(--accent); }
-}
-/* the search button stays an icon (it opens the search popup), so the nav, search, RSS, background and theme
-   buttons always fit on one row */
-/* phones: the RSS link stays in the footer, so the bar keeps room for its buttons */
-@media (max-width: 480px) { .gx-bar .gx-rss { display: none; } }
+/* the bar itself and its menu are styled in menu.css */
 
 /* ---- static pixel decorations (PixelDecor.astro) ---------------------------------------------------- */
 .gx-decor { position: fixed; inset: 0; z-index: -1; display: none; overflow: hidden; pointer-events: none; --decor-cloud: #FFFFFF; --decor-bits: rgba(22, 133, 216, 0.16); }
