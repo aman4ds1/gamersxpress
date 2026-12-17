@@ -177,6 +177,7 @@
 .gx-sharebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .gx-sharebtn:hover { border-color: var(--gold); }
 .gx-sharebtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.gx-sharebtn[hidden] { display: none; }
 .gx-sources a { display: inline-flex; align-items: center; min-height: 44px; }
 .gx-related { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
 

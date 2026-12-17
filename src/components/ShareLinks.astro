@@ -1,7 +1,9 @@
 ---
 /**
- * Share this article: copy its link, or open a share page on X or Reddit. Plain links built at build time; no
- * third-party scripts or widgets, and nothing is loaded from those sites until a visitor clicks.
+ * Share this article: copy its link, open a share page on X, Facebook or Reddit, or (where the browser supports it)
+ * open the device's own share sheet, which is how a link reaches Instagram, WhatsApp and other apps: Instagram has no
+ * web share page. Plain links built at build time; no third-party scripts or widgets, and nothing is loaded from those
+ * sites until a visitor clicks.
  */
 interface Props {
   url: string;
@@ -10,6 +12,7 @@ interface Props {
 
 const { url, title } = Astro.props;
 const x = `https://x.com/intent/post?${new URLSearchParams({ url, text: title })}`;
+const facebook = `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: url })}`;
 const reddit = `https://www.reddit.com/submit?${new URLSearchParams({ url, title })}`;
 ---
 
@@ -20,11 +23,26 @@ const reddit = `https://www.reddit.com/submit?${new URLSearchParams({ url, title
     <span data-copy-label>Copy link</span>
   </button>
   <a class="gx-sharebtn" href={x} target="_blank" rel="noopener noreferrer">X</a>
+  <a class="gx-sharebtn" href={facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
   <a class="gx-sharebtn" href={reddit} target="_blank" rel="noopener noreferrer">Reddit</a>
+  {/* Shown only where the browser can open the device's share sheet (Instagram, WhatsApp...); hidden otherwise. */}
+  <button type="button" class="gx-sharebtn" data-native-share={url} data-share-title={title} hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
+    <span>More apps</span>
+  </button>
   <span class="sr-only" role="status" data-copy-status></span>
 </div>
 
 <script>
+  document.querySelectorAll<HTMLButtonElement>('[data-native-share]').forEach((button) => {
+    if (typeof navigator.share !== 'function') return;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      navigator
+        .share({ title: button.dataset.shareTitle, url: button.dataset.nativeShare ?? location.href })
+        .catch(() => {}); // closing the share sheet is not an error
+    });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((button) => {
     button.addEventListener('click', async () => {
       const label = button.querySelector('[data-copy-label]');
