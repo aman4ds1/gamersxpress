@@ -28,7 +28,7 @@ const canonical = new URL(Astro.url.pathname, site);
 // Pages without their own picture (home, categories, topics, info pages) share the brand card, so links to them
 // still show an image on X, Discord and the like. Made from the site's own logo and fonts; 1200x630.
 const DEFAULT_IMAGE = '/og-default.png';
-const DEFAULT_IMAGE_ALT = 'GamersXpress: gaming news that checks out.';
+const DEFAULT_IMAGE_ALT = 'GamersXpress: your save point for gaming news.';
 const imageUrl = new URL(image ?? DEFAULT_IMAGE, site).href;
 const imageAltText = image ? imageAlt : DEFAULT_IMAGE_ALT;
 const published = type === 'article' ? datePublished : undefined;
