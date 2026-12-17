@@ -16,8 +16,9 @@ body { font-family: var(--font-sans); }
 .gx-iconbtn { min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; cursor: pointer; }
 .gx-iconbtn:hover { border-color: var(--gold); }
 .gx-px { animation: gx-px 1.6s ease-in-out infinite, gx-pxc 4.8s linear infinite; }
-/* the logo cursor blinks five times, then stays on (WCAG 2.2.2: nothing blinks for more than five seconds) */
-.gx-blink { animation: gx-blink 1s steps(1) 5; }
+/* the logo cursor keeps blinking (owner's request, 2026-12-17). WCAG 2.2.2 is met by the pause control in the footer
+   (data-motion="paused") and by prefers-reduced-motion, which both stop it. */
+.gx-blink { animation: gx-blink 1s steps(1) infinite; }
 .gx-footer { position: relative; border-top: 1px solid var(--line); background: var(--bar); backdrop-filter: blur(12px); }
 
 /* theme toggle: moon in light mode, sun in dark mode; they spin and swap */
@@ -139,5 +140,5 @@ main.gx-reading { --frost-top: rgba(255, 255, 255, 0.1); --frost-bottom: rgba(25
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) main.gx-reading { --frost-top: rgba(11, 12, 16, 0.1); --frost-bottom: rgba(11, 12, 16, 0.1); --frost-sheen: 0.03; --frost-blur: blur(8px) saturate(120%); --frost-edge: rgba(255, 255, 255, 0.14); --frost-glint: rgba(255, 255, 255, 0.06); }
 }
-@media (max-width: 480px) { main.gx-reading { margin: 12px auto; } }
+@media (max-width: 480px) { main.gx-reading { margin: 8px auto; padding-top: 12px; } }
 @media print { main.gx-reading { border: 0; box-shadow: none; } }

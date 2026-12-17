@@ -160,11 +160,12 @@
 @media print { .gx-decor, .gx-follow { display: none; } }
 
 /* ---- article pages ---------------------------------------------------------------------------------- */
-.gx-article-wrap { padding: 12px 0 8px; }
+.gx-article-wrap { padding: 0 0 8px; }
 .gx-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; font-size: 0.84375rem; color: var(--ink-muted); }
 .gx-crumbs li { display: inline-flex; align-items: center; min-width: 0; }
 .gx-crumbs li + li::before { content: '›'; margin: 0 8px; color: var(--ink-faint); }
-.gx-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-muted); text-decoration: none; }
+/* 32px tall: still a comfortable tap target (WCAG 2.5.8 asks for 24px) without a tall empty row above the headline. */
+.gx-crumbs a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-muted); text-decoration: none; }
 .gx-crumbs a:hover { color: var(--link); text-decoration: underline; }
 .gx-crumbs [aria-current] span { display: inline-block; max-width: 40ch; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .gx-crumbs li[aria-current] { display: none; } }

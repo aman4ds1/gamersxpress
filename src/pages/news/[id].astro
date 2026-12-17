@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, chipStyle } from '../../data/categories';
+import { CATEGORY_LABELS } from '../../data/categories';
 import { entitySlug } from '../../data/entities';
 import { formatDateTime, readingMinutes, relatedArticles, sortedArticles, splitAfterParagraph } from '../../data/articles';
 import { ADS_ENABLED } from '../../data/ads';
@@ -87,10 +87,10 @@ const shareCrops = shareHero
         </ol>
       </nav>
       {/* The picture comes right after the headline on every screen size, with the summary, byline and topics under it,
-          so the first view of an article is its headline and image (2026-12-17, owner's request). */}
-      <header class="mt-5 flex flex-col gap-4">
+          so the first view of an article is its headline and image (2026-12-17, owner's request). The breadcrumb above
+          names the category, so there is no separate category chip here (it repeated the breadcrumb and took a row). */}
+      <header class="mt-2 flex flex-col gap-4">
         <div class="flex flex-col items-start gap-4">
-          <span class="gx-chip" style={chipStyle(category)}>{categoryLabel}</span>
           <h1 class="gx-display text-[clamp(1.875rem,4.6vw,3.125rem)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
         </div>
       {
