@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, SITE_DESCRIPTION, SOCIAL_LINKS } from '../data/site';
+import { SITE_NAME, SITE_DESCRIPTION, SOCIAL_LINKS, AUTHOR } from '../data/site';
 import { withSlash } from '../integrations/site-finish.mjs';
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
   image?: string;
   /** Extra crops of the image (16:9, 4:3, 1:1) for Google Discover; listed instead of `image`. */
   images?: string[];
-  type?: 'website' | 'article';
+  type?: 'website' | 'article' | 'profile';
   datePublished?: Date;
   dateModified?: Date;
   breadcrumbs?: { name: string; path: string }[];
@@ -31,6 +31,16 @@ if (!site) throw new Error('astro.config.mjs must set `site`');
 const root = new URL('/', site).href;
 const canonical = new URL(Astro.url.pathname, site);
 const organizationId = `${root}#organization`;
+const authorUrl = new URL(withSlash(AUTHOR.path), site).href;
+// The editor as one Person node: the author page's main entity and every article's author.
+const person = {
+  '@type': 'Person',
+  '@id': `${authorUrl}#person`,
+  name: AUTHOR.name,
+  url: authorUrl,
+  jobTitle: AUTHOR.jobTitle,
+  worksFor: { '@id': organizationId },
+};
 const imageUrls = (images?.length ? images : image ? [image] : []).map((src) => new URL(src, site).href);
 const headline = title.endsWith(`| ${SITE_NAME}`)
   ? title.slice(0, title.lastIndexOf('|')).trim()
@@ -67,14 +77,21 @@ if (type === 'article' && datePublished) {
     description,
     datePublished: datePublished.toISOString(),
     dateModified: (dateModified ?? datePublished).toISOString(),
-    author: {
-      '@type': 'Person',
-      name: 'Aman Verma',
-      url: new URL(withSlash('/about#editor'), site).href,
-    },
+    author: person,
     publisher: { '@id': organizationId },
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical.href },
     ...(imageUrls.length && { image: imageUrls }),
+  });
+}
+
+if (type === 'profile') {
+  graph.push({
+    '@type': 'ProfilePage',
+    '@id': canonical.href,
+    url: canonical.href,
+    name: headline,
+    description,
+    mainEntity: person,
   });
 }
 

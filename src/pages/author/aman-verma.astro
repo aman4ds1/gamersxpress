@@ -1,0 +1,134 @@
+---
+/**
+ * The editor's profile: who he is, what the site covers, where to follow it, and every article, newest first.
+ * Bylines (src/pages/news/[id].astro) and the NewsArticle author (src/components/JsonLd.astro) link here.
+ * Only facts the site already states are used; nothing about him is made up.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { sortedArticles, inCategory, topicCounts } from '../../data/articles';
+import { CATEGORIES, CATEGORY_LABELS, chipStyle } from '../../data/categories';
+import { AUTHOR, SOCIAL_LINKS } from '../../data/site';
+
+const articles = await sortedArticles();
+const categories = CATEGORIES.map((category) => ({
+  category,
+  count: articles.filter((article) => inCategory(article, category)).length,
+})).filter(({ count }) => count > 0);
+const topics = topicCounts(articles).slice(0, 10);
+
+const description = `${AUTHOR.name} is the founder and editor of GamersXpress. Read his bio, what he covers, and all ${articles.length} of his articles on gaming, hardware and esports.`;
+---
+
+<BaseLayout
+  title={`${AUTHOR.name}, ${AUTHOR.jobTitle} | GamersXpress`}
+  description={description}
+  type="profile"
+  reading
+  breadcrumbs={[
+    { name: 'GamersXpress', path: '/' },
+    { name: AUTHOR.name, path: AUTHOR.path },
+  ]}
+>
+  <div class="gx-wrap flex flex-col gap-10 pt-10 pb-20">
+    <header class="gx-pagehead">
+      <div class="flex items-center gap-5">
+        <span class="gx-author-avatar" aria-hidden="true">AV</span>
+        <div class="flex flex-col gap-1">
+          <h1>{AUTHOR.name}</h1>
+          <p class="gx-author-role">{AUTHOR.jobTitle}, GamersXpress</p>
+        </div>
+      </div>
+      <p>
+        {AUTHOR.name} founded GamersXpress and edits everything it publishes. He sets the editorial policy, oversees how
+        each story is researched and checked against its sources, and handles corrections.
+      </p>
+      <p>
+        Articles are written with AI assistance and published under his byline after the checks described in the{' '}
+        <a href="/editorial-policy" class="gx-author-link">editorial policy</a> and the{' '}
+        <a href="/ai-disclosure" class="gx-author-link">AI disclosure</a>.
+      </p>
+    </header>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      <section aria-labelledby="covers-heading" class="flex flex-col gap-3">
+        <h2 id="covers-heading" class="gx-sources-title">What he covers</h2>
+        <ul class="flex flex-wrap gap-2">
+          {
+            categories.map(({ category, count }) => (
+              <li>
+                <a href={`/category/${category}`} class="gx-chip" style={chipStyle(category)}>
+                  {CATEGORY_LABELS[category]} · {count}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          topics.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Most covered topics">
+              {topics.map(({ entity, slug }) => (
+                <li>
+                  <a href={`/topic/${slug}`} class="gx-topic">{entity}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <section aria-labelledby="follow-heading" class="flex flex-col gap-3">
+        <h2 id="follow-heading" class="gx-sources-title">Follow and contact</h2>
+        <ul class="flex flex-wrap gap-2">
+          {
+            SOCIAL_LINKS.map((link) => (
+              <li>
+                <a href={link.url} class="gx-iconbtn" rel="me noopener" target="_blank">
+                  GamersXpress on {link.name}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href="/rss.xml" class="gx-iconbtn">RSS feed</a></li>
+          <li><a href="/contact" class="gx-iconbtn">Contact</a></li>
+        </ul>
+      </section>
+    </div>
+
+    <section aria-labelledby="articles-heading" class="flex flex-col gap-5">
+      <h2 id="articles-heading" class="gx-sources-title">
+        All articles by {AUTHOR.name} ({articles.length}), newest first
+      </h2>
+      <div class="gx-grid">{articles.map((article) => <ArticleCard article={article} level={3} />)}</div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .gx-author-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    /* Fixed brand colours (the favicon's), so it reads the same in light and dark themes. */
+    background: #0b0c10;
+    color: #d4a72c;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.25rem;
+  }
+  .gx-author-role {
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .gx-author-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .gx-author-link:hover {
+    color: var(--accent-hover);
+  }
+</style>
