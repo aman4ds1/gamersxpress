@@ -34,7 +34,7 @@ hero:
 ---
 ## What happened
 
-[Nintendo](/news/nintendo-has-no-plans-for-another-nintendo-switch-2-price-hike) announced that Kirby and the World Beyond will be released on March 4, 2027, for Switch 2. Pre-orders are open as of December 1, 2026. The latest adventure is an open-ended 3D entry in the series that looks to evolve the formula of Kirby and the Forgotten Land. The game was revealed during a September Nintendo Direct.
+Nintendo announced that Kirby and the World Beyond will be released on March 4, 2027, for Switch 2. Pre-orders are open as of December 1, 2026. The latest adventure is an open-ended 3D entry in the series that looks to evolve the formula of Kirby and the Forgotten Land. The game was revealed during a September Nintendo Direct.
 
 Kirby Edition Joy-Con 2 controllers based on the character have a worldwide release date of March 4, 2027. The pink controllers are covered in stars, with a tiny Kirby in full balloon mode in the bottom left corner.
 

@@ -32,7 +32,7 @@ hero:
 ---
 ## What happened
 
-[Sony](/news/sony-announces-dog-adventure-game-hounded-for-release-in-2027) has released a firmware update for the PlayStation Portal remote player, rolling out on December 7, 2026. The update brings cloud streaming for child accounts, a redesigned quick menu and expanded accessibility options.
+Sony has released a firmware update for the PlayStation Portal remote player, rolling out on December 7, 2026. The update brings cloud streaming for child accounts, a redesigned quick menu and expanded accessibility options.
 
 The PlayStation Portal has been a surprise success for Sony, with the RemotePlay enabled handheld far exceeding the console maker's expectations. A handheld called the PS6 Portable has long been rumored.
 
@@ -44,4 +44,4 @@ As of December 9, 2026, child accounts can stream games via cloud streaming usin
 
 Large Text and Screen Reader are available across additional screens, including the sign-in screen. As of December 9, 2026, touch pad controls can be activated more easily by pressing and holding the on-screen touch pad button.
 
-The PlayStation Portal Remote Player requires a broadband internet Wi-Fi connection of at least 5Mbps. At least 15Mbps is recommended for a better play experience. An account for [PlayStation](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud) is required. Cloud streaming requires a PS Plus Premium Membership.
+The PlayStation Portal Remote Player requires a broadband internet Wi-Fi connection of at least 5Mbps. At least 15Mbps is recommended for a better play experience. An account for PlayStation is required. Cloud streaming requires a PS Plus Premium Membership.

@@ -43,4 +43,4 @@ The expansion introduces the Memories of Jiangnan main chapter and the Blood and
 
 The Panlong Staff and Into the Green campaign releases on January 14, 2027. Into the Green is built around an ambush in a bamboo forest, using concept art by Tim Yip. The 2027 slate also features Academy Award winner Michelle Yeoh and crossovers with three iconic game titles.
 
-Where Winds Meet is available on PS5, [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [Xbox](/news/arc-raiders-is-available-on-xbox-game-pass-starting) and mobile.
+Where Winds Meet is available on PS5, PC, Xbox and mobile.

@@ -35,7 +35,7 @@ hero:
 ---
 ## What happened
 
-Compulsion [Games](/news/activision-reveals-methodical-games-is-making-the-next-halo-game) has announced a TV adaptation of South of Midnight. The studio shared the news on X and Instagram, writing: "South of Midnight is coming to TV!" The post added: "We're partnering with Higher Ground and Undisputed Cinema to bring Hazel's story to the screen... Can't wait to take you back to the Deep South!"
+Compulsion Games has announced a TV adaptation of South of Midnight. The studio shared the news on X and Instagram, writing: "South of Midnight is coming to TV!" The post added: "We're partnering with Higher Ground and Undisputed Cinema to bring Hazel's story to the screen... Can't wait to take you back to the Deep South!"
 
 Compulsion Games is working with Higher Ground, the production company of former president Barack Obama and first lady Michelle Obama. Higher Ground will work with Undisputed Cinema on the series. Gina Prince-Bythewood and Greg Rucka are executive producers on the project.
 
@@ -51,6 +51,6 @@ It is a supernatural Southern Gothic folklore tale steeped in the language of Bl
 
 ## Why gamers should care
 
-South of Midnight is available on [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), Xbox Series X/S, [Nintendo Switch 2](/news/nintendo-has-no-plans-for-another-nintendo-switch-2-price-hike), and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb). There is no word on when the TV adaptation will be released.
+South of Midnight is available on PlayStation 5, Xbox Series X/S, Nintendo Switch 2, and PC. There is no word on when the TV adaptation will be released.
 
 Xbox divested Compulsion Games, and the studio has since faced layoffs. The adaptation hopes to keep Compulsion Games going.

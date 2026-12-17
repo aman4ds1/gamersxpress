@@ -50,6 +50,6 @@ Beginning November 11, 2026, users within eligible regions may purchase cloud st
 
 ## Context and comparison
 
-Grand Theft Auto VI is the most pre-ordered title of all time on the [Microsoft](/news/microsoft-announces-wolfenstein-3-and-updates) Store.
+Grand Theft Auto VI is the most pre-ordered title of all time on the Microsoft Store.
 
 Additional Rockstar Games titles, including Grand Theft Auto V, Red Dead Redemption 2, and more, are planned to be added to Xbox Cloud Gaming in the coming months.

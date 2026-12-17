@@ -40,6 +40,6 @@ The expansion raises the character level cap from 30 to 36. It also includes the
 
 ## Why gamers should care
 
-An [update](/news/nier-automata-update-inflates-pc-file-size-to-366gb) arriving alongside Side Effects Guaranteed provides options to edit skill points per level up and lets players respec their character skills at any time.
+An update arriving alongside Side Effects Guaranteed provides options to edit skill points per level up and lets players respec their character skills at any time.
 
 The expansion releases on December 2, 2026. For players who bought the Premium Edition of The Outer Worlds 2, these narrative expansions are included at no extra cost. The content is also available through the Premium Edition Upgrade.

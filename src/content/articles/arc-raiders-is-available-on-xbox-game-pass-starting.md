@@ -35,11 +35,11 @@ hero:
 ---
 ## What happened
 
-Arc Raiders joined Xbox Game Pass on December 3, 2026, Embark Studios said. Members on Game Pass Ultimate, Game Pass Premium and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb) Game Pass can play it.
+Arc Raiders joined Xbox Game Pass on December 3, 2026, Embark Studios said. Members on Game Pass Ultimate, Game Pass Premium and PC Game Pass can play it.
 
 Arc Raiders was first released in 2025 and won Best Multiplayer Game at the 2025 Game Awards.
 
-[Microsoft](/news/microsoft-announces-wolfenstein-3-and-updates) did not list the game in its December lineup published on December 1, 2026. From December 8, 2026, players can also join Ceasefire, a new PvE-only map condition for those who want to raid without the threat of PvP. According to Xbox Wire, Ceasefire is always live somewhere in the Rust Belt and rotates between maps.
+Microsoft did not list the game in its December lineup published on December 1, 2026. From December 8, 2026, players can also join Ceasefire, a new PvE-only map condition for those who want to raid without the threat of PvP. According to Xbox Wire, Ceasefire is always live somewhere in the Rust Belt and rotates between maps.
 
 On Game Pass, Arc Raiders is available on Xbox Series X|S and PC. With Xbox Play Anywhere, the game runs on console and PC at no extra charge.
 

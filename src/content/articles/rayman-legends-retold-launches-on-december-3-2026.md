@@ -34,7 +34,7 @@ hero:
 ---
 ## What happened
 
-Rayman Legends Retold is available for Xbox Series X|S as of December 3, 2026. The game is also available on [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb) and Nintendo Switch. It brings the limbless hero back, reimagining the platformer with new levels, fresh musical challenges and a few surprises. Rayman Legends Retold is a statement remake that aims to more clearly define the series' personality.
+Rayman Legends Retold is available for Xbox Series X|S as of December 3, 2026. The game is also available on PlayStation 5, PC and Nintendo Switch. It brings the limbless hero back, reimagining the platformer with new levels, fresh musical challenges and a few surprises. Rayman Legends Retold is a statement remake that aims to more clearly define the series' personality.
 
 The Standard Edition is priced at £34.99. The Deluxe Edition costs £44.99 and adds the Retro Pack, which features four costumes for Rayman, Globox, Barbara and Grand Minimus, along with an in-game art gallery.
 
@@ -48,4 +48,4 @@ Ubisoft Art Director Guillaume Arvieu said the transition to 3D is the most sign
 
 ## Context and comparison
 
-The original Rayman series debuted in 1995. Every edition of Rayman Legends Retold includes Rayman Origins: Enhanced [Edition](/news/nioh-3-and-complete-edition-arrive-on-xbox-on-january-28-2027), which offers over 60 handcrafted levels, 4K visuals and 60 FPS performance. The Enhanced Edition also has 60 hidden Relics, new collectibles and rewards, and lets players track progress through the Snoring Tree.
+The original Rayman series debuted in 1995. Every edition of Rayman Legends Retold includes Rayman Origins: Enhanced Edition, which offers over 60 handcrafted levels, 4K visuals and 60 FPS performance. The Enhanced Edition also has 60 hidden Relics, new collectibles and rewards, and lets players track progress through the Snoring Tree.

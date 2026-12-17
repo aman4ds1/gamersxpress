@@ -34,7 +34,7 @@ hero:
 ---
 ## What happened
 
-[Path of Exile 2](/news/path-of-exile-2-launches-on-december-11-2026) has officially left [Early Access](/news/state-of-decay-3-enters-early-access-on-march-2-2027). Upon its full 1.0 launch, the [game](/news/twin-peaks-gets-an-official-isometric-adventure-game) reached nearly 1 million concurrent players across all platforms. Grinding Gear Games confirmed a peak of 958,000 concurrent players across [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb) and consoles in a [Steam](/news/control-resonant-gets-a-free-steam-demo-and-patch-1-5) announcement.
+[Path of Exile 2](/news/path-of-exile-2-launches-on-december-11-2026) has officially left Early Access. Upon its full 1.0 launch, the game reached nearly 1 million concurrent players across all platforms. Grinding Gear Games confirmed a peak of 958,000 concurrent players across PC and consoles in a Steam announcement.
 
 SteamDB data shows a Steam peak of approximately 682,000 concurrent players. Grinding Gear Games said the game reached nearly 700,000 concurrent players on Steam during launch. Around two-thirds of the overall audience was on Steam.
 

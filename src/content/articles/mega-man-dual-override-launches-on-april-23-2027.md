@@ -33,7 +33,7 @@ hero:
 ---
 ## What happened
 
-Capcom has set April 23, 2027 as the release date for Mega Man: Dual Override. The [game](/news/twin-peaks-gets-an-official-isometric-adventure-game) is planned for [Switch](/news/nintendo-has-no-plans-for-another-nintendo-switch-2-price-hike), Switch 2, PS4, PS5, Xbox One, Xbox Series X, and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb).
+Capcom has set April 23, 2027 as the release date for Mega Man: Dual Override. The game is planned for Switch, Switch 2, PS4, PS5, Xbox One, Xbox Series X, and PC.
 
 Pre-orders, open as of December 16, 2026, include a helmetless look for Mega Man and Proto Man and the Prototype Support Chip set.
 

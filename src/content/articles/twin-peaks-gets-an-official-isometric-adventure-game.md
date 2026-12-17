@@ -38,13 +38,13 @@ hero:
 ---
 ## What happened
 
-Twin Peaks: The [Game](/news/arc-raiders-is-available-on-xbox-game-pass-starting) is an official videogame based on the Twin Peaks franchise. Observer Interactive and Radical Forge develop the game, and PM Studios publishes it. The game is made in collaboration with co-creator Mark Frost and the estate of David Lynch.
+Twin Peaks: The Game is an official videogame based on the Twin Peaks franchise. Observer Interactive and Radical Forge develop the game, and PM Studios publishes it. The game is made in collaboration with co-creator Mark Frost and the estate of David Lynch.
 
 The game is an isometric adventure. Players control Special Agent Dale Cooper, who is trapped in the Black Lodge and unable to remember the events that brought him to Twin Peaks.
 
 Twin Peaks has never had an official videogame adaptation, and Tim Schafer announced this one.
 
-Twin Peaks: The Game is planned to launch on [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), Xbox Series X/S, Switch 2, and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb). It will be available on [Steam](/news/valve-cancels-february-2027-steam-next-fest) and the Epic Games Store. It has no release window as of December 9, 2026.
+Twin Peaks: The Game is planned to launch on PlayStation 5, Xbox Series X/S, Switch 2, and PC. It will be available on Steam and the Epic Games Store. It has no release window as of December 9, 2026.
 
 ## Gameplay and setting
 

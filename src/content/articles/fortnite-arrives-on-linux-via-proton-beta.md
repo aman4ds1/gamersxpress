@@ -31,9 +31,9 @@ hero:
 ---
 ## What happened
 
-Epic Games announced on December 2, 2026 that the Windows version of Fortnite runs on Linux through [Valve](/news/valve-cancels-february-2027-steam-next-fest)'s Proton compatibility layer, as a beta. As of that date, Linux players can officially play Fortnite on their PCs.
+Epic Games announced on December 2, 2026 that the Windows version of Fortnite runs on Linux through Valve's Proton compatibility layer, as a beta. As of that date, Linux players can officially play Fortnite on their PCs.
 
-Installation and startup happen through the Epic Games Launcher, provided the [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb) satisfies Epic's security conditions. Epic has successfully tested the game on Bazzite, CachyOS, Fedora, Omarchy and Ubuntu with Easy Anti-Cheat for Linux v2, its rebuilt anti-cheat software. Epic thanked the teams behind Bazzite, CachyOS, Fedora, Nobara, Omarchy and Ubuntu for their input on the new anti-cheat. Epic says any Linux distribution that meets the conditions it laid out earlier will be compatible with Fortnite.
+Installation and startup happen through the Epic Games Launcher, provided the PC satisfies Epic's security conditions. Epic has successfully tested the game on Bazzite, CachyOS, Fedora, Omarchy and Ubuntu with Easy Anti-Cheat for Linux v2, its rebuilt anti-cheat software. Epic thanked the teams behind Bazzite, CachyOS, Fedora, Nobara, Omarchy and Ubuntu for their input on the new anti-cheat. Epic says any Linux distribution that meets the conditions it laid out earlier will be compatible with Fortnite.
 
 ## How the anti-cheat works
 

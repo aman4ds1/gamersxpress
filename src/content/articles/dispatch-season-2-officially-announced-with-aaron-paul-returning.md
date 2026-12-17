@@ -47,6 +47,6 @@ A mobile version of Dispatch 1 launches on iOS and Android on December 9, 2026.
 
 ## Context and comparison
 
-The first season launched on [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud) and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb). Later releases followed: Switch 2 and [Switch](/news/nintendo-has-no-plans-for-another-nintendo-switch-2-price-hike) in January, and Xbox Series X/S in July. Dispatch sold over 1 million copies in the first 10 days of release. The game earned a 9 out of 10 review score.
+The first season launched on PlayStation 5 and PC. Later releases followed: Switch 2 and Switch in January, and Xbox Series X/S in July. Dispatch sold over 1 million copies in the first 10 days of release. The game earned a 9 out of 10 review score.
 
 Some Critical Role co-founders, namely Laura Bailey, Travis Willingham and Matt Mercer, took major roles in Dispatch 1. A Critical Role video game set in the Exandria fantasy world is slated to come from AdHoc. Critical Role's involvement in Season 2 has not been confirmed. AdHoc says it always looks for ways to work with Critical Role and will share details when the timing is right.

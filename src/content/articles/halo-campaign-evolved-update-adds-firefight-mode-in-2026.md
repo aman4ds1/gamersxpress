@@ -31,7 +31,7 @@ hero:
 ---
 ## What happened
 
-Microsoft confirmed on November 12, 2026, that the four-player cooperative PvE mode Firefight is being added to Halo: Campaign Evolved in a free [update](/news/nier-automata-update-inflates-pc-file-size-to-366gb) later in 2026. Attendees at Xbox FanFest on November 12, 2026, will be the first to play Firefight across new maps. Visitors attending Halo Fest in Seattle, WA, on December 12-13, 2026, will also get a chance to play the mode early. Additional details about the free update will be shared at Halo Fest, while Theater Mode was set to be added as part of the update.
+Microsoft confirmed on November 12, 2026, that the four-player cooperative PvE mode Firefight is being added to Halo: Campaign Evolved in a free update later in 2026. Attendees at Xbox FanFest on November 12, 2026, will be the first to play Firefight across new maps. Visitors attending Halo Fest in Seattle, WA, on December 12-13, 2026, will also get a chance to play the mode early. Additional details about the free update will be shared at Halo Fest, while Theater Mode was set to be added as part of the update.
 
 ## Why gamers should care
 

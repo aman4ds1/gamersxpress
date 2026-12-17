@@ -42,11 +42,11 @@ The BioShock remake will be the next BioShock game released, coming in early 202
 
 2K says the remake is rebuilt from the ground up, with a richer and more detailed version of Rapture, refined combat, modernized controls and entirely new secrets to uncover. While the original story and iconic moments remain intact, 2K says the new version will expand on the 2007 classic in a number of ways.
 
-Development is being led by partners at Certain Affinity. The team also includes members who helped craft the original [games](/news/compulsion-games-announces-south-of-midnight-tv-adaptation).
+Development is being led by partners at Certain Affinity. The team also includes members who helped craft the original games.
 
 ## BioShock: Memento Mori
 
-BioShock: Memento Mori is developed by Lightkeeper, the studio formerly known as Cloud Chamber, and is in active development. Studio head Rod Fergusson leads the project. The [game](/news/twin-peaks-gets-an-official-isometric-adventure-game) is described as a new chapter centered on the costs of life, death and human ambition.
+BioShock: Memento Mori is developed by Lightkeeper, the studio formerly known as Cloud Chamber, and is in active development. Studio head Rod Fergusson leads the project. The game is described as a new chapter centered on the costs of life, death and human ambition.
 
 The game brings players to a cursed city seemingly trapped under ice. The reveal trailer shows a lighthouse trapped in ice, a man making his way toward it, some bodies and a gun. It also shows a man's eyes, somewhere sunny and bright, with palm trees reflected in his irises. The team will share more about Memento Mori when it is ready.
 

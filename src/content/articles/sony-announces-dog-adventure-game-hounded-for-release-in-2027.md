@@ -29,7 +29,7 @@ hero:
 ---
 ## What happened
 
-Sony announced another [PlayStation](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud) console exclusive adventure platformer where players play as a dog. The game is a third-person, story-driven adventure title set within a striking Flintlock Fantasy world. It is scheduled to release on PS5 in 2027.
+Sony announced another PlayStation console exclusive adventure platformer where players play as a dog. The game is a third-person, story-driven adventure title set within a striking Flintlock Fantasy world. It is scheduled to release on PS5 in 2027.
 
 Hounded is the debut title from IMPRINT Studios. IMPRINT Studios is an independent UK-based game studio founded by former developers from Sony, TT Games, Cloud Imperium Games, and SEGA.
 
@@ -45,6 +45,6 @@ IMPRINT Studios developed a custom Motion Matching system for the main character
 
 ## Context and comparison
 
-Hounded was first announced in 2025 via a Kickstarter [campaign](/news/halo-campaign-evolved-update-adds-firefight-mode-in-2026). The Kickstarter campaign hit its funding goal within just 4 days.
+Hounded was first announced in 2025 via a Kickstarter campaign. The Kickstarter campaign hit its funding goal within just 4 days.
 
 Sony previously featured STRAY during Sony's Future of Gaming event in 2020. STRAY was one of the first PS5 games seen during that event.

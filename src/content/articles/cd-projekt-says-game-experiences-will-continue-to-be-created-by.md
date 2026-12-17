@@ -30,7 +30,7 @@ hero:
 ---
 ## What happened
 
-CD Projekt says everything players experience in its [games](/news/compulsion-games-announces-south-of-midnight-tv-adaptation) will continue to be created by people, even while it works on AI tools for development. Piotr Nielubowicz said essentially everything the player sees and experiences, including the storyline, graphics, animations and music, is created by people for people. He said the creative side of CD Projekt Red's games will not be compromised by new tools. The studio is reportedly developing AI-based tools to improve its efficiency while keeping creative work in human hands.
+CD Projekt says everything players experience in its games will continue to be created by people, even while it works on AI tools for development. Piotr Nielubowicz said essentially everything the player sees and experiences, including the storyline, graphics, animations and music, is created by people for people. He said the creative side of CD Projekt Red's games will not be compromised by new tools. The studio is reportedly developing AI-based tools to improve its efficiency while keeping creative work in human hands.
 
 ## Studio plans and projects
 

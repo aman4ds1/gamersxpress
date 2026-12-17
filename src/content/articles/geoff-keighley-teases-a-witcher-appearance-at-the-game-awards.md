@@ -44,7 +44,7 @@ CD Projekt Red responded to a post on X with a close-up clip of Ciri, The Witche
 
 ## Why gamers should care
 
-CD Projekt Red has confirmed that The Witcher 4 will launch in 2028 on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), and Xbox Series X. Ciri is the playable protagonist, replacing Geralt of Rivia in the new adventure.
+CD Projekt Red has confirmed that The Witcher 4 will launch in 2028 on PC, PlayStation 5, and Xbox Series X. Ciri is the playable protagonist, replacing Geralt of Rivia in the new adventure.
 
 Michał Nowakowski of CD Projekt Red believes The Witcher 4 will deliver a Grand Theft Auto 6-like leap forward for players. The studio says the game is being developed with a console-first mindset.
 

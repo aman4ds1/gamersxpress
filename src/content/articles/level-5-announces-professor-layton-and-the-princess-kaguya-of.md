@@ -33,7 +33,7 @@ Level-5 announced Professor Layton and the Princess Kaguya of Tsukiyomi at a con
 
 After 13 years, a new mainline Professor Layton game was finally announced. The video showed official art that seemingly depicts the namesake princess on a bridge above a Japanese city after dark.
 
-Level-5 CEO Akihiro Hino said development was still in its very early stages. Hino reportedly hopes to build a trilogy, with Professor Layton and the New World of [Steam](/news/valve-cancels-february-2027-steam-next-fest) serving as a springboard. The livestream did not give a release date for the Princess Kaguya game.
+Level-5 CEO Akihiro Hino said development was still in its very early stages. Hino reportedly hopes to build a trilogy, with Professor Layton and the New World of Steam serving as a springboard. The livestream did not give a release date for the Princess Kaguya game.
 
 Professor Layton and the New World of Steam is scheduled for release on December 10, 2026.
 

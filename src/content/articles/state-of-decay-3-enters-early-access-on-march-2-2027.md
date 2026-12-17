@@ -39,7 +39,7 @@ Philip Holt of Undead Labs described the game as the studio's most ambitious wor
 
 Xbox underwent a sweeping overhaul that led the console maker to cut thousands of jobs and part ways with several first-party studios. Undead Labs also held layoffs of its own.
 
-State of Decay 3 is planned for PS5, Xbox Series X|S and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb) through [Steam](/news/valve-cancels-february-2027-steam-next-fest) and the Epic Games Store. A console launch is planned for Xbox Series X|S and PS5 sometime after early access.
+State of Decay 3 is planned for PS5, Xbox Series X|S and PC through Steam and the Epic Games Store. A console launch is planned for Xbox Series X|S and PS5 sometime after early access.
 
 ## Gameplay and features
 

@@ -35,7 +35,7 @@ hero:
 ---
 ## What happened
 
-Turtle Rock has officially announced its next project, Back 4 Blood 2, at The Game Awards 2026. The [game](/news/twin-peaks-gets-an-official-isometric-adventure-game) launches on May 27, 2027 for [PlayStation 5](/news/control-resonant-gets-a-free-steam-demo-and-patch-1-5), Xbox Series X/S, and [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb).
+Turtle Rock has officially announced its next project, Back 4 Blood 2, at The Game Awards 2026. The game launches on May 27, 2027 for PlayStation 5, Xbox Series X/S, and PC.
 
 The sequel is set 15 years after humanity's collapse. Players control a new set of Cleaners fighting the zombie-esque Ridden. The closed beta has been confirmed, and players can sign up for it.
 

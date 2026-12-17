@@ -31,7 +31,7 @@ hero:
 ---
 ## What happened
 
-Astro Bot joins the PlayStation Plus Game Catalog for Extra and Premium members on December 15, 2026. The [game](/news/twin-peaks-gets-an-official-isometric-adventure-game) is also among December's PlayStation Plus Extra offerings, which include the Game of the Year winner. Astro Bot was released in 2024 and has amassed just shy of 200 Game of the Year awards. Each month, [Sony](/news/sony-announces-dog-adventure-game-hounded-for-release-in-2027) refreshes the PlayStation Plus Extra catalog with fresh titles, and some older [games](/news/compulsion-games-announces-south-of-midnight-tv-adaptation) come back.
+Astro Bot joins the PlayStation Plus Game Catalog for Extra and Premium members on December 15, 2026. The game is also among December's PlayStation Plus Extra offerings, which include the Game of the Year winner. Astro Bot was released in 2024 and has amassed just shy of 200 Game of the Year awards. Each month, Sony refreshes the PlayStation Plus Extra catalog with fresh titles, and some older games come back.
 
 ## Why gamers should care
 

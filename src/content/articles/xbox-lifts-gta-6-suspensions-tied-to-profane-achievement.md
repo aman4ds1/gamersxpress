@@ -29,7 +29,7 @@ hero:
 ---
 ## What happened
 
-[Xbox](/news/xbox-announcements-at-the-game-awards-2026) has lifted suspensions that hit players over a profane achievement in GTA 6. Some accounts were incorrectly suspended by Xbox systems after achievements with profanity were shared automatically and reported by other players. The bans hit a number of players on December 14, 2026. Xbox did not say how many players were affected.
+Xbox has lifted suspensions that hit players over a profane achievement in GTA 6. Some accounts were incorrectly suspended by Xbox systems after achievements with profanity were shared automatically and reported by other players. The bans hit a number of players on December 14, 2026. Xbox did not say how many players were affected.
 
 The achievement, called T**s Ass Drug Money, unlocks after players finish the main missions in Chapter 2. By default, it posts to the Xbox activity feed on its own. Other players reported the automatic post, and that triggered the suspensions. Affected accounts were suspended for two days with no ability to appeal. Players who were suspended also lost the ability to post on the Xbox activity feed and to talk with other people online. Accounts that are suspended repeatedly may face a permanent ban, with each suspension adding a strike.
 

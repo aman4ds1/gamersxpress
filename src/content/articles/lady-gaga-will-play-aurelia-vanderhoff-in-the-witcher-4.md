@@ -36,7 +36,7 @@ hero:
 
 CD Projekt Red announced at The Game Awards that Lady Gaga is in The Witcher 4, and Gaga appeared on stage to confirm the news. She plays Aurelia Vanderhoff, the Nilfgaardian governor of Cintra, an entirely new sort of monster described as a posh people-eater. In the sequence that first introduces Aurelia, she rips a man in two and drinks his blood.
 
-In the [game](/news/twin-peaks-gets-an-official-isometric-adventure-game), Nilfgaard has invaded Cintra, Ciri's homeland. Ciri takes over protagonist duties from Geralt of Rivia, who will still appear in some capacity. As these threats surface, Ciri opts to pursue her own route as a professional monster hunter. The Conjunction of the Spheres is returning. The game is reportedly coming to [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), PS5, and Xbox Series X/S.
+In the game, Nilfgaard has invaded Cintra, Ciri's homeland. Ciri takes over protagonist duties from Geralt of Rivia, who will still appear in some capacity. As these threats surface, Ciri opts to pursue her own route as a professional monster hunter. The Conjunction of the Spheres is returning. The game is reportedly coming to PC, PS5, and Xbox Series X/S.
 
 CD Projekt Red decided years ago to collaborate with Lady Gaga at some point.
 
@@ -46,4 +46,4 @@ The studio took every precaution it could, blurring Gaga's face in trailer revie
 
 ## Context and comparison
 
-The studio has previously brought famous names into its [games](/news/compulsion-games-announces-south-of-midnight-tv-adaptation), including Keanu Reeves and Idris Elba. In Cyberpunk 2077, an open-world RPG, Keanu Reeves played a part that stayed hidden until the reveal, and the developers had been aware of his involvement for over a year before the game was announced. Tywin Lannister actor Charles Dance made an appearance in The Witcher 3 in 2015, when his Game of Thrones television fame was peaking.
+The studio has previously brought famous names into its games, including Keanu Reeves and Idris Elba. In Cyberpunk 2077, an open-world RPG, Keanu Reeves played a part that stayed hidden until the reveal, and the developers had been aware of his involvement for over a year before the game was announced. Tywin Lannister actor Charles Dance made an appearance in The Witcher 3 in 2015, when his Game of Thrones television fame was peaking.

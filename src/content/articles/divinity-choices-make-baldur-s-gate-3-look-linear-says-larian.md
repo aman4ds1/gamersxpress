@@ -42,7 +42,7 @@ Larian used generative AI during the concept period of the game's development. A
 
 ## Why gamers should care
 
-Larian has not shared a release window for Divinity. Divinity will likely have an [early access](/news/state-of-decay-3-enters-early-access-on-march-2-2027) period first, as Baldur's Gate 3 and both Divinity: Original Sin games did. More information about Divinity may be shown at The Game Awards on December 10, 2026.
+Larian has not shared a release window for Divinity. Divinity will likely have an early access period first, as Baldur's Gate 3 and both Divinity: Original Sin games did. More information about Divinity may be shown at The Game Awards on December 10, 2026.
 
 ## Context and comparison
 

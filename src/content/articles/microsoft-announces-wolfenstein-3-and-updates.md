@@ -33,7 +33,7 @@ hero:
 ---
 ## What happened
 
-On November 12, 2026, Microsoft announced updates including Wolfenstein 3, Halo [Firefight](/news/halo-campaign-evolved-update-adds-firefight-mode-in-2026), and classic Xbox games on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb). Wolfenstein 3 is in production at MachineGames. id Software has started work on its next game, directed by Hugo Martin and developed by teams in Texas and Frankfurt. id Software stated it will be some time before it shares more.
+On November 12, 2026, Microsoft announced updates including Wolfenstein 3, Halo [Firefight](/news/halo-campaign-evolved-update-adds-firefight-mode-in-2026), and classic Xbox games on PC. Wolfenstein 3 is in production at MachineGames. id Software has started work on its next game, directed by Hugo Martin and developed by teams in Texas and Frankfurt. id Software stated it will be some time before it shares more.
 
 id Software co-director Marty Stratton stated id Software is working more closely with MachineGames than ever after Xbox laid off roughly half of id Software's studio earlier this year. Stratton stated the studio is doing great and that a deliberate effort kept id Software viable across game development and technology. Asha Sharma stated that a single person will on November 13, 2026 be able to wield capabilities that once required entire nations.
 

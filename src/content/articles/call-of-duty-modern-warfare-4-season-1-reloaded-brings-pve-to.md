@@ -34,7 +34,7 @@ hero:
 ---
 ## What happened
 
-Call of Duty: Modern Warfare 4 Season 1 Reloaded brings a PvE mode to DMZ. Infinity Ward has confirmed that players can select PvE or PvP lobbies in DMZ as part of Season 1 Reloaded. Season 1 Reloaded launches on December 2, 2026 at 5pm GMT / 12pm ET / 9am PT on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud), Xbox Series X/S and Switch 2.
+Call of Duty: Modern Warfare 4 Season 1 Reloaded brings a PvE mode to DMZ. Infinity Ward has confirmed that players can select PvE or PvP lobbies in DMZ as part of Season 1 Reloaded. Season 1 Reloaded launches on December 2, 2026 at 5pm GMT / 12pm ET / 9am PT on PC, PlayStation 5, Xbox Series X/S and Switch 2.
 
 The December 2, 2026 mid-season update introduces an explicit PvE toggle on the DMZ map Hajin, preventing players from being able to damage each other.
 

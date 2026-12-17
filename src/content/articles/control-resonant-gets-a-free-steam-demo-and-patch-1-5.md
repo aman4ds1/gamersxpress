@@ -31,7 +31,7 @@ hero:
   width: 1600
   height: 900
 ---
-Remedy Entertainment has put a Control Resonant demo on [Steam](/news/valve-cancels-february-2027-steam-next-fest) at no charge. Remedy also released patch 1.5 for Control Resonant on [PC](/news/nier-automata-update-inflates-pc-file-size-to-366gb), [PlayStation 5](/news/grand-theft-auto-vi-launches-on-playstation-5-and-xbox-cloud) and Xbox Series X/S on December 10, 2026.
+Remedy Entertainment has put a Control Resonant demo on Steam at no charge. Remedy also released patch 1.5 for Control Resonant on PC, PlayStation 5 and Xbox Series X/S on December 10, 2026.
 
 ## Demo contents
 
