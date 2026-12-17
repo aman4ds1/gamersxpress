@@ -80,9 +80,14 @@ const shareCrops = shareHero
           <li aria-current="page"><span>{title}</span></li>
         </ol>
       </nav>
-      <header class="mt-5 flex flex-col items-start gap-4">
-        <span class="gx-chip" style={chipStyle(category)}>{categoryLabel}</span>
-        <h1 class="gx-display text-[clamp(1.875rem,4.6vw,3.125rem)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
+      {/* On phones the picture comes right after the headline (order-2), with the summary, byline and topics under it,
+          so the first screen shows the image; from md up the original order returns (summary and byline first). */}
+      <header class="mt-5 flex flex-col gap-4">
+        <div class="flex flex-col items-start gap-4">
+          <span class="gx-chip" style={chipStyle(category)}>{categoryLabel}</span>
+          <h1 class="gx-display text-[clamp(1.875rem,4.6vw,3.125rem)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
+        </div>
+        <div class="order-3 flex flex-col items-start gap-4 md:order-2">
         <p class="text-lg leading-relaxed text-ink-muted">{description}</p>
         <p class="gx-meta gx-article-meta">
           <span>
@@ -117,11 +122,10 @@ const shareCrops = shareHero
             </ul>
           )
         }
-      </header>
-
+        </div>
       {
         hero && (
-          <figure class="mt-8">
+          <figure class="order-2 md:order-3 md:mt-4">
             <div class="gx-heroframe">
               <img
                 src={hero.src}
@@ -158,6 +162,7 @@ const shareCrops = shareHero
           </figure>
         )
       }
+      </header>
 
       <AdSlot name="article-top" width={728} height={90} variant="article-top" />
 
