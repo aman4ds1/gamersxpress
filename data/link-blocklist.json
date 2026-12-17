@@ -1,0 +1,21 @@
+{
+  "_comment": "Words and names that are never the text of an internal /news/ link. Read by pipeline/link.py (the linker never creates such a link and removes one a draft already has) and by checks/check-articles.mjs (npm run check fails on one). Platforms, stores, platform holders and everyday gaming words appear in most stories, so a link on them points readers at one arbitrary article. Compared lowercase, with spaces collapsed.",
+  "terms": [
+    "game", "games", "gaming", "gamer", "gamers", "video game", "video games", "title", "titles", "sequel",
+    "remaster", "remastered", "remake", "port", "update", "updates", "patch", "patches", "hotfix", "edition",
+    "editions", "complete edition", "deluxe edition", "season", "seasons", "campaign", "mode", "modes",
+    "multiplayer", "single-player", "co-op", "demo", "beta", "open beta", "playtest", "trailer", "teaser",
+    "dlc", "expansion", "expansions", "early access", "effects", "release", "release date", "launch",
+    "studio", "studios", "developer", "developers", "publisher", "publishers", "players", "player",
+    "console", "consoles", "platform", "platforms", "store", "collection", "bundle", "awards", "showcase",
+    "direct", "event", "free", "new", "news", "esports", "tournament", "franchise", "series",
+    "pc", "windows", "mac", "macos", "linux", "mobile", "ios", "android", "vr", "cloud", "cloud gaming",
+    "steam", "steam deck", "steamos", "epic games", "epic games store", "gog", "itch.io",
+    "playstation", "playstation 4", "playstation 5", "playstation 5 pro", "ps4", "ps5", "ps5 pro",
+    "playstation plus", "ps plus", "playstation store", "playstation portal", "playstation vr2", "psvr2",
+    "xbox", "xbox one", "xbox series x", "xbox series s", "xbox series x|s", "xbox game pass", "game pass",
+    "pc game pass", "xbox cloud", "xbox cloud gaming", "xbox store",
+    "nintendo", "switch", "switch 2", "nintendo switch", "nintendo switch 2", "nintendo switch online", "eshop",
+    "meta quest", "quest 3", "sony", "microsoft", "valve", "nvidia", "amd", "intel", "apple", "google", "amazon"
+  ]
+}

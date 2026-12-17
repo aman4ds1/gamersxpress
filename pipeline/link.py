@@ -9,7 +9,19 @@ inline Markdown links into a body:
 * never inside a Sources section, and no Sources section is ever added (the
   front matter ``sources`` field is the only source list);
 * never a self-link, and only to articles published at least a day ago;
-* at most 5 links, and no link at all when nothing matches.
+* at most 5 links, and no link at all when nothing matches;
+* never on a blocked term (``data/link-blocklist.json``: platforms, stores,
+  platform holders and everyday words such as "PC", "Switch", "game", "update"),
+  nor on an entity that many articles share (``HUB_MIN_ARTICLES``): such a link
+  points readers at one arbitrary story and costs ranking;
+* a title keyword links only when it is a word of one of the target article's
+  own linkable entities;
+* an internal link already in the draft whose text is blocked, or whose target's
+  headline does not name it, is turned back into plain text.
+
+``npm run check`` (checks/check-articles.mjs) fails on any internal link that
+breaks the blocklist or names nothing in its target's headline, so a bad link
+can never reach the live site.
 
 :func:`select_related` picks up to 3 related articles by shared entity and
 category for the front matter or a component prop.
@@ -27,10 +39,13 @@ from typing import Any, Iterable
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX_PATH = PROJECT_ROOT / "data" / "link-index.json"
+BLOCKLIST_PATH = PROJECT_ROOT / "data" / "link-blocklist.json"
 
 MAX_LINKS = 5
 RELATED_LIMIT = 3
 MIN_AGE = dt.timedelta(days=1)
+#: An entity listed by this many articles is a broad subject (a platform, a big publisher), not one story's topic.
+HUB_MIN_ARTICLES = 4
 
 logger = logging.getLogger("gamersxpress.pipeline.link")
 
@@ -70,6 +85,28 @@ class LinkResult:
 
     def __iter__(self):
         return iter((self.article, self.links))
+
+
+# --- terms that are never a link -----------------------------------------------
+
+
+def _norm(term: str) -> str:
+    return " ".join(str(term or "").lower().split())
+
+
+def load_blocklist(path: str | Path | None = None) -> frozenset[str]:
+    """The blocked link texts from ``data/link-blocklist.json``, lowercase."""
+    data = json.loads(Path(path or BLOCKLIST_PATH).read_text(encoding="utf-8"))
+    return frozenset(_norm(term) for term in data.get("terms") or [] if _norm(term))
+
+
+BLOCKED = load_blocklist()
+
+
+def blocked(term: str) -> bool:
+    """Whether ``term`` may never be the text of an internal link."""
+    key = _norm(term)
+    return not key or key in BLOCKED or key.removeprefix("the ") in BLOCKED
 
 
 # --- index -------------------------------------------------------------------
@@ -262,20 +299,81 @@ def _about(entity: str, title: str) -> bool:
 
 
 def _candidates(index: dict, self_id: str, now: dt.datetime) -> list[tuple[str, dict, bool]]:
-    """``(term, record, is_keyword)`` for every linkable term, longest terms first."""
+    """``(term, record, is_keyword)`` for every linkable term, longest terms first.
+
+    A term is linkable only when it is not blocked, is not a broad subject that
+    ``HUB_MIN_ARTICLES`` or more articles list, and (for an entity) the target's
+    headline is about it. A title keyword must also be a word of one of the
+    target's own linkable entities ("Firefight" in "Halo ... adds Firefight"),
+    never a stray headline word ("Edition", "Game").
+    """
     records = {record["id"]: record for record in index.get("articles") or []}
+    by_entity = index.get("by_entity") or {}
+
+    def linkable_entity(term: str, record: dict) -> bool:
+        return (
+            not blocked(term)
+            and len(set(by_entity.get(term) or [])) < HUB_MIN_ARTICLES
+            and _about(term, record.get("title", ""))
+        )
+
     pairs: list[tuple[str, dict, bool]] = []
-    for term in sorted(index.get("by_entity") or {}, key=len, reverse=True):
-        for article_id in index["by_entity"][term]:
+    for term in sorted(by_entity, key=len, reverse=True):
+        for article_id in by_entity[term]:
             record = records.get(article_id)
-            if record and _eligible(record, self_id, now) and _about(term, record.get("title", "")):
+            if record and _eligible(record, self_id, now) and linkable_entity(term, record):
                 pairs.append((term, record, False))
     for term in sorted(index.get("by_keyword") or {}, key=len, reverse=True):
+        if blocked(term):
+            continue
         for article_id in index["by_keyword"][term]:
             record = records.get(article_id)
-            if record and _eligible(record, self_id, now):
+            if not record or not _eligible(record, self_id, now):
+                continue
+            owners = [
+                entity for entity in record.get("entities") or []
+                if term in {word.lower() for word in _WORD_RE.findall(entity)}
+                and linkable_entity(entity.lower(), record)
+            ]
+            if owners:
                 pairs.append((term, record, True))
     return pairs
+
+
+_INTERNAL_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\((/news/([^)\s#?]+)[^)]*)\)")
+
+
+def bad_internal_link(label: str, target_title: str | None) -> str | None:
+    """Why an internal link with text ``label`` to an article titled ``target_title`` is bad, or None.
+
+    Shared rule with checks/check-articles.mjs: the text is never a blocked term,
+    and at least half of its words appear in the target's headline (the link
+    names what the target is about). An unknown target is left to the gates.
+    """
+    if blocked(label):
+        return f'"{label}" is a blocked link text'
+    if target_title is not None and not _about(label, target_title):
+        return f'"{label}" is not what "{target_title}" is about'
+    return None
+
+
+def strip_bad_links(body: str, index: dict) -> tuple[str, list[dict]]:
+    """Turn every bad internal link in ``body`` back into its plain text.
+
+    The linker never creates one, but a draft may arrive with links of its own.
+    """
+    titles = {record["id"]: record.get("title", "") for record in index.get("articles") or []}
+    removed: list[dict] = []
+
+    def replace(match: re.Match) -> str:
+        label, slug = match.group(1), match.group(3).strip("/")
+        reason = bad_internal_link(label, titles.get(slug))
+        if reason is None:
+            return match.group(0)
+        removed.append({"term": label, "url": match.group(2), "reason": reason})
+        return label
+
+    return _INTERNAL_LINK_RE.sub(replace, body), removed
 
 
 #: A capitalized word or a number right after the match continues a longer name ("Xbox One", "Hitman 3").
@@ -332,6 +430,9 @@ def add_links(
     """Insert up to ``max_links`` inline internal links into the article body."""
     now = now or dt.datetime.now(dt.timezone.utc)
     front, body = split_front_matter(article)
+    body, removed = strip_bad_links(body, index)
+    for item in removed:
+        logger.warning("removed a bad internal link: %s", item["reason"])
     candidates = _candidates(index, self_id, now)
 
     used_targets: set[str] = set()
@@ -383,16 +484,21 @@ def add_links(
 
 
 __all__ = [
+    "BLOCKLIST_PATH",
     "DEFAULT_INDEX_PATH",
+    "HUB_MIN_ARTICLES",
     "MAX_LINKS",
     "RELATED_LIMIT",
     "LinkError",
     "LinkResult",
     "add_links",
+    "bad_internal_link",
+    "blocked",
     "build_index",
     "has_sources_section",
     "load_index",
     "save_index",
     "select_related",
     "split_front_matter",
+    "strip_bad_links",
 ]

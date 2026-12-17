@@ -72,9 +72,10 @@ def test_add_links_inserts_one_link_per_target():
     index = link.build_index(base_articles())
     result = link.add_links(SELF, index, self_id="a0", now=NOW)
     ids = [item["id"] for item in result.links]
-    assert set(ids) == {"a1", "a2", "a3"}
-    assert len(ids) == len(set(ids))
+    # Only the specific product links; the platforms (PlayStation 5, Xbox Series X) never do.
+    assert ids == ["a1"]
     assert result.article.count("/news/a1") == 1
+    assert "[PlayStation 5]" not in result.article and "[Xbox Series X]" not in result.article
 
 
 def test_add_links_never_touches_headings():
@@ -172,7 +173,7 @@ def test_a_common_word_in_a_new_article_does_not_link_to_an_unrelated_one():
 
 
 def test_a_real_name_from_the_headline_still_links():
-    older = article("dd2", "Dragon's Dogma 2 adds Delicious in Dungeon collaboration", "gaming-news", "2026-10-01T12:00:00+00:00", ["Dragon's Dogma 2"])
+    older = article("dd2", "Dragon's Dogma 2 adds Delicious in Dungeon collaboration", "gaming-news", "2026-10-01T12:00:00+00:00", ["Dragon's Dogma 2", "Delicious in Dungeon"])
     index = link.build_index([older])
     body = "---\ntitle: t\n---\n\n## What happened\n\nFans of Delicious in Dungeon have another game to try this month.\n"
     result = link.add_links(body, index, self_id="poe", now=NOW)
@@ -203,14 +204,82 @@ def test_a_platform_an_article_merely_lists_does_not_link_to_it():
 
 def test_the_article_a_headline_is_about_still_links_on_that_entity():
     older = article(
-        "sw2", "Nintendo has no plans for another Nintendo Switch 2 price hike", "nintendo",
-        "2026-10-01T12:00:00+00:00", ["Nintendo", "Nintendo Switch 2", "PlayStation 5"],
+        "hcE", "Halo: Campaign Evolved update adds Firefight mode in 2026", "xbox",
+        "2026-10-01T12:00:00+00:00", ["Halo: Campaign Evolved", "Xbox Series X"],
     )
     index = link.build_index([older])
-    body = "---\ntitle: t\n---\n\n## What happened\n\nThe Nintendo Switch 2 is the console to beat, and PlayStation 5 trails it.\n"
+    body = "---\ntitle: t\n---\n\n## What happened\n\nHalo: Campaign Evolved is out now, and Xbox Series X owners get it first.\n"
     result = link.add_links(body, index, self_id="poe", now=NOW)
-    assert [item["id"] for item in result.links] == ["sw2"] and result.links[0]["term"] == "Nintendo Switch 2"
-    assert "[PlayStation 5]" not in result.article
+    assert [item["id"] for item in result.links] == ["hcE"] and result.links[0]["term"] == "Halo: Campaign Evolved"
+    assert "[Xbox Series X]" not in result.article
+
+
+# --- platforms, stores and everyday words are never a link (2026-12-17) ----------------------------
+
+
+def test_a_platform_never_links_even_when_the_headline_is_about_it():
+    # Live bug: "Switch" and "Nintendo Switch 2" in every new story linked to one price-hike article.
+    older = article(
+        "sw2", "Nintendo has no plans for another Nintendo Switch 2 price hike", "nintendo",
+        "2026-10-01T12:00:00+00:00", ["Nintendo", "Nintendo Switch 2"],
+    )
+    body = "---\ntitle: t\n---\n\n## What happened\n\nIt comes to Nintendo Switch 2 and Nintendo later.\n"
+    assert link.add_links(body, link.build_index([older]), self_id="poe", now=NOW).links == []
+
+
+def test_pc_never_links_to_a_story_whose_headline_says_pc():
+    # Live bug: 17 articles linked "PC" to the NieR: Automata file-size story.
+    older = article(
+        "nier", "NieR: Automata update inflates PC file size to 366GB", "pc",
+        "2026-10-01T12:00:00+00:00", ["Nier: Automata", "PC", "Steam"],
+    )
+    body = "---\ntitle: t\n---\n\n## What happened\n\nThe game is planned for PC and Steam.\n"
+    assert link.add_links(body, link.build_index([older]), self_id="poe", now=NOW).links == []
+
+
+def test_a_junk_entity_like_game_never_links():
+    # Live bug: a story listed "Game" as an entity and its headline ends in "game", so every "game" linked to it.
+    older = article(
+        "tp", "Twin Peaks gets an official isometric adventure game", "gaming-news",
+        "2026-10-01T12:00:00+00:00", ["Twin Peaks", "Game"],
+    )
+    body = "---\ntitle: t\n---\n\n## What happened\n\nThe Game is planned for spring.\n"
+    assert link.add_links(body, link.build_index([older]), self_id="poe", now=NOW).links == []
+
+
+def test_an_entity_many_articles_share_never_links():
+    stories = [
+        article(f"c{i}", f"Capcom reveals story number {i}", "gaming-news", "2026-10-01T12:00:00+00:00", ["Capcom"])
+        for i in range(link.HUB_MIN_ARTICLES)
+    ]
+    body = "---\ntitle: t\n---\n\n## What happened\n\nCapcom made it.\n"
+    assert link.add_links(body, link.build_index(stories), self_id="poe", now=NOW).links == []
+
+
+def test_a_title_keyword_that_is_no_entity_of_the_target_never_links():
+    older = article("nioh", "Nioh 3 and Complete Edition arrive on Xbox", "xbox", "2026-10-01T12:00:00+00:00", ["Nioh 3"])
+    body = "---\ntitle: t\n---\n\n## What happened\n\nThe bundle includes the Edition, according to Koei Tecmo.\n"
+    assert link.add_links(body, link.build_index([older]), self_id="poe", now=NOW).links == []
+
+
+def test_bad_links_already_in_a_draft_become_plain_text_and_good_ones_stay():
+    older = article("tp", "Twin Peaks gets an official isometric adventure game", "gaming-news", "2026-10-01T12:00:00+00:00", ["Twin Peaks"])
+    index = link.build_index([older])
+    body = (
+        "---\ntitle: t\n---\n\n## What happened\n\nThe [game](/news/tp) is out on [PC](/news/tp), "
+        "and [Twin Peaks](/news/tp) fans can play.\n"
+    )
+    result = link.add_links(body, index, self_id="poe", now=NOW)
+    assert "The game is out on PC," in result.article
+    assert "[Twin Peaks](/news/tp)" in result.article
+
+
+def test_bad_internal_link_rule():
+    assert link.bad_internal_link("PC", "NieR: Automata update inflates PC file size to 366GB")
+    assert link.bad_internal_link("game", "Twin Peaks gets an official isometric adventure game")
+    assert link.bad_internal_link("Sony", "Hounded is a dog game") is not None
+    assert link.bad_internal_link("Twin Peaks", "Mega Man: Dual Override launches") is not None
+    assert link.bad_internal_link("Twin Peaks", "Twin Peaks gets an official isometric adventure game") is None
 
 
 def test_related_articles_still_use_every_listed_entity():
@@ -233,7 +302,9 @@ def real_case_articles():
         article("gta", "Grand Theft Auto VI launches on PlayStation 5 and Xbox Cloud", "gaming-news",
                 "2026-10-01T12:00:00+00:00", ["Grand Theft Auto VI"]),
         article("nioh", "Nioh 3 and Complete Edition arrive on Xbox on January 28, 2027", "xbox",
-                "2026-10-01T12:00:00+00:00", ["Nioh 3"]),
+                "2026-10-01T12:00:00+00:00", ["Nioh 3", "Nioh 3 Complete Edition"]),
+        article("halo", "Halo Infinite adds Firefight mode", "xbox",
+                "2026-10-01T12:00:00+00:00", ["Halo Infinite", "Firefight"]),
     ]
 
 
@@ -253,8 +324,8 @@ def test_a_word_inside_a_longer_name_is_never_linked():
 
 
 def test_the_same_word_on_its_own_is_still_linked():
-    result = linked("The mission is also on Xbox through cloud play.")
-    assert [item["term"] for item in result.links] == ["Xbox"]
+    result = linked("The mission is also playable in Firefight with friends.")
+    assert [item["term"] for item in result.links] == ["Firefight"]
 
 
 def test_a_word_after_a_capitalized_word_mid_sentence_is_part_of_that_name():
@@ -263,8 +334,8 @@ def test_a_word_after_a_capitalized_word_mid_sentence_is_part_of_that_name():
 
 
 def test_a_capitalized_first_word_does_not_make_the_next_word_part_of_a_name():
-    result = linked("The Xbox version arrives later.")
-    assert [item["term"] for item in result.links] == ["Xbox"]
+    result = linked("The Firefight version arrives later.")
+    assert [item["term"] for item in result.links] == ["Firefight"]
 
 
 def test_a_title_keyword_never_links_an_everyday_lowercase_word():

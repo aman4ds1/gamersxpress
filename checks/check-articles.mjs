@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 const ARTICLES_DIR = fileURLToPath(new URL('../src/content/articles', import.meta.url));
 const HERO_SRC = /^\/images\/[a-z0-9][a-z0-9-]*\.webp$/;
 const CONFIG_PATH = fileURLToPath(new URL('../pipeline/config.yaml', import.meta.url));
+const BLOCKLIST_PATH = fileURLToPath(new URL('../data/link-blocklist.json', import.meta.url));
 
 // Fallbacks used only when pipeline/config.yaml is unreadable. config.yaml is
 // the single source of truth for the content limits, shared with
@@ -36,6 +37,42 @@ export function loadContentLimits(path = CONFIG_PATH) {
 export const LIMITS = loadContentLimits();
 
 const MIN_SOURCES = 2;
+
+// --- internal links ----------------------------------------------------------
+// Same rule as pipeline/link.py (bad_internal_link): a /news/ link's text is never a blocked term (a platform, store,
+// platform holder or everyday word such as "PC", "Switch", "game"), and at least half of its words appear in the
+// target's headline. Links like "game" -> an unrelated story send readers to the wrong page and cost ranking.
+
+const normTerm = (text) => String(text ?? '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+
+export function loadLinkBlocklist(path = BLOCKLIST_PATH) {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  return new Set((data.terms ?? []).map(normTerm).filter(Boolean));
+}
+
+const LINK_BLOCKLIST = loadLinkBlocklist();
+const WORD_RE = /[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g;
+const INTERNAL_LINK_RE = /(?<!!)\[([^\]]+)\]\(\/news\/([^)\s#?]+)[^)]*\)/g;
+
+export function badInternalLink(label, targetTitle, blocklist = LINK_BLOCKLIST) {
+  const key = normTerm(label);
+  if (!key || blocklist.has(key) || blocklist.has(key.replace(/^the /, ''))) return `"${label}" is a blocked link text`;
+  if (targetTitle === undefined) return `"${label}" links to a missing article`;
+  const wanted = (label.match(WORD_RE) ?? []).map((word) => word.toLowerCase());
+  const present = new Set((targetTitle.match(WORD_RE) ?? []).map((word) => word.toLowerCase()));
+  const hits = wanted.filter((word) => present.has(word)).length;
+  if (wanted.length === 0 || 2 * hits < wanted.length) return `"${label}" is not what "${targetTitle}" is about`;
+  return null;
+}
+
+export function internalLinkIssues(body, titlesBySlug, blocklist = LINK_BLOCKLIST) {
+  const issues = [];
+  for (const [, label, slug] of String(body ?? '').matchAll(INTERNAL_LINK_RE)) {
+    const reason = badInternalLink(label, titlesBySlug.get(slug.replace(/\/+$/, '')), blocklist);
+    if (reason) issues.push(`bad internal link to /news/${slug}: ${reason}`);
+  }
+  return issues;
+}
 
 export function parseArticle(raw, slug) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
@@ -157,6 +194,10 @@ export function checkArticle(article) {
 
 export function checkArticles(articles) {
   const results = articles.map((article) => checkArticle(article));
+  const titlesBySlug = new Map(
+    articles.map((article) => [article.slug, typeof article.frontmatter?.title === 'string' ? article.frontmatter.title : '']),
+  );
+  articles.forEach((article, index) => results[index].issues.push(...internalLinkIssues(article.body, titlesBySlug)));
   const bySlug = new Map();
   const byTitle = new Map();
   for (const result of results) {

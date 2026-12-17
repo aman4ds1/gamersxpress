@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseArticle, checkArticle, checkArticles, countWords, LIMITS } from './check-articles.mjs';
+import { parseArticle, checkArticle, checkArticles, countWords, LIMITS, badInternalLink } from './check-articles.mjs';
 
 const FILLER = Array.from({ length: 320 }, (_, index) => `word${index}`).join(' ');
 
@@ -192,4 +192,29 @@ test('hero title and links are checked when present', () => {
   assert.match(withHero(GOOD_HERO + '\n  licenseUrl: http://creativecommons.org/licenses/by/4.0/').issues.join(' '), /hero\.licenseUrl must be an https link/);
   assert.match(withHero(GOOD_HERO + '\n  sourceUrl: not-a-link').issues.join(' '), /hero\.sourceUrl must be an https link/);
   assert.match(withHero(GOOD_HERO + '\n  title: ' + 'x'.repeat(201)).issues.join(' '), /hero\.title must be a string/);
+});
+
+// --- internal links (2026-12-17): a bad /news/ link fails the check, like pipeline/link.py's rule ---------------
+
+test('a link on a platform, store or everyday word fails, whatever it points to', () => {
+  assert.match(badInternalLink('PC', 'NieR: Automata update inflates PC file size to 366GB'), /blocked/);
+  assert.match(badInternalLink('game', 'Twin Peaks gets an official isometric adventure game'), /blocked/);
+  assert.match(badInternalLink('Switch', 'Nintendo has no plans for another Nintendo Switch 2 price hike'), /blocked/);
+  assert.match(badInternalLink('Early Access', 'State of Decay 3 enters Early Access on March 2, 2027'), /blocked/);
+});
+
+test('a link must name what its target headline is about', () => {
+  assert.equal(badInternalLink('Path of Exile 2', 'Path of Exile 2 launches on December 11, 2026'), null);
+  assert.match(badInternalLink('Path of Exile 2', 'Mega Man: Dual Override launches on April 23, 2027'), /not what/);
+  assert.match(badInternalLink('Path of Exile 2', undefined), /missing article/);
+});
+
+test('checkArticles reports every bad internal link and passes the good ones', () => {
+  const page = (slug, title, body) => ({ slug, frontmatter: { title }, body, parseErrors: [] });
+  const results = checkArticles([
+    page('tp', 'Twin Peaks gets an official isometric adventure game', 'x'),
+    page('mm', 'Mega Man launches', 'The [game](/news/tp) is on [PC](/news/tp). [Twin Peaks](/news/tp) fans can play.'),
+  ]);
+  const linkIssues = results[1].issues.filter((issue) => issue.startsWith('bad internal link'));
+  assert.equal(linkIssues.length, 2);
 });
