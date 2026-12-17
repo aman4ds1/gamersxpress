@@ -1,0 +1,117 @@
+---
+/**
+ * The right column of an article on wide screens (as GameSpot, IGN and The Verge run one): a numbered "Latest news"
+ * list, sticky while the story scrolls. Built at build time from the newest stories, so no script and no tracking.
+ * Hidden below 1024px, where the related box inside the story and the list at its end do the same job.
+ */
+import type { Article } from '../data/articles';
+import { cardImage } from '../data/articles';
+
+interface Props {
+  articles: Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+<aside class="gx-aside" aria-labelledby="aside-latest">
+  <div class="gx-aside-inner">
+    <h2 id="aside-latest" class="gx-aside-title gx-display">Latest news</h2>
+    <ol class="gx-aside-list">
+      {
+        articles.map((story, index) => {
+          const image = cardImage(story);
+          return (
+            <li>
+              <a href={`/news/${story.id}`} class="gx-aside-item">
+                <span class="gx-aside-num" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span class="gx-aside-text">{story.data.title}</span>
+                <img src={image.src} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" />
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+    <a href="/news" class="gx-aside-more">All news</a>
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .gx-aside {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .gx-aside {
+      display: block;
+    }
+  }
+  .gx-aside-inner {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gx-aside-title {
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .gx-aside-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .gx-aside-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .gx-aside-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 72px;
+    gap: 10px;
+    align-items: start;
+    padding: 12px 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .gx-aside-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--gold);
+  }
+  .gx-aside-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .gx-aside-item:hover .gx-aside-text,
+  .gx-aside-item:focus-visible .gx-aside-text {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  .gx-aside-item img {
+    width: 72px;
+    height: 48px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+  .gx-aside-more {
+    align-self: flex-start;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

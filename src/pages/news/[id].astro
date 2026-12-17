@@ -13,6 +13,8 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import ShareLinks from '../../components/ShareLinks.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
 import AuthorBox from '../../components/AuthorBox.astro';
+import ArticleSidebar from '../../components/ArticleSidebar.astro';
+import { AUTHOR } from '../../data/site';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -36,7 +38,13 @@ const topicLinks = article.data.entities
   .filter(({ slug }) => slug);
 const minutes = readingMinutes(article.body);
 // One related story sits inside the article after its third paragraph (as The Verge does); the rest end the page.
-const relatedAll = relatedArticles(article, await sortedArticles(), 4);
+const allSorted = await sortedArticles();
+const relatedAll = relatedArticles(article, allSorted, 4);
+// The five newest other stories for the sidebar on wide screens.
+const latest = allSorted.filter((other) => other.id !== article.id).slice(0, 5);
+// Google's "Add to favorites" (formerly preferred sources) page for this site, as a plain link: Google's button script
+// is not loaded, so no third-party code runs. https://developers.google.com/search/docs/appearance/preferred-sources
+const googleFavorites = `https://www.google.com/preferences/favorites?q=${Astro.site!.hostname}`;
 // The body is the entry's rendered HTML (what render() shows), split so that box needs no script and causes no jump.
 const bodyParts = article.rendered?.html ? splitAfterParagraph(article.rendered.html, 3) : null;
 const inlineRelated = bodyParts ? relatedAll[0] : undefined;
@@ -75,8 +83,8 @@ const shareCrops = shareHero
   ]}
 >
   <ReadingProgress />
-  <div class:list={['gx-article-wrap', ADS_ENABLED && 'lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10']}>
-    <article class="mx-auto w-full max-w-[760px]">
+  <div class="gx-article-wrap lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10">
+    <article class="mx-auto w-full max-w-[760px] lg:mx-0">
       <!-- Marks this page as an article for the search popup, which lists articles only (no topic or category pages). -->
       <span hidden data-pagefind-filter="type[data-value]" data-value="article"></span>
       <nav aria-label="Breadcrumb" class="gx-crumbs">
@@ -148,13 +156,17 @@ const shareCrops = shareHero
             }
           </span>
           <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-            <span>By <a href="/author/aman-verma" rel="author">Aman Verma</a> · <a href="/ai-disclosure">AI-assisted</a></span>
+            <span class="gx-byline-avatar" aria-hidden="true">AV</span>
+            <span>By <a href={AUTHOR.path} rel="author">{AUTHOR.name}</a> · <a href="/ai-disclosure">AI-assisted</a></span>
           </span>
           <span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
             {minutes} min read
           </span>
+          <a href={googleFavorites} target="_blank" rel="noopener" class="gx-gfav">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"></path><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"></path><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z"></path><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"></path></svg>
+            Add to favorites on Google
+          </a>
         </p>
         </div>
       </header>
@@ -215,13 +227,9 @@ const shareCrops = shareHero
         <AuthorBox />
       </div>
     </article>
-    {
-      ADS_ENABLED && (
-        <aside class="hidden lg:block" aria-label="Sidebar">
-          <AdSlot name="article-sidebar" width={300} height={600} variant="sidebar" />
-        </aside>
-      )
-    }
+    <ArticleSidebar articles={latest}>
+      {ADS_ENABLED && <AdSlot name="article-sidebar" width={300} height={600} variant="sidebar" />}
+    </ArticleSidebar>
   </div>
 
   {

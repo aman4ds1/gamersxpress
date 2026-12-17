@@ -246,3 +246,11 @@
   .gx-cta:hover .gx-cta-a1, .gx-cta:hover .gx-cta-a2, .gx-cta:hover .gx-cta-a3 { animation: none; }
   .gx-cta::after, .gx-cta .gx-cta-arrows, .gx-cta-a1, .gx-cta-a2 { transition: none; }
 }
+
+/* Article byline (src/pages/news/[id].astro): a small author badge, as IGN and GameSpot put an avatar there, in the
+   fixed brand colours of the author box; and Google's "Add to favorites" link as a quiet pill. */
+.gx-byline-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: #0b0c10; color: #d4a72c; font-family: 'Press Start 2P', monospace; font-size: 0.5rem; }
+.gx-article-meta .gx-gfav { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; }
+.gx-article-meta .gx-gfav:hover { border-color: var(--link); text-decoration: none; }
+/* Wide screens: the article panel grows so the story keeps its width beside the "Latest news" column. */
+@media (min-width: 1024px) { main.gx-reading:has(.gx-aside) { width: min(1180px, calc(100% - 48px)); } }
