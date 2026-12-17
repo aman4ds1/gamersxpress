@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, SITE_DESCRIPTION } from '../data/site';
+import { SITE_NAME, SITE_DESCRIPTION, SOCIAL_LINKS } from '../data/site';
 import { withSlash } from '../integrations/site-finish.mjs';
 
 interface Props {
@@ -48,6 +48,7 @@ const graph: Record<string, unknown>[] = [
       width: 600,
       height: 60,
     },
+    sameAs: SOCIAL_LINKS.map((link) => link.url),
   },
   {
     '@type': 'WebSite',
