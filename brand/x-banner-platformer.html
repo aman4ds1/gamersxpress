@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Retro-game X banner, 1500x500. Original characters only: a capped hero (left) and a blaster robot (right). -->
+<style>
+@font-face { font-family: PS2P; src: url("file:///D:/gamersxpress/public/fonts/press-start-2p-latin-400-normal.woff2"); }
+@font-face { font-family: Chakra; font-weight: 700; src: url("file:///D:/gamersxpress/public/fonts/chakra-petch-latin-700-normal.woff2"); }
+html, body { margin: 0; padding: 0; }
+.b { position: relative; width: 1500px; height: 500px; overflow: hidden;
+  background: linear-gradient(180deg, #3d8bfd 0%, #6fb1ff 70%, #9ccbff 100%); }
+svg { position: absolute; shape-rendering: crispEdges; }
+.content { position: absolute; left: 400px; top: 110px; display: flex; align-items: center; gap: 40px; }
+.word { font-family: PS2P; font-size: 46px; color: #ffffff; letter-spacing: 1px; text-shadow: 4px 4px 0 #1b2a4a; }
+.word span { color: #ffd23f; }
+.press { font-family: PS2P; font-size: 15px; color: #ffffff; letter-spacing: 8px; margin-top: 22px;
+  text-shadow: 2px 2px 0 #1b2a4a; display: flex; align-items: center; gap: 4px; }
+.press i { display: inline-block; width: 14px; height: 16px; background: #ffd23f; box-shadow: 2px 2px 0 #1b2a4a; }
+.tag { position: absolute; left: 400px; top: 300px; font-family: Chakra; font-weight: 700; font-size: 44px;
+  color: #ffffff; text-shadow: 3px 3px 0 #1b2a4a; }
+</style></head>
+<body><div class="b" id="b">
+  <div class="content">
+    <svg style="position:static;filter:drop-shadow(6px 6px 0 #1b2a4a)" width="190" height="132" viewBox="0 0 13 9" id="mark"></svg>
+    <div>
+      <div class="word">GAMERS<span>X</span>PRESS</div>
+      <div class="press">PRESS START<i></i></div>
+    </div>
+  </div>
+  <div class="tag">Your daily power-up of gaming news.</div>
+</div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const b = document.getElementById('b');
+const svgAt = (x, y, w, h, vw, vh, extra) => {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', w); s.setAttribute('height', h); s.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  s.style.left = x + 'px'; s.style.top = y + 'px'; if (extra) s.style.filter = extra;
+  b.appendChild(s); return s;
+};
+const rect = (s, x, y, w, h, fill) => {
+  const r = document.createElementNS(NS, 'rect');
+  r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h); r.setAttribute('fill', fill);
+  s.appendChild(r);
+};
+const art = (s, rows, pal) => rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) rect(s, x, y, 1, 1, pal[c]); }));
+const sprite = (x, y, px, rows, pal) => {
+  const w = Math.max(...rows.map(r => r.length));
+  art(svgAt(x, y, w * px, rows.length * px, w, rows.length, 'drop-shadow(5px 5px 0 rgba(27,42,74,.35))'), rows, pal);
+};
+
+// Logo mark
+const mark = document.getElementById('mark');
+art(mark, ['', '.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'].map(r => '.' + r), { '#': '#ffffff' });
+art(mark, ['', '#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'].map(r => '.'.repeat(7) + r), { '#': '#ffd23f' });
+
+// Simple ground: grass edge over a dirt band
+const ground = svgAt(0, 452, 1500, 48, 375, 12);
+rect(ground, 0, 0, 375, 12, '#9a5a2c');
+rect(ground, 0, 0, 375, 3, '#3fb24f');
+rect(ground, 0, 3, 375, 1, '#2a8a3a');
+for (let x = 0; x < 375; x += 6) rect(ground, x + (x % 12 ? 3 : 0), 7, 2, 1, '#7a4420');
+
+// Hero (left): capped kid jumping, fist up, with a coin popping above. Original design.
+const HERO = [
+  '...........SS.',
+  '...........SS.',
+  '.....YYYYY.RR.',
+  '....YYYYYYYYR.',
+  '....HHHSSES.R.',
+  '...HSHSSSESSR.',
+  '...HSHHSSSSSS.',
+  '....SSSSSSS...',
+  '...RRRRRRRR...',
+  '..RRRRRRRRR...',
+  '.SSRRRRRRR....',
+  '.SS.BBBBBB....',
+  '....BBBBBBB...',
+  '...BBB...BBB..',
+  '..KKK.....KKK.',
+];
+sprite(150, 120, 9, HERO, { Y: '#ffc531', H: '#5a3420', S: '#f5c08a', E: '#1b1b1b', R: '#e5484d', B: '#2f5bd3', K: '#4a2a14' });
+sprite(252, 46, 6, ['.###.', '#ooo#', '#o#o#', '#o#o#', '#o#o#', '#ooo#', '.###.'], { '#': '#b8860b', o: '#ffd23f' });
+
+// Robot (right): helmeted android with an arm blaster, facing left, firing a shot. Original design.
+const ROBOT = [
+  '.....OO.......',
+  '....WWWWWW....',
+  '...WWWWWWWW...',
+  '...WSSSSWWW...',
+  '...WSESSSWW...',
+  '...WSSSSWWW...',
+  '....GGGGGG....',
+  '...PPPPPPPPP..',
+  'CCCPPPPPPPPPP.',
+  'CCCCPPPPPPPP..',
+  'CCC..PPPPPP...',
+  '.....pPPPPp...',
+  '....PPP..PPP..',
+  '....PP....PP..',
+  '...DDD....DDD.',
+];
+const px = 10, ry = 452 - ROBOT.length * px;
+sprite(1250, ry, px, ROBOT, { W: '#eef3fa', O: '#ff8a3d', S: '#f5c08a', E: '#1b1b1b', D: '#1b2238', G: '#9aa6b8', P: '#7c4dff', p: '#5a2fd6', C: '#c9d2e0' });
+sprite(1190, ry + 72, 6, ['.LL.', 'LWWL', 'LWWL', '.LL.'], { L: '#7ff3ff', W: '#ffffff' });
+</script>
+</body></html>

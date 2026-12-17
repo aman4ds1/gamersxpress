@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: PS2P; src: url("file:///D:/gamersxpress/public/fonts/press-start-2p-latin-400-normal.woff2"); }
+@font-face { font-family: Chakra; font-weight: 700; src: url("file:///D:/gamersxpress/public/fonts/chakra-petch-latin-700-normal.woff2"); }
+@font-face { font-family: Inter; font-weight: 500; src: url("file:///D:/gamersxpress/public/fonts/inter-latin-500-normal.woff2"); }
+html, body { margin: 0; padding: 0; }
+.b { position: relative; width: 1500px; height: 500px; overflow: hidden;
+  background: radial-gradient(ellipse 900px 500px at 85% 0%, #1d3157 0%, transparent 70%), linear-gradient(160deg, #121a2e 0%, #0f1729 100%); }
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: linear-gradient(90deg, #2b7fd6, #7cc4fa 55%, #f2c94c); }
+svg { position: absolute; shape-rendering: crispEdges; }
+.content { position: absolute; left: 330px; top: 118px; display: flex; align-items: center; gap: 46px; }
+.word { font-family: PS2P; font-size: 50px; color: #f3f6fb; letter-spacing: 1px; }
+.word span { color: #7cc4fa; }
+.press { font-family: PS2P; font-size: 16px; color: #aeb8c8; letter-spacing: 8px; margin-top: 22px; display: flex; align-items: center; gap: 4px; }
+.press i { display: inline-block; width: 14px; height: 16px; background: #fcc93c; }
+.tag { position: absolute; left: 330px; top: 330px; }
+.tag h2 { margin: 0; font-family: Chakra; font-weight: 700; font-size: 44px; color: #f3f6fb; }
+.tag p { margin: 12px 0 0; font-family: Inter; font-weight: 500; font-size: 24px; color: #a9bad6; }
+</style></head>
+<body><div class="b" id="banner">
+  <!-- clouds -->
+  <svg style="right:150px;top:52px" width="224" height="84" viewBox="0 0 16 6" fill="#2b4a6e"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <svg style="right:60px;top:200px" width="128" height="48" viewBox="0 0 16 6" fill="#22385a"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <svg style="left:60px;top:40px" width="112" height="42" viewBox="0 0 16 6" fill="#1d3050"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <!-- coin -->
+  <svg style="right:170px;top:318px" width="56" height="84" viewBox="0 0 8 12"><rect x="1" y="0" width="6" height="12" fill="#fcc93c"/><rect x="0" y="1" width="8" height="10" fill="#fcc93c"/><rect x="3" y="2" width="2" height="8" fill="#c99a10"/></svg>
+  <div class="content">
+    <svg style="position:static" width="221" height="153" viewBox="0 0 13 9" id="mark"></svg>
+    <div>
+      <div class="word">GAMERS<span>X</span>PRESS</div>
+      <div class="press">PRESS START<i></i></div>
+    </div>
+  </div>
+  <div class="tag">
+    <h2>Gaming news that checks out.</h2>
+    <p>gamersxpress.com</p>
+  </div>
+  <div class="strip"></div>
+</div>
+<script>
+const G = ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'];
+const X = ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'];
+const svg = document.getElementById('mark');
+const add = (rows, ox, fill) => rows.forEach((row, y) => [...row].forEach((c, x) => {
+  if (c !== '#') return;
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('x', ox + x); r.setAttribute('y', y + 1); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', fill);
+  svg.appendChild(r);
+}));
+add(G, 1, '#f3f6fb'); add(X, 7, '#7cc4fa');
+</script>
+</body></html>

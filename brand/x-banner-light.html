@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: PS2P; src: url("file:///D:/gamersxpress/public/fonts/press-start-2p-latin-400-normal.woff2"); }
+@font-face { font-family: Chakra; font-weight: 700; src: url("file:///D:/gamersxpress/public/fonts/chakra-petch-latin-700-normal.woff2"); }
+@font-face { font-family: Inter; font-weight: 500; src: url("file:///D:/gamersxpress/public/fonts/inter-latin-500-normal.woff2"); }
+html, body { margin: 0; padding: 0; }
+.b { position: relative; width: 1500px; height: 500px; overflow: hidden;
+  background: radial-gradient(ellipse 900px 500px at 85% 0%, #f4e7be 0%, transparent 70%), linear-gradient(160deg, #ffffff 0%, #f7f7f5 100%); }
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: linear-gradient(90deg, #8f6a0f, #d4a72c 55%, #f4e7be); }
+svg { position: absolute; shape-rendering: crispEdges; }
+/* Faint pixel grid, fading out toward the centre so the text stays clean. */
+.grid { position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(184,134,11,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(184,134,11,.07) 2px, transparent 2px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 520px 220px at 50% 50%, transparent 40%, #000 100%);
+          mask-image: radial-gradient(ellipse 520px 220px at 50% 50%, transparent 40%, #000 100%); }
+#bg svg { opacity: .55; }
+.content { position: absolute; left: 0; right: 0; top: 120px; display: flex; justify-content: center; text-align: center; }
+.word { font-family: PS2P; font-size: 62px; color: #111216; letter-spacing: 1px; }
+.word span { color: #b8860b; }
+.press { font-family: PS2P; font-size: 16px; color: #4e5360; letter-spacing: 8px; margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.press i { display: inline-block; width: 14px; height: 16px; background: #d4a72c; }
+.tag { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+.tag h2 { margin: 0; font-family: Chakra; font-weight: 700; font-size: 44px; color: #111216; }
+.tag p { margin: 12px 0 0; font-family: Inter; font-weight: 500; font-size: 24px; color: #4e5360; }
+</style></head>
+<body><div class="b" id="banner">
+  <div class="grid"></div>
+  <div id="bg"></div>
+  <!-- clouds -->
+  <svg style="right:150px;top:52px" width="224" height="84" viewBox="0 0 16 6" fill="#e0ded8"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <svg style="right:60px;top:200px" width="128" height="48" viewBox="0 0 16 6" fill="#e7e5df"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <svg style="left:60px;top:40px" width="112" height="42" viewBox="0 0 16 6" fill="#ecebe6"><rect x="5" y="0" width="4" height="1"/><rect x="3" y="1" width="9" height="1"/><rect x="0" y="2" width="16" height="2"/><rect x="1" y="4" width="14" height="1"/></svg>
+  <!-- coin -->
+  <svg style="right:170px;top:318px" width="56" height="84" viewBox="0 0 8 12"><rect x="1" y="0" width="6" height="12" fill="#d4a72c"/><rect x="0" y="1" width="8" height="10" fill="#d4a72c"/><rect x="3" y="2" width="2" height="8" fill="#8f6a0f"/></svg>
+  <div class="content">
+        <div>
+      <div class="word">GAMERS<span>X</span>PRESS</div>
+      <div class="press">PRESS START<i></i></div>
+    </div>
+  </div>
+  <div class="tag">
+    <h2>Your save point for gaming news.</h2>
+    <p>gamersxpress.com</p>
+  </div>
+  <div class="strip"></div>
+</div>
+<script>
+const G = ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'];
+const X = ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'];
+const svg = document.getElementById('mark') || document.createElementNS('http://www.w3.org/2000/svg','svg');
+const add = (rows, ox, fill) => rows.forEach((row, y) => [...row].forEach((c, x) => {
+  if (c !== '#') return;
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('x', ox + x); r.setAttribute('y', y + 1); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', fill);
+  svg.appendChild(r);
+}));
+add(G, 1, '#111216'); add(X, 7, '#b8860b');
+
+// Background: soft pixel hills along the bottom and scattered game icons, all in pale gold/grey.
+const NS = 'http://www.w3.org/2000/svg';
+const bg = document.getElementById('bg');
+const icon = (x, y, px, rows, fill, rot) => {
+  const w = Math.max(...rows.map(r => r.length));
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', w * px); s.setAttribute('height', rows.length * px); s.setAttribute('viewBox', `0 0 ${w} ${rows.length}`);
+  s.style.left = x + 'px'; s.style.top = y + 'px'; if (rot) s.style.transform = `rotate(${rot}deg)`;
+  rows.forEach((row, ry) => [...row].forEach((c, rx) => { if (c === '#') {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', rx); r.setAttribute('y', ry); r.setAttribute('width', 1); r.setAttribute('height', 1); r.setAttribute('fill', fill);
+    s.appendChild(r); } }));
+  bg.appendChild(s);
+};
+const PAD = ['..##########..', '.############.', '##.##.####.#.##', '#...#.####...##', '##.##.####.#.##', '##############', '###........###', '.##........##.'];
+const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+const STAR = ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'];
+const PLUS = ['.#.', '###', '.#.'];
+const GEM = ['.###.', '#####', '.###.', '..#..'];
+const C1 = '#e2d6b0', C2 = '#e6e3da';
+icon(70, 150, 7, PAD, C1, -8);
+icon(210, 70, 6, STAR, C1, 0);
+icon(230, 250, 6, HEART, C2, 0);
+icon(40, 300, 8, PLUS, C1, 0);
+icon(330, 40, 5, GEM, C2, 0);
+icon(700, 40, 6, PLUS, C2, 0);
+icon(980, 50, 5, HEART, C1, 0);
+icon(1240, 140, 7, STAR, C1, 10);
+icon(1370, 290, 6, GEM, C1, 0);
+icon(1430, 70, 6, PLUS, C2, 0);
+icon(1120, 270, 6, PAD, C2, 6);
+icon(860, 420, 5, PLUS, C1, 0);
+icon(1050, 410, 5, STAR, C2, 0);
+// Hills along the bottom edge
+const hills = document.createElementNS(NS, 'svg');
+hills.setAttribute('width', 1500); hills.setAttribute('height', 80); hills.setAttribute('viewBox', '0 0 375 20');
+hills.style.left = '0px'; hills.style.top = '408px';
+const hill = (cx, w, h, fill) => { for (let c = -w; c <= w; c++) { const t = Math.abs(c) / w; const top = Math.round(20 - h * (1 - t * t));
+  const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', cx + c); r.setAttribute('y', top); r.setAttribute('width', 1); r.setAttribute('height', 20 - top); r.setAttribute('fill', fill); hills.appendChild(r); } };
+hill(60, 70, 12, '#efe8d2'); hill(200, 60, 8, '#f1ece0'); hill(330, 70, 14, '#efe8d2');
+bg.appendChild(hills);
+</script>
+</body></html>
