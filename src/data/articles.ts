@@ -27,6 +27,29 @@ export function readingMinutes(body: string | undefined): number {
 export const formatDate = (date: Date) =>
   date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
+/** An article's own date with its time, as news sites show it: "Dec 17, 2026, 5:38 AM IST" (same zone as formatDate). */
+export const formatDateTime = (date: Date) =>
+  `${formatDate(date)}, ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST`;
+
+/**
+ * An article's rendered HTML split after its `after`-th top-level paragraph, so a "Related" box can sit inside the
+ * story (as news sites place one) without a script or a layout jump. Paragraphs inside lists, quotes or tables do
+ * not count. Returns null when the story is too short to have text on both sides (fewer than after + 2 paragraphs).
+ */
+export function splitAfterParagraph(html: string, after = 3): [string, string] | null {
+  const depthTags = ['blockquote', 'li', 'table', 'figure', 'aside'];
+  const closes = [...html.matchAll(/<\/p>/g)].map((match) => match.index! + match[0].length);
+  const topLevel = closes.filter((end) => {
+    const before = html.slice(0, end);
+    return depthTags.every(
+      (tag) => (before.match(new RegExp(`<${tag}[\\s>]`, 'g')) ?? []).length === (before.match(new RegExp(`</${tag}>`, 'g')) ?? []).length,
+    );
+  });
+  if (topLevel.length < after + 2) return null;
+  const cut = topLevel[after - 1];
+  return [html.slice(0, cut), html.slice(cut)];
+}
+
 export interface CardImage {
   src: string;
   width: number;

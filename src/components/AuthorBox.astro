@@ -1,0 +1,78 @@
+---
+/**
+ * The short author box at the end of an article (as IGN and GameSpot end theirs): who wrote it, their role, and a
+ * link to the author page with every article. Facts only from the About page; nothing invented.
+ */
+import { AUTHOR } from '../data/site';
+---
+
+<aside class="gx-authorbox" aria-label="About the author">
+  <span class="gx-authorbox-avatar" aria-hidden="true">AV</span>
+  <div class="flex flex-col gap-1">
+    <p class="gx-authorbox-name">
+      <a href={AUTHOR.path} rel="author">{AUTHOR.name}</a>
+      <span class="gx-authorbox-role">{AUTHOR.jobTitle}</span>
+    </p>
+    <p class="gx-authorbox-bio">
+      Founded GamersXpress and edits every story it publishes, checking each one against its sources.
+      <a href={AUTHOR.path}>All articles by {AUTHOR.name}</a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .gx-authorbox {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .gx-authorbox-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    /* Fixed brand colours (the favicon's), the same in light and dark themes, as on the author page. */
+    background: #0b0c10;
+    color: #d4a72c;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.875rem;
+  }
+  .gx-authorbox-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .gx-authorbox-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .gx-authorbox-name a:hover {
+    text-decoration: underline;
+  }
+  .gx-authorbox-role {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .gx-authorbox-bio {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+  .gx-authorbox-bio a {
+    margin-left: 4px;
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

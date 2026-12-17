@@ -6,12 +6,13 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { CATEGORY_LABELS, chipStyle } from '../../data/categories';
 import { entitySlug } from '../../data/entities';
-import { formatDate, readingMinutes, relatedArticles, sortedArticles } from '../../data/articles';
+import { formatDateTime, readingMinutes, relatedArticles, sortedArticles, splitAfterParagraph } from '../../data/articles';
 import { ADS_ENABLED } from '../../data/ads';
 import AdSlot from '../../components/AdSlot.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import ShareLinks from '../../components/ShareLinks.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
+import AuthorBox from '../../components/AuthorBox.astro';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -34,7 +35,12 @@ const topicLinks = article.data.entities
   .map((entity) => ({ entity, slug: entitySlug(entity) }))
   .filter(({ slug }) => slug);
 const minutes = readingMinutes(article.body);
-const related = relatedArticles(article, await sortedArticles(), 3);
+// One related story sits inside the article after its third paragraph (as The Verge does); the rest end the page.
+const relatedAll = relatedArticles(article, await sortedArticles(), 4);
+// The body is the entry's rendered HTML (what render() shows), split so that box needs no script and causes no jump.
+const bodyParts = article.rendered?.html ? splitAfterParagraph(article.rendered.html, 3) : null;
+const inlineRelated = bodyParts ? relatedAll[0] : undefined;
+const related = inlineRelated ? relatedAll.slice(1) : relatedAll.slice(0, 3);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 // Google Discover shows a large card only for a picture that still gives a 1200 x 675 crop at
 // 16:9 (pipeline/images.py discover_ready). A smaller or thinner hero (Steam's 3:1 library art)
@@ -131,12 +137,12 @@ const shareCrops = shareHero
         <p class="gx-meta gx-article-meta">
           <span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            <time datetime={pubDate.toISOString()}>{formatDateTime(pubDate)}</time>
             {
               updatedDate && (
                 <>
                   {' · Updated '}
-                  <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+                  <time datetime={updatedDate.toISOString()}>{formatDateTime(updatedDate)}</time>
                 </>
               )
             }
@@ -150,28 +156,45 @@ const shareCrops = shareHero
             {minutes} min read
           </span>
         </p>
-        {
-          topicLinks.length > 0 && (
-            <ul class="flex flex-wrap gap-2" aria-label="Topics">
-              {topicLinks.map(({ entity, slug }) => (
-                <li>
-                  <a href={`/topic/${slug}`} class="gx-topic">{entity}</a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
         </div>
       </header>
 
       <AdSlot name="article-top" width={728} height={90} variant="article-top" />
 
       <div class="article-body mt-8">
-        <Content />
+        {
+          bodyParts && inlineRelated ? (
+            <>
+              <Fragment set:html={bodyParts[0]} />
+              <aside class="gx-inline-related" aria-label="Related story">
+                <span class="gx-inline-related-label">Related</span>
+                <a href={`/news/${inlineRelated.id}`}>{inlineRelated.data.title}</a>
+              </aside>
+              <Fragment set:html={bodyParts[1]} />
+            </>
+          ) : (
+            <Content />
+          )
+        }
         <AdSlot name="article-inline" width={336} height={280} variant="article-inline" />
       </div>
 
-      <section class="mt-12 border-t border-line pt-6" aria-labelledby="sources-heading">
+      {
+        topicLinks.length > 0 && (
+          <section class="mt-12 border-t border-line pt-6" aria-labelledby="mentioned-heading">
+            <h2 id="mentioned-heading" class="gx-sources-title">Mentioned in this article</h2>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {topicLinks.map(({ entity, slug }) => (
+                <li>
+                  <a href={`/topic/${slug}`} class="gx-topic">{entity}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section class="mt-8 border-t border-line pt-6" aria-labelledby="sources-heading">
         <h2 id="sources-heading" class="gx-sources-title">Sources</h2>
         <ol class="gx-sources mt-2 list-decimal pl-6 text-ink-muted">
           {
@@ -186,6 +209,10 @@ const shareCrops = shareHero
 
       <div class="mt-8 border-t border-line pt-6">
         <ShareLinks url={pageUrl} title={title} />
+      </div>
+
+      <div class="mt-8">
+        <AuthorBox />
       </div>
     </article>
     {
