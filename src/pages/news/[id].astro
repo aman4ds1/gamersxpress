@@ -80,52 +80,16 @@ const shareCrops = shareHero
           <li aria-current="page"><span>{title}</span></li>
         </ol>
       </nav>
-      {/* On phones the picture comes right after the headline (order-2), with the summary, byline and topics under it,
-          so the first screen shows the image; from md up the original order returns (summary and byline first). */}
+      {/* The picture comes right after the headline on every screen size, with the summary, byline and topics under it,
+          so the first view of an article is its headline and image (2026-12-17, owner's request). */}
       <header class="mt-5 flex flex-col gap-4">
         <div class="flex flex-col items-start gap-4">
           <span class="gx-chip" style={chipStyle(category)}>{categoryLabel}</span>
           <h1 class="gx-display text-[clamp(1.875rem,4.6vw,3.125rem)] leading-[1.06] font-bold text-ink text-balance">{title}</h1>
         </div>
-        <div class="order-3 flex flex-col items-start gap-4 md:order-2">
-        <p class="text-lg leading-relaxed text-ink-muted">{description}</p>
-        <p class="gx-meta gx-article-meta">
-          <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-            {
-              updatedDate && (
-                <>
-                  {' · Updated '}
-                  <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
-                </>
-              )
-            }
-          </span>
-          <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
-            <span>By <a href="/author/aman-verma" rel="author">Aman Verma</a> · <a href="/ai-disclosure">AI-assisted</a></span>
-          </span>
-          <span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-            {minutes} min read
-          </span>
-        </p>
-        {
-          topicLinks.length > 0 && (
-            <ul class="flex flex-wrap gap-2" aria-label="Topics">
-              {topicLinks.map(({ entity, slug }) => (
-                <li>
-                  <a href={`/topic/${slug}`} class="gx-topic">{entity}</a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        </div>
       {
         hero && (
-          <figure class="order-2 md:order-3 md:mt-4">
+          <figure>
             <div class="gx-heroframe">
               <img
                 src={hero.src}
@@ -162,6 +126,42 @@ const shareCrops = shareHero
           </figure>
         )
       }
+        <div class="flex flex-col items-start gap-4">
+        <p class="text-lg leading-relaxed text-ink-muted">{description}</p>
+        <p class="gx-meta gx-article-meta">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+            {
+              updatedDate && (
+                <>
+                  {' · Updated '}
+                  <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+                </>
+              )
+            }
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+            <span>By <a href="/author/aman-verma" rel="author">Aman Verma</a> · <a href="/ai-disclosure">AI-assisted</a></span>
+          </span>
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            {minutes} min read
+          </span>
+        </p>
+        {
+          topicLinks.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Topics">
+              {topicLinks.map(({ entity, slug }) => (
+                <li>
+                  <a href={`/topic/${slug}`} class="gx-topic">{entity}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        </div>
       </header>
 
       <AdSlot name="article-top" width={728} height={90} variant="article-top" />
