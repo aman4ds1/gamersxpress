@@ -347,7 +347,7 @@ def hero_failures(hero: Any, public_dir: str | Path | None = None, settings: dic
 
 #: A season, update or patch after a game's name: "Call of Duty: Modern Warfare 4 Season 1 Reloaded".
 _CONTENT_UPDATE_RE = re.compile(
-    r"\s+(?:Mid-Season|Season|Update|Patch|Battle Pass|TV|Television|Film|Movie|Anime|Adaptation)\b.*$",
+    r"\s+(?:Mid-Season|Season|Update|Patch|Battle Pass|Direct|TV|Television|Film|Movie|Anime|Adaptation)\b.*$",
     re.IGNORECASE,
 )
 

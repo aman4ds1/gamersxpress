@@ -143,8 +143,21 @@ art gaming sites credit as "Image: Nintendo".
 - **Only full size.** The 1280x720 thumbnail must exist and pass the normal checks (800 px minimum).
 - **Safe fetching.** Only YouTube's oEmbed record and its thumbnail host are contacted; the source
   pages themselves are the ones the pipeline already fetched. If anything is unsure, no picture.
-- **Order.** Steam art, then the official trailer image, then Wikimedia Commons, then the category
-  picture.
+- **Order.** Steam art, then the official trailer image, then Wikimedia Commons, then a searched
+  official trailer (below), then the category picture.
+
+### Searching for the trailer (owner-requested, 2026-12-18)
+
+When the source pages embed no usable trailer and Commons has no photo, the pipeline searches YouTube
+for "<game> trailer" (the YouTube Data API, `search.list`). The search only finds candidates: each
+result must still pass every rule above (a known publisher's channel, not an outlet; a title naming
+the game; a full-size thumbnail). At most 2 searches per story, each 100 of the free 10,000 daily
+quota units.
+
+It needs the `YOUTUBE_API_KEY` secret (a Google Cloud API key with only the YouTube Data API v3
+enabled). Without it the step is skipped and nothing else changes. The key is never written to logs.
+Backfill uses the same step, so `python -m pipeline.backfill --upgrade` with the key set looks again
+at articles that only have the category picture.
 
 ## Automatic Wikimedia Commons photos (hardware stories)
 

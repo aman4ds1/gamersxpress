@@ -502,7 +502,8 @@ def find_any_hero(
 ) -> dict | None:
     """A picture for the story: Steam key art when it is about a PC game, else the thumbnail of the
     publisher's own trailer embedded in a source (official.py), else a Wikimedia Commons photo of the
-    product (its category, then a search), else GamersXpress's own picture for the article's category.
+    product (its category, then a search), else the publisher's own trailer found by a YouTube search,
+    else GamersXpress's own picture for the article's category.
     Each photo step is strict and returns None when unsure."""
     hero = steam_stage.find_hero(title=title, entities=entities, slug=slug, public_dir=public_dir)
     if hero is None and videos:
@@ -513,6 +514,11 @@ def find_any_hero(
     if hero is None:
         hero = commons_stage.find_hero(
             title=title, entities=entities, slug=slug, public_dir=public_dir, category=category,
+        )
+    if hero is None:
+        # the sources embed no usable trailer: search YouTube for the publisher's own (skipped without a key)
+        hero = official_stage.search_hero(
+            title=title, entities=entities, slug=slug, public_dir=public_dir, outlets=outlets or [],
         )
     if hero is None:
         # no photo of the story: GamersXpress's own picture for its category, so every article has one

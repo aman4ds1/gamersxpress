@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import urllib.error
 import urllib.parse
@@ -42,7 +43,15 @@ OEMBED_URL = "https://www.youtube.com/oembed?format=json&url="
 WATCH_URL = "https://www.youtube.com/watch?v={id}"
 #: The full-size thumbnail (1280x720). The smaller ones are under the 800 px minimum.
 THUMBNAIL_URL = "https://i.ytimg.com/vi/{id}/maxresdefault.jpg"
-_ALLOWED_PREFIXES = ("https://www.youtube.com/oembed?", "https://i.ytimg.com/vi/")
+#: YouTube Data API search, used only when the source pages give no usable trailer (owner-requested, 2026-12-18).
+SEARCH_URL = "https://www.googleapis.com/youtube/v3/search?"
+#: The environment variable holding the YouTube Data API key; without it the search is skipped.
+API_KEY_ENV = "YOUTUBE_API_KEY"
+#: Each search costs 100 of the free 10,000 daily quota units, so at most this many per story.
+MAX_SEARCHES = 2
+#: Results asked for per search.
+SEARCH_RESULTS = 5
+_ALLOWED_PREFIXES = ("https://www.youtube.com/oembed?", "https://i.ytimg.com/vi/", SEARCH_URL)
 
 #: A YouTube video id in a page: an embed, a watch link, a short link or a Shorts link.
 YOUTUBE_ID_RE = re.compile(
@@ -81,19 +90,44 @@ class _NoRedirects(urllib.request.HTTPRedirectHandler):
 def default_fetch(url: str, *, timeout: int = TIMEOUT_SECONDS) -> tuple[int, str, bytes]:
     """GET ``url`` (YouTube oEmbed and thumbnail hosts only) and return ``(status, content type, body)``."""
     if not allowed_url(url):
-        raise OfficialError(f"refusing to fetch {url!r}: not a YouTube oEmbed or thumbnail link")
+        raise OfficialError(f"refusing to fetch {redact(url)!r}: not a YouTube oEmbed, thumbnail or search link")
     opener = urllib.request.build_opener(_NoRedirects())
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with opener.open(request, timeout=timeout) as response:
             body = response.read(MAX_FETCH_BYTES + 1)
             if len(body) > MAX_FETCH_BYTES:
-                raise OfficialError(f"{url} is larger than {MAX_FETCH_BYTES} bytes")
+                raise OfficialError(f"{redact(url)} is larger than {MAX_FETCH_BYTES} bytes")
             return response.status, response.headers.get("Content-Type", ""), body
     except urllib.error.HTTPError as error:
         return error.code, "", b""
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise OfficialError(f"could not reach YouTube: {error}") from error
+
+
+def redact(url: object) -> str:
+    """``url`` with any API key hidden, for messages and logs."""
+    return re.sub(r"([?&]key=)[^&]*", r"\1***", str(url))
+
+
+def search_videos(phrase: str, fetch: Fetch, key: str, limit: int = SEARCH_RESULTS) -> list[str]:
+    """The ids of YouTube's top videos for "<phrase> trailer", most relevant first; [] when the search fails."""
+    query = urllib.parse.urlencode(
+        {"part": "id", "type": "video", "maxResults": limit, "q": f"{phrase} trailer", "key": key}
+    )
+    status, _type, body = fetch(SEARCH_URL + query)
+    if status != 200:
+        raise OfficialError(f"YouTube search for {phrase!r} answered {status}")
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise OfficialError("YouTube search did not return JSON") from error
+    ids: list[str] = []
+    for item in (data.get("items") if isinstance(data, dict) else None) or []:
+        video = ((item or {}).get("id") or {}).get("videoId") if isinstance(item, dict) else None
+        if isinstance(video, str) and re.fullmatch(r"[A-Za-z0-9_-]{11}", video) and video not in ids:
+            ids.append(video)
+    return ids
 
 
 def normalize(text: object) -> list[str]:
@@ -218,4 +252,51 @@ def find_hero(
     return None
 
 
-__all__ = ["LICENSE", "find_hero", "youtube_ids", "is_official_channel", "names_game"]
+def search_hero(
+    *,
+    title: str,
+    entities: list[str] | None,
+    slug: str,
+    public_dir: str | Path,
+    outlets: Iterable[object] = (),
+    fetch: Fetch | None = None,
+    key: str | None = None,
+    official: list[list[str]] | None = None,
+    image_settings: dict | None = None,
+    trace: Callable[[str], None] | None = None,
+) -> dict | None:
+    """The publisher's own trailer thumbnail, found by searching YouTube when the sources embed none, or None.
+
+    The search only finds candidates: each video must still pass every check of ``find_hero`` (a known
+    publisher's channel, a title naming the game, a full-size thumbnail). Skipped without an API key.
+    """
+    say = images_stage.guarded_trace(trace or logger.info, logger)
+    key = key if key is not None else os.environ.get(API_KEY_ENV, "").strip()
+    if not key:
+        say(f"official: no {API_KEY_ENV}, so no YouTube search")
+        return None
+    fetch = fetch or default_fetch
+    phrases = commons_stage.product_phrases(title, entities, MAX_SEARCHES)
+    if not phrases:
+        say(f"official: no game name in the headline {title!r} to search for")
+        return None
+    try:
+        for phrase in phrases[:MAX_SEARCHES]:
+            videos = search_videos(phrase, fetch, key)
+            say(f"official: YouTube search for {phrase!r} trailer: {len(videos)} video(s)")
+            if not videos:
+                continue
+            hero = find_hero(
+                title=title, entities=entities, slug=slug, public_dir=public_dir, videos=videos, outlets=outlets,
+                fetch=fetch, official=official, image_settings=image_settings, trace=trace,
+            )
+            if hero is not None:
+                return hero
+    except OfficialError as error:
+        images_stage.guarded_trace(trace or logger.warning, logger)(f"official: {error}")
+    except Exception:  # a picture must never stop a story from publishing
+        logger.exception("official: unexpected error in the YouTube search")
+    return None
+
+
+__all__ = ["LICENSE", "find_hero", "search_hero", "youtube_ids", "is_official_channel", "names_game"]
