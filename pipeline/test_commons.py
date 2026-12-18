@@ -1062,3 +1062,40 @@ def test_the_search_settings_come_from_config(tmp_path):
 )
 def test_and_the_game_titles_are_searched_whole(title, expected):
     assert commons.product_phrases(title, ["Kirby", "World Beyond", "Princess Kaguya"], 3) == expected
+
+
+def test_a_busy_commons_is_asked_again(monkeypatch):
+    # 2026-12-15: "Search is currently too busy" cost the GTA 6 story its photo.
+    pauses = []
+    monkeypatch.setattr(commons, "_sleep", pauses.append)
+    busy = json.dumps({"error": {"code": "cirrussearch-too-busy-error", "info": "busy"}}).encode()
+    answers = [(200, "application/json", busy), (503, "", b""), (200, "application/json", b'{"query": {}}')]
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return answers[len(calls) - 1]
+
+    assert commons._api(fetch, action="query") == {"query": {}}
+    assert len(calls) == 3 and pauses == list(commons.BUSY_PAUSES)
+
+
+def test_commons_still_busy_after_the_retries_is_an_error(monkeypatch):
+    monkeypatch.setattr(commons, "_sleep", lambda _s: None)
+    busy = json.dumps({"error": {"code": "maxlag", "info": "lag"}}).encode()
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return 200, "application/json", busy
+
+    with pytest.raises(commons.CommonsError):
+        commons._api(fetch, action="query")
+    assert len(calls) == len(commons.BUSY_PAUSES) + 1
+
+
+def test_other_commons_errors_are_not_retried(monkeypatch):
+    monkeypatch.setattr(commons, "_sleep", lambda _s: pytest.fail("should not wait"))
+    bad = json.dumps({"error": {"code": "badvalue", "info": "nope"}}).encode()
+    with pytest.raises(commons.CommonsError):
+        commons._api(lambda url: (200, "application/json", bad), action="query")

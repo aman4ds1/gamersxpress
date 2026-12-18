@@ -27,11 +27,12 @@ image: /covers/compulsion-games-announces-south-of-midnight-tv-adaptation.webp
 imageAlt: GamersXpress cover image for "Compulsion Games announces South of Midnight TV adaptation" with the Gaming News label.
 hero:
   src: /images/compulsion-games-announces-south-of-midnight-tv-adaptation.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: A screenshot of South of Midnight from its Steam store page
+  credit: Compulsion Games
+  license: Steam store
+  sourceUrl: https://store.steampowered.com/app/1934570/
+  width: 1600
+  height: 900
 ---
 ## What happened
 

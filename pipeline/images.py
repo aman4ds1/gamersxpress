@@ -346,14 +346,18 @@ def hero_failures(hero: Any, public_dir: str | Path | None = None, settings: dic
 
 
 #: A season, update or patch after a game's name: "Call of Duty: Modern Warfare 4 Season 1 Reloaded".
-_CONTENT_UPDATE_RE = re.compile(r"\s+(?:Mid-Season|Season|Update|Patch|Battle Pass)\b.*$", re.IGNORECASE)
+_CONTENT_UPDATE_RE = re.compile(
+    r"\s+(?:Mid-Season|Season|Update|Patch|Battle Pass|TV|Television|Film|Movie|Anime|Adaptation)\b.*$",
+    re.IGNORECASE,
+)
 
 
 def base_game_name(phrase: object) -> str:
-    """The game a season or update phrase belongs to ("Call of Duty: Modern Warfare 4"), or "".
+    """The game a season, update or screen-adaptation phrase belongs to ("Call of Duty: Modern Warfare 4"), or "".
 
     Steam and Commons have the game, never "<game> Season 1 Reloaded" (2026-12-02: the
-    Modern Warfare 4 season story found no picture). Only a name of two or more words is
+    Modern Warfare 4 season story found no picture) or "<game> TV" (2026-12-09: the South of
+    Midnight TV adaptation story found no picture). Only a name of two or more words is
     returned, so a bare word is never searched on its own.
     """
     text = str(phrase or "").strip()

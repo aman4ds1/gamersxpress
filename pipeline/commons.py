@@ -36,6 +36,7 @@ import json
 import logging
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -379,9 +380,34 @@ def rank(info: dict, phrase: str) -> tuple:
 # --- talking to Commons ----------------------------------------------------------------------------
 
 
+#: Commons errors that mean "busy, ask again shortly" (2026-12-15: a busy search cost the GTA 6 story its photo).
+BUSY_ERRORS = frozenset({"cirrussearch-too-busy-error", "maxlag", "ratelimited"})
+#: Seconds to wait before each retry of a busy answer; one try more than there are pauses.
+BUSY_PAUSES = (2.0, 5.0)
+#: Replaced in tests so they do not wait.
+_sleep = time.sleep
+
+
+def _busy(status: int, body: bytes) -> bool:
+    if status in (429, 503):
+        return True
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    error = data.get("error") if isinstance(data, dict) else None
+    return isinstance(error, dict) and error.get("code") in BUSY_ERRORS
+
+
 def _api(fetch: Fetch, **params: Any) -> dict:
     query = urllib.parse.urlencode({**params, "format": "json", "formatversion": "2"})
     status, _type, body = fetch(API_URL + query)
+    for pause in BUSY_PAUSES:
+        if not _busy(status, body):
+            break
+        logger.info("commons: busy (status %s), asking again in %.0fs", status, pause)
+        _sleep(pause)
+        status, _type, body = fetch(API_URL + query)
     if status != 200:
         raise CommonsError(f"Commons answered {status}")
     try:

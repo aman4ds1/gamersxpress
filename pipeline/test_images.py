@@ -637,3 +637,15 @@ def test_a_thin_or_small_hero_gets_no_crops(tmp_path):
     assert images.write_crops(_picture(tmp_path / "banner.webp", (1600, 517))) == []
     assert images.write_crops(_picture(tmp_path / "small.webp", (1088, 612))) == []
     assert not list(tmp_path.glob("*-1x1.webp"))
+
+
+def test_a_screen_adaptation_story_also_searches_the_games_own_name():
+    # 2026-12-09: "South of Midnight TV" found nothing on Steam, though the game is there.
+    import steam
+
+    title = "Compulsion Games announces South of Midnight TV adaptation"
+    assert "South of Midnight" in steam.search_terms(title, ["South of Midnight TV"], 3)
+    assert images.base_game_name("South of Midnight TV") == "South of Midnight"
+    assert images.base_game_name("The Last of Us Television series") == "The Last of Us"
+    assert images.base_game_name("Xbox Series X") == ""  # "Series" is not a screen word
+    assert images.base_game_name("MLB The Show 26") == ""
