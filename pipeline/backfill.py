@@ -159,7 +159,25 @@ def _write(path: Path, text: str, hero: dict[str, Any], source: Path, destinatio
         else:
             destination.write_bytes(previous)
         return str(error)
+    _refresh_crops(destination)
     return None
+
+
+def _refresh_crops(hero_path: Path) -> None:
+    """Rewrite the Discover crops for the new picture, as publishing does, and drop old ones it has no use for.
+
+    2026-12-18: an --upgrade replaced South of Midnight's picture but left its 16:9, 4:3 and 1:1 crops showing the
+    old category picture, and the structured data lists those crops.
+    """
+    try:
+        written = set(images_stage.write_crops(hero_path))
+    except Exception:  # a crop must never stop a picture from being used
+        written = set()
+        images_stage.safe_print(f"{hero_path.stem}: could not write its crops")
+    for suffix, _w, _h in images_stage.DISCOVER_CROPS:
+        stale = images_stage.crop_path(hero_path, suffix)
+        if stale not in written:
+            stale.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:

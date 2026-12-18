@@ -21,11 +21,12 @@ image: /covers/xbox-lifts-gta-6-suspensions-tied-to-profane-achievement.webp
 imageAlt: GamersXpress cover image for "Xbox lifts GTA 6 suspensions tied to profane achievement" with the Gaming News label.
 hero:
   src: /images/xbox-lifts-gta-6-suspensions-tied-to-profane-achievement.webp
-  alt: GamersXpress illustration for Gaming News coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: Lucia and Jason in key art for Grand Theft Auto VI from Rockstar's trailer
+  credit: Rockstar Games
+  license: Official promotional image
+  sourceUrl: https://www.youtube.com/watch?v=QdBZY2fkU-0
+  width: 1280
+  height: 720
 ---
 ## What happened
 

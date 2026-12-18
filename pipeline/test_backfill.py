@@ -300,3 +300,39 @@ def test_the_real_site_defaults_point_at_the_projects_own_folders():
     assert backfill.ARTICLES_DIR == ROOT / "src" / "content" / "articles"
     assert backfill.PUBLIC_DIR == ROOT / "public"
     assert (REAL_PUBLIC / "images" / "default-gaming-news.webp").is_file()
+
+
+# --- the Discover crops follow the new picture -------------------------------------------------------------------------
+
+def test_an_upgrade_rewrites_the_crops_from_the_new_picture(site):
+    # 2026-12-18: South of Midnight's crops kept showing the old category picture after an upgrade.
+    articles, public = site
+    slug = "south-of-midnight-tv"
+    write(articles, slug, article(title="South of Midnight TV adaptation", hero=hero_for(slug, license="Own work", credit="GamersXpress")))
+    old = Image.new("RGB", (1200, 675), (20, 30, 40))
+    old.save(public / "images" / f"{slug}.webp", "WEBP")
+    images.write_crops(public / "images" / f"{slug}.webp")
+    _lines, say = quiet()
+    backfill.backfill(articles_dir=articles, public_dir=public, apply=True, upgrade=True, finder=steam_finder(), say=say)
+    for suffix, _w, _h in images.DISCOVER_CROPS:
+        with Image.open(public / "images" / f"{slug}-{suffix}.webp") as crop:
+            red, _g, _b = crop.convert("RGB").getpixel((crop.width // 2, crop.height // 2))
+        assert red > 150, suffix  # the new red picture, not the old dark one
+
+
+def test_old_crops_go_when_the_new_picture_is_too_small_for_them(site):
+    articles, public = site
+    slug = "small-picture"
+    write(articles, slug, article(hero=hero_for(slug, license="Own work", credit="GamersXpress")))
+    Image.new("RGB", (1200, 675), (20, 30, 40)).save(public / "images" / f"{slug}.webp", "WEBP")
+    images.write_crops(public / "images" / f"{slug}.webp")
+
+    def small(*, title, entities, slug, public_dir, category=None):
+        destination = Path(public_dir) / "images" / f"{slug}.webp"
+        Image.new("RGB", (1000, 563), (200, 10, 10)).save(destination, "WEBP")
+        return {"hero": {**hero_for(slug), "width": 1000, "height": 563}, "path": destination, "name": "game"}
+
+    _lines, say = quiet()
+    results = backfill.backfill(articles_dir=articles, public_dir=public, apply=True, upgrade=True, finder=small, say=say)
+    assert results[0]["action"] == "replace"
+    assert not list((public / "images").glob(f"{slug}-*.webp"))

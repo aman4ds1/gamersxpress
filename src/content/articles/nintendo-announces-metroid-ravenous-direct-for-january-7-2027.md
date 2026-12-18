@@ -22,11 +22,12 @@ image: /covers/nintendo-announces-metroid-ravenous-direct-for-january-7-2027.web
 imageAlt: GamersXpress cover image for "Nintendo announces Metroid Ravenous Direct for January 7, 2027" with the Nintendo label.
 hero:
   src: /images/nintendo-announces-metroid-ravenous-direct-for-january-7-2027.webp
-  alt: GamersXpress illustration for Nintendo coverage
-  credit: GamersXpress
-  license: Own work
-  width: 1200
-  height: 675
+  alt: Samus Aran in key art for Metroid Ravenous from Nintendo's Direct trailer
+  credit: Nintendo of America
+  license: Official promotional image
+  sourceUrl: https://www.youtube.com/watch?v=ku-vSTDNsT8
+  width: 1280
+  height: 720
 ---
 ## What happened
 
