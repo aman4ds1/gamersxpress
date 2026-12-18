@@ -1055,8 +1055,13 @@ _DATE_DAY = r"\d{1,2}"
 _DATE_ORDINAL = r"(?:st|nd|rd|th)?"
 _DATE_WITHIN_YEAR = r"(?:[, ]\s*(\d{4}))?"
 
+#: The words joining the two days of a range: "17 to 28", "17 through 28". A bare "and" counts only after
+#: "between" ("between November 17 and 28"), so "November 17 and 28 teams" stays a date and a number.
+#: 2026-12-18: "between November 17 and 28" read "28" as a bare number and rejected a correct article.
+_RANGE_TO = r"(?:to|through|thru|until|till)"
+_RANGE_BETWEEN = r"(?:between\s+)"
 _DATE_RANGE_DMY_RE = re.compile(
-    rf"(?<![\w.]){_WEEKDAY_PREFIX}({_DATE_DAY}){_DATE_ORDINAL}\s+to\s+({_DATE_DAY})"
+    rf"(?<![\w.]){_WEEKDAY_PREFIX}({_DATE_DAY}){_DATE_ORDINAL}\s+{_RANGE_TO}\s+({_DATE_DAY})"
     rf"{_DATE_ORDINAL}\s+({_MONTHS})(?![\w])",
     re.I,
 )
@@ -1067,7 +1072,17 @@ _DATE_RANGE_MDY_RE = re.compile(
 )
 _DATE_RANGE_MDY_TO_RE = re.compile(
     rf"(?<![\w.]){_WEEKDAY_PREFIX}({_MONTHS})\s+({_DATE_DAY}){_DATE_ORDINAL}"
-    rf"\s+to\s+({_DATE_DAY}){_DATE_ORDINAL}(?![\w])",
+    rf"\s+{_RANGE_TO}\s+({_DATE_DAY}){_DATE_ORDINAL}(?![\w])",
+    re.I,
+)
+_DATE_RANGE_MDY_BETWEEN_RE = re.compile(
+    rf"(?<![\w.]){_RANGE_BETWEEN}{_WEEKDAY_PREFIX}({_MONTHS})\s+({_DATE_DAY}){_DATE_ORDINAL}"
+    rf"\s+and\s+({_DATE_DAY}){_DATE_ORDINAL}(?![\w])",
+    re.I,
+)
+_DATE_RANGE_DMY_BETWEEN_RE = re.compile(
+    rf"(?<![\w.]){_RANGE_BETWEEN}{_WEEKDAY_PREFIX}({_DATE_DAY}){_DATE_ORDINAL}\s+and\s+({_DATE_DAY})"
+    rf"{_DATE_ORDINAL}\s+({_MONTHS})(?![\w])",
     re.I,
 )
 _DATE_MDY_RE = re.compile(
@@ -1230,6 +1245,8 @@ _STEPS: list[tuple[re.Pattern, Callable[[re.Match], str | list[tuple[str, str]]]
     (_RESOLUTION_RE, _resolution),
     (_BROAD_RESOLUTION_RE, _broad_resolution),
     (_SPEC_RE, _spec),
+    (_DATE_RANGE_DMY_BETWEEN_RE, _date_range_dmy),
+    (_DATE_RANGE_MDY_BETWEEN_RE, _date_range_mdy),
     (_DATE_RANGE_DMY_RE, _date_range_dmy),
     (_DATE_RANGE_MDY_RE, _date_range_mdy),
     (_DATE_RANGE_MDY_TO_RE, _date_range_mdy),

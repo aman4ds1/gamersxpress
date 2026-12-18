@@ -2618,3 +2618,20 @@ def test_truncated_first_verifier_then_malformed_reply_is_still_verifier_output_
         report_dir=tmp_path, verify_config=config(),
     )
     assert report.failure_reason == "verifier_output_invalid"
+
+
+def test_a_between_and_date_range_is_two_dates():
+    # 2026-12-18: "between November 17 and 28" read "28" as a bare number and rejected a correct
+    # article whose facts said "from November 17 to 28".
+    def tokens(text):
+        return [value["token"] for value in verify_module._extract_from_line(text, "")]
+
+    assert tokens("the first three run between November 17 and 28.") == ["D:11-17", "D:11-28"]
+    assert tokens("between 17 and 28 November") == ["D:11-17", "D:11-28"]
+    assert tokens("from November 17 through 28") == ["D:11-17", "D:11-28"]
+    # without "between", "and" joins a date and a separate number
+    assert tokens("November 17 and 28 teams joined") == ["D:11-17", "28"]
+    config = verify_module.load_verify_config()
+    facts = {"claims": [{"claim": "BLAST has split the Major into four phases, with the first three running from November 17 to 28.", "value": ""}]}
+    article = "---\ntitle: x\n---\nThe Major is divided into four phases, and the first three run between November 17 and 28.\n"
+    assert verify_module.code_check(article, facts, config)["unmatched"] == []
