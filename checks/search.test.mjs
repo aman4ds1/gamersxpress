@@ -14,13 +14,13 @@ const script = popup.slice(popup.indexOf('<script>'));
 const markup = popup.slice(0, popup.indexOf('<script>'));
 
 test('Home is the first link in the main nav and is current only on the home page', () => {
-  assert.match(header, /const navItems = \[\s*\{ label: 'Home', href: '\/' \},\s*\{ label: 'PC'/);
+  assert.match(header, /const navItems = \[\s*\{ label: 'Home', href: '\/', icon: 'home' \},\s*\{ label: 'PC'/);
   assert.match(header, /const path = Astro\.url\.pathname\.replace\(\/\\\/\+\$\/, ''\) \|\| '\/';/);
   assert.match(header, /aria-current=\{path === item\.href \? 'page' : undefined\}/);
 });
 
 test('the search icon is a button that opens the popup, not a link to another page', () => {
-  assert.match(header, /<button type="button" class="gx-iconbtn" id="search-open" aria-label="Search" aria-haspopup="dialog" aria-expanded="false" aria-controls="gx-sp"/);
+  assert.match(header, /<button type="button" class="gx-iconbtn gx-searchbtn" id="search-open" aria-label="Search" aria-haspopup="dialog" aria-expanded="false" aria-controls="gx-sp"/);
   const outsideNoscript = header.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
   assert.doesNotMatch(outsideNoscript, /href="\/search"/);
 });
@@ -28,7 +28,7 @@ test('the search icon is a button that opens the popup, not a link to another pa
 test('without JavaScript the search page is still one click away', () => {
   const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(header)[1];
   assert.match(noscript, /#search-open \{ display: none; \}/);
-  assert.match(noscript, /<a href="\/search" class="gx-iconbtn" aria-label="Search">/);
+  assert.match(noscript, /<a href="\/search" class="gx-iconbtn gx-searchbtn" aria-label="Search">/);
   assert.ok(existsSync(join(ROOT, 'src/pages/search.astro')));
 });
 
@@ -42,8 +42,8 @@ test('the popup is rendered after the header, outside it and outside the indexed
 });
 
 test('the popup markup is an accessible combobox with a listbox and a polite status line', () => {
-  assert.match(markup, /<div class="gx-sp" id="gx-sp" role="dialog" aria-label="Search articles" hidden>/);
-  assert.match(markup, /<div class="gx-sp-backdrop" id="gx-sp-backdrop" hidden><\/div>/);
+  // a native <dialog>: the browser gives it the dialog role, a backdrop, focus trapping and Escape
+  assert.match(markup, /<dialog class="gx-sp" id="gx-sp" aria-label="Search articles">/);
   for (const attribute of ['type="search"', 'role="combobox"', 'aria-expanded="false"', 'aria-controls="gx-sp-list"', 'aria-autocomplete="list"', 'autocomplete="off"']) {
     assert.ok(markup.includes(attribute), attribute);
   }
@@ -52,25 +52,26 @@ test('the popup markup is an accessible combobox with a listbox and a polite sta
   assert.match(markup, /<button type="button" class="gx-sp-close" id="gx-sp-close" aria-label="Close search">/);
 });
 
-test('the popup sits above the header and the page, and the backdrop between them', () => {
-  const z = (selector) => Number(new RegExp(`${selector.replace(/[.[\]]/g, '\\$&')} \\{[^}]*z-index: (\\d+)`).exec(css)?.[1]);
-  const gx = read('src/styles/gx.css');
-  const bar = Number(/\.gx-bar \{[^}]*z-index: (\d+)/.exec(gx)[1]);
-  assert.ok(bar < z('.gx-sp-backdrop') && z('.gx-sp-backdrop') < z('.gx-sp'), `${bar} < ${z('.gx-sp-backdrop')} < ${z('.gx-sp')}`);
+test('the popup is a modal dialog above everything, with the page dimmed behind it', () => {
+  // showModal() puts it in the browser's top layer (above the sticky header without a z-index) and makes the page inert
+  assert.match(script, /panel\.showModal\(\);/);
+  assert.doesNotMatch(script, /panel\.show\(\)|panel\.hidden/);
+  assert.match(css, /\.gx-sp::backdrop \{ background: rgba\(/);
   assert.match(css, /\.gx-sp \{ position: fixed;/);
-  assert.match(css, /\.gx-sp-backdrop \{ position: fixed; inset: 0;/);
-  assert.match(css, /\.gx-sp-backdrop\[hidden\], \.gx-sp\[hidden\] \{ display: none; \}/);
+  assert.match(css, /\.gx-sp\[open\] \{ display: flex; \}/);
 });
 
 test('the input is 16px so phones do not zoom in, and the styles load nothing from outside', () => {
-  assert.match(css, /\.gx-sp-input \{[^}]*font-size: 16px;/);
+  assert.match(css, /\.gx-sp-input \{[^}]*font-size: (16px|1rem);/);
+  // 1rem is 16px only while nothing changes the root font size
+  assert.doesNotMatch(read('src/styles/global.css'), /(^|\n)\s*(html|:root)\s*\{[^}]*font-size/);
   assert.doesNotMatch(css, /https?:\/\/|@import|url\(/);
   assert.match(read('src/styles/global.css'), /@import "\.\/searchpopup\.css";/);
 });
 
 test('motion is skipped for visitors who prefer less, and nothing is printed', () => {
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{ \.gx-sp:not\(\[hidden\]\) \{ animation: gx-sp-in/);
-  assert.match(css, /@media print \{ \.gx-sp, \.gx-sp-backdrop \{ display: none; \} \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{ \.gx-sp\[open\] \{ animation: gx-sp-in/);
+  assert.match(css, /@media print \{ \.gx-sp \{ display: none; \} \}/);
 });
 
 test('the search index is only loaded the first time the popup opens', () => {
@@ -118,16 +119,16 @@ test('a slow answer never overwrites a newer one', () => {
   assert.equal((script.match(/if \(mine !== token\) return;/g) || []).length, 2);
   assert.equal((script.match(/found === null \|\| mine !== token/g) || []).length, 2);
   assert.match(script, /if \(found === null \|\| mine !== token\) return; \/\/ a newer search replaced this one/);
-  // closing also cancels a search in flight, before the panel is hidden
-  const close = /const close = [\s\S]*?\n    \};/.exec(script)[0];
-  assert.ok(close.indexOf('token += 1;') > -1 && close.indexOf('token += 1;') < close.indexOf('panel.hidden = true;'));
+  // closing, however it happens (Esc included), also cancels a search in flight
+  assert.match(script, /panel\.addEventListener\('close', \(\) => \{\s*token \+= 1;/);
 });
 
 test('keyboard: arrows move, Enter opens, Escape closes, / and Ctrl/Cmd+K open (but not while typing)', () => {
   assert.match(script, /event\.key === 'ArrowDown' \|\| event\.key === 'ArrowUp'/);
   assert.match(script, /\(active \+ step \+ hits\.length\) % hits\.length/);
   assert.match(script, /event\.key === 'Enter'[\s\S]*?window\.location\.assign\(target\.url\)/);
-  assert.match(script, /event\.key === 'Escape' && isOpen\(\)/);
+  // Escape is the dialog's own: the browser closes it and fires 'close'
+  assert.match(script, /const isOpen = \(\) => panel\.open;/);
   assert.match(script, /\(event\.key === 'k' \|\| event\.key === 'K'\) && \(event\.ctrlKey \|\| event\.metaKey\)/);
   assert.match(script, /event\.key === '\/' && !event\.ctrlKey && !event\.metaKey && !event\.altKey && !typing/);
   assert.match(script, /closest\?\.\('input, textarea, select, \[contenteditable="true"\]'\)/);
@@ -145,8 +146,10 @@ test('the popup opens right under the search button, lined up with its right edg
 
 test('focus goes into the box on opening and back to the button on Escape, and the state is announced', () => {
   assert.match(script, /opener\.setAttribute\('aria-expanded', 'true'\);\s*document\.dispatchEvent\(new CustomEvent\('gx-overlay', \{ detail: 'search' \}\)\);\s*input\.focus\(\);\s*input\.select\(\);/);
-  assert.match(script, /opener\.setAttribute\('aria-expanded', 'false'\);\s*if \(returnFocus\) opener\.focus\(\);/);
-  assert.match(script, /backdrop\.addEventListener\('pointerdown', \(\) => close\(false\)\);/);
+  // on close the browser returns focus to where it was (the button); the script only updates the button's state
+  assert.match(script, /panel\.addEventListener\('close', \(\) => \{[^}]*opener\.setAttribute\('aria-expanded', 'false'\);/);
+  // a press on the dimmed page outside the dialog's box closes it
+  assert.match(script, /panel\.addEventListener\('pointerdown', \(event\) => \{[\s\S]*?if \(outside\) close\(\);/);
   assert.match(script, /input\.setAttribute\('aria-activedescendant', `gx-sp-opt-\$\{index\}`\)/);
 });
 

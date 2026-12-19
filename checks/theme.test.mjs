@@ -17,7 +17,7 @@ test('the header has search, the light/dark switch and the burger; no background
   for (const gone of ['scene-toggle', 'data-scene-toggle', 'rss.xml']) assert.ok(!header.includes(gone), gone);
   assert.match(header, /<button type="button" class="gx-iconbtn gx-theme" id="theme-toggle" aria-label="Switch theme">/);
   const ids = [...header.slice(header.indexOf('<div class="gx-actions'), header.indexOf('</header>')).matchAll(/<button[^>]*\sid="([^"]+)"/g)].map(([, id]) => id);
-  assert.deepEqual(ids, ['search-open', 'theme-toggle', 'menu-toggle']);
+  assert.deepEqual(ids, ['theme-toggle', 'search-open', 'menu-toggle']);   // the 2026-12-13 bar: theme, search, burger
 });
 
 test('the switch flips between light and dark, saves the choice, and labels what it will do next', () => {
@@ -31,14 +31,17 @@ test('the switch flips between light and dark, saves the choice, and labels what
 test('the switch wipes the page with a circle, and falls back to a plain change when motion is reduced', () => {
   assert.match(header, /if \(!document\.startViewTransition \|\| calm\.matches\) \{\s*apply\(next\);\s*return;/);
   assert.match(header, /document\.startViewTransition\(\(\) => apply\(next\)\)/);
-  assert.match(gx, /::view-transition-old\(root\), ::view-transition-new\(root\) \{ animation: none;/);
+  // the browser's own cross-fade is off while the script's circle plays
+  assert.match(header, /document\.documentElement\.classList\.add\('gx-switching'\);/);
+  assert.match(header, /transition\.finished\.finally\(\(\) => document\.documentElement\.classList\.remove\('gx-switching'\)\);/);
+  assert.match(gx, /:root\.gx-switching::view-transition-old\(root\), :root\.gx-switching::view-transition-new\(root\) \{ animation: none;/);
 });
 
 test('every page starts dark; only a visitor who picked light gets light, before the first paint', () => {
   assert.match(layout, /<html lang="en" data-theme="dark" /);
-  assert.match(layout, /if \(localStorage\.getItem\('gx-theme'\) === 'light'\) document\.documentElement\.dataset\.theme = 'light';/);
+  assert.match(layout, /if \(localStorage\.getItem\('gx-theme'\) === 'light'\) \{\s*document\.documentElement\.dataset\.theme = 'light';/);
   assert.ok(layout.indexOf("getItem('gx-theme')") < layout.indexOf('<Scenes'));
-  assert.match(layout, /<meta name="theme-color" content="#0b0c10" \/>/);
+  assert.match(layout, /<meta name="theme-color" content="#0b0c10" id="gx-theme-color" \/>/);
 });
 
 test('the theme switch icon shows the mode it will change to', () => {
@@ -69,12 +72,15 @@ test('the solid panel is for article pages only, so the animation never runs beh
   assert.match(layout, /class:list=\{\["flex-1", \{ "gx-reading": reading \}\]\}/);
   assert.equal((read('src/pages/index.astro').match(/\breading\b/g) || []).length, 0, 'home page has no panel');
   const panel = /\nmain\.gx-reading \{([^}]*)\}/.exec(gx)[1];
-  // the panel's look comes from theme tokens: frosted glass in light, the 70% surface in both dark modes
-  assert.match(panel, /background: var\(--panel-bg\);/);
-  assert.match(panel, /backdrop-filter: var\(--panel-blur\);/);
-  assert.equal((global.match(/--panel-bg: color-mix\(in srgb, var\(--surface\) 70%, transparent\);/g) || []).length, 2);
-  assert.equal((global.match(/--panel-blur: blur\(14px\) saturate\(115%\);/g) || []).length, 2);
-  assert.match(global, /:root \{[^}]*--panel-bg: [^;]+;/);
+  // frosted glass (owner, 2026-12-13): its tint, blur and edge are set for light, dark and the device's dark setting
+  assert.match(panel, /background:\s*linear-gradient\([^;]*var\(--frost-top\), var\(--frost-bottom\)\);/);
+  assert.match(panel, /backdrop-filter: var\(--frost-blur\);/);
+  for (const scope of ['\nmain.gx-reading {', ":root[data-theme='dark'] main.gx-reading {", ":root:not([data-theme='light']) main.gx-reading {"]) {
+    const at = gx.indexOf(scope);
+    assert.ok(at > -1, scope);
+    const rule = gx.slice(at, gx.indexOf('}', at));
+    for (const token of ['--frost-top', '--frost-bottom', '--frost-blur', '--frost-edge']) assert.ok(rule.includes(token), `${scope} ${token}`);
+  }
   assert.match(panel, /width: min\(1040px, calc\(100% - 24px\)\);/);
   assert.match(panel, /z-index: 1;/);
   assert.match(gx, /@media print \{ main\.gx-reading \{ border: 0; box-shadow: none; \} \}/);

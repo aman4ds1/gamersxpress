@@ -34,9 +34,15 @@ function fontFaces() {
     url: /url\(([^)]+)\)/.exec(body)?.[1],
     format: /format\('([^']+)'\)/.exec(body)?.[1],
     range: /unicode-range:\s*([^;]+);/.exec(body)?.[1]?.trim(),
+    local: /src:\s*local\(/.test(body),
     body,
   }));
 }
+
+// The self-hosted web fonts. The other faces are metric-matched fallbacks built from local system fonts (Chrome's
+// Modern Web Guidance, 2026-12-10): they download nothing and only stop the text jumping when the web font swaps in.
+const webFaces = () => fontFaces().filter((f) => !f.local);
+const fallbackFaces = () => fontFaces().filter((f) => f.local);
 
 test('no page, style or script asks a font service for anything', () => {
   for (const file of [...sourceFiles('src'), ...sourceFiles('public')]) {
@@ -47,7 +53,7 @@ test('no page, style or script asks a font service for anything', () => {
 });
 
 test('fonts.css declares exactly the expected families and weights, in Latin and Latin Extended', () => {
-  const faces = fontFaces();
+  const faces = webFaces();
   const declared = faces.map((f) => `${f.family}|${f.weight}|${/-(latin-ext|latin)-\d+-normal\.woff2/.exec(f.url)?.[1]}`).sort();
   const expected = Object.entries(EXPECTED)
     .flatMap(([family, { weights }]) => weights.flatMap((weight) => SUBSETS.map((subset) => `${family}|${weight}|${subset}`)))
@@ -56,7 +62,7 @@ test('fonts.css declares exactly the expected families and weights, in Latin and
 });
 
 test('every font face is self-hosted woff2 with swap and its own unicode range', () => {
-  for (const face of fontFaces()) {
+  for (const face of webFaces()) {
     assert.match(face.url, /^\/fonts\/[a-z0-9-]+-normal\.woff2$/, face.url);
     assert.equal(face.format, 'woff2');
     assert.equal(face.display, 'swap');
@@ -79,7 +85,7 @@ test('the Latin and Latin Extended files of one weight cover different character
 });
 
 test('every declared font file exists, is a real woff2 and is small', () => {
-  for (const face of fontFaces()) {
+  for (const face of webFaces()) {
     const path = join(ROOT, 'public', face.url);
     assert.ok(existsSync(path), `${face.url} is missing`);
     const fd = openSync(path, 'r');
@@ -92,9 +98,26 @@ test('every declared font file exists, is a real woff2 and is small', () => {
 });
 
 test('no font file sits in public/fonts without being declared', () => {
-  const declared = new Set(fontFaces().map((f) => f.url.replace('/fonts/', '')));
+  const declared = new Set(webFaces().map((f) => f.url.replace('/fonts/', '')));
   const files = readdirSync(join(ROOT, 'public/fonts')).filter((name) => name.endsWith('.woff2'));
   assert.deepEqual(files.sort(), [...declared].sort());
+});
+
+test('the fallback faces only use fonts already on the device, are size-matched, and follow their web font', () => {
+  const faces = fallbackFaces();
+  assert.deepEqual(faces.map((f) => f.family).sort(), ['Chakra Petch Fallback', 'Inter Fallback']);
+  const styles = sourceFiles('src/styles').filter((f) => f.endsWith('.css')).map(read).join('\n');
+  for (const face of faces) {
+    assert.doesNotMatch(face.body, /url\(/, `${face.family} must not download anything`);
+    assert.match(face.body, /size-adjust: [\d.]+%;/, `${face.family} needs size-adjust`);
+    assert.match(face.body, /ascent-override: [\d.]+%;/, `${face.family} needs ascent-override`);
+    const base = face.family.replace(/ Fallback$/, '');
+    assert.ok(EXPECTED[base], `${face.family} falls back for a site font`);
+    // in every stack it comes straight after its web font, so it is used only while that font loads
+    const stacks = [...styles.matchAll(new RegExp(`"${face.family}"`, 'g'))];
+    assert.ok(stacks.length > 0, `${face.family} is used`);
+    assert.equal((styles.match(new RegExp(`"${base}", "${face.family}"`, 'g')) || []).length, stacks.length, `${face.family} follows "${base}"`);
+  }
 });
 
 test('every font family the styles use has a face', () => {
