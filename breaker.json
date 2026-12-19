@@ -1,0 +1,11 @@
+{
+  "consecutive_failures": 0,
+  "last_failure_date": "2026-12-19",
+  "open": false,
+  "recent_failures": [
+    "rejected: verification failed (article_rejected): rgg-studio-boss-says-it-would-be-fine-if-like-a-dragon-s-growing-female-fanbase-disappeared",
+    "rejected: verification failed (article_rejected): halo-is-finally-getting-a-movie-and-fallout-s-producers-are-making-a-warcraft-tv-series-as-xbox-expands-its-skydance-deal",
+    "rejected: publish gates failed: xbox-and-skydance-announce-halo-movie-and-warcraft-tv-series"
+  ],
+  "consecutive_rejections": 6
+}
