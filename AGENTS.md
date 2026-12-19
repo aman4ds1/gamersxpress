@@ -20,6 +20,8 @@
 - Keep changes small: one task per session, no unrelated refactors.
 - Do not add dependencies without saying why. Prefer built-in Astro features.
 - SEO is generated in code (layout, JSON-LD, sitemap). Never let a model write HTML meta tags directly.
+  - Keep these Discover invariants: robots `max-image-preview:large` on indexable pages; JSON-LD `NewsArticle` (with `datePublished`, `dateModified`, `author`, `image`), `BreadcrumbList`, and `Person` for the named author; cover images at least 1200 px wide; internal links obey `data/link-blocklist.json` and never point to empty categories. After a build, run `npm run check:seo` and confirm these by hand (skill: `gx-discover-check`); `check:seo` does not cover all of them.
+- Pipeline work: use the `gx-article-pipeline` skill. Test Python changes with `python -m pytest -q` and `python -m pipeline.run --dry-run` before anything goes live.
 - Tools under /tools run entirely in the browser. No server calls.
 - Never state rumors as fact in article-generation prompts; sources are always cited.
 - For any Astro config, content collection, routing, or integration question, look it up in the Astro docs via the MCP before writing code. Don't rely on memory for Astro APIs.
