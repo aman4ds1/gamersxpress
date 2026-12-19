@@ -1295,12 +1295,19 @@ def run(
             and not verify_report.unmatched_numbers
         ):
             trimmed, removed = write_stage.delete_flagged_sentences(draft, list(verify_report.unsupported))
-            # A deletion that leaves the body under the publish gate's word floor can only
-            # fail at the gates, so skip it (and its extra verifier call) and fail here,
-            # naming the real cause.
-            min_words = int(gates_stage.load_content_limits()["min_words"])
+            # A deletion that leaves the body under the publish gate's word floor goes ahead
+            # when the lengthen pass is on: the trimmed draft is verified, and the floor is
+            # then the gates' only complaint, so the lengthen pass can add unused facts back
+            # (owner, 2026-12-19). With it off such a deletion can only fail at the gates,
+            # so skip it (and its extra verifier call) and fail here, naming the real cause.
+            min_words = int(gates_config["min_words"])  # the floor the gates will apply (this run's config)
             trimmed_words = gates_stage._count_words(write_stage._body_of_article(trimmed)) if removed else 0
-            if removed and trimmed_words < min_words:
+            if removed and trimmed_words < min_words and lengthen_short:
+                logger.info(
+                    "deleting %d sentence(s) leaves %d words (min %d); the lengthen pass may add unused facts",
+                    len(removed), trimmed_words, min_words,
+                )
+            elif removed and trimmed_words < min_words:
                 logger.info(
                     "verify still rejected %d clause(s); deleting %d sentence(s) would leave %d words "
                     "(min %d), so the draft is not trimmed",

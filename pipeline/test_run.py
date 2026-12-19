@@ -2382,19 +2382,89 @@ def test_the_deletion_can_be_switched_off(tmp_path):
     assert result.status == "failed" and len(calls) == 2
 
 
-def test_a_deletion_that_would_leave_too_few_words_is_skipped(tmp_path, monkeypatch):
+def _config_with_safety(tmp_path, **safety):
+    config = yaml.safe_load((Path(run_module.__file__).resolve().parent / "config.yaml").read_text(encoding="utf-8"))
+    config["safety"].update(safety)
+    path = tmp_path / "config-safety.yaml"
+    path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+    return str(path)
+
+
+def test_a_deletion_that_would_leave_too_few_words_is_skipped_when_the_lengthen_pass_is_off(tmp_path, monkeypatch):
     # GTA 6 on Samsung TVs, 2026-12-11: five sentences deleted in code took a 264-word draft
-    # to 163, which could only fail the 200-word gate. The deletion is skipped instead.
+    # to 163, which could only fail the 200-word gate. With no lengthen pass to add facts
+    # back, the deletion is skipped instead.
     calls = []
     verify, target = _rejecting_verify(calls)
     real_limits = run_module.gates_stage.load_content_limits
     monkeypatch.setattr(run_module.gates_stage, "load_content_limits",
                         lambda *a, **k: {**real_limits(*a, **k), "min_words": 100000})
-    result = run_once(tmp_path, dry_run=True, scenario="pass", verify_fn=verify, repair_fn=_unchanged_repair)
+    result = run_once(tmp_path, dry_run=True, scenario="pass", verify_fn=verify, repair_fn=_unchanged_repair,
+                      config_path=_config_with_safety(tmp_path, lengthen_short_drafts=False))
     assert result.status == "failed"
     assert len(calls) == 2, "no verifier call is spent on a deletion the gates would refuse"
     failures = " ".join(map(str, result.report.get("failures") or []))
     assert "would leave" in failures and "(min 100000)" in failures
+
+
+def _floor_just_above_the_trimmed_draft(monkeypatch, calls):
+    """A verifier that rejects the draft's last sentence, and a word floor 10 words above
+    what deleting it leaves: the Marathon case, 2026-12-17 (one rejected sentence, 193 words
+    after deleting it, unused facts still on the sheet)."""
+    verify, target = _rejecting_verify(calls)
+    # The dry-run writer's draft is the sample body; the floor is set from it before the run,
+    # because the gates read their limits once, at the start.
+    sample = dryrun.sample_body()
+    trimmed, removed = write_module.delete_flagged_sentences(sample, [_last_body_sentence(sample)])
+    assert removed, "the sample draft's last sentence can be deleted"
+    floor = {"min_words": write_module.body_words(trimmed) + 10}
+    real_limits = run_module.gates_stage.load_content_limits
+    monkeypatch.setattr(run_module.gates_stage, "load_content_limits",
+                        lambda *a, **k: {**real_limits(*a, **k), "min_words": floor["min_words"]})
+
+    def verify_on_the_sample(article, *args, **kwargs):
+        if not calls:
+            assert _last_body_sentence(article) == _last_body_sentence(sample), "the draft is the dry-run sample"
+        return verify(article, *args, **kwargs)
+
+    return verify_on_the_sample, target, floor
+
+
+def test_a_deletion_below_the_floor_is_lengthened_with_unused_facts_reverified_and_published(tmp_path, monkeypatch):
+    calls, seen = [], []
+    verify, target, floor = _floor_just_above_the_trimmed_draft(monkeypatch, calls)
+
+    def lengthen(draft, facts, *, words, min_words, **kwargs):
+        seen.append((words, min_words))
+        assert target["sentence"] not in draft, "the lengthen pass works on the trimmed draft"
+        return providers.Generation("writer", "mock", "m", "google",
+                                    draft.rstrip() + "\n\n" + dryrun._prose_filler(min_words - words + 12, offset=5000) + "\n")
+
+    result = run_once(tmp_path, dry_run=True, scenario="pass", verify_fn=verify, repair_fn=_unchanged_repair,
+                      lengthen_fn=lengthen)
+    assert result.status == "completed", result.report.get("failures")
+    # delete -> verify -> gates (short) -> lengthen -> verify -> gates
+    assert len(calls) == 4, "the draft, the writer's repair, the trimmed draft, the lengthened draft"
+    assert len(seen) == 1 and seen[0][1] == floor["min_words"] and seen[0][0] < floor["min_words"]
+    published = (tmp_path / "state" / "articles" / f"{dryrun.SAMPLE_SLUG}.md").read_text(encoding="utf-8")
+    assert target["sentence"] not in published
+    assert write_module.body_words(published) >= floor["min_words"], "the floor stays a hard gate"
+    assert _breaker(tmp_path)["consecutive_rejections"] == 0
+
+
+def test_a_deletion_below_the_floor_with_no_unused_facts_left_is_still_rejected(tmp_path, monkeypatch):
+    calls = []
+    verify, target, floor = _floor_just_above_the_trimmed_draft(monkeypatch, calls)
+
+    def nothing_to_add(draft, facts, **kwargs):  # the prompt says: no unused fact left, output it unchanged
+        return providers.Generation("writer", "mock", "m", "google", draft)
+
+    result = run_once(tmp_path, dry_run=True, scenario="pass", verify_fn=verify, repair_fn=_unchanged_repair,
+                      lengthen_fn=nothing_to_add)
+    assert result.status == "failed" and result.report["failure_kind"] == "rejection"
+    failures = " ".join(map(str, result.report.get("failures") or []))
+    assert f"(min {floor['min_words']})" in failures, "it fails on the word floor, never published short"
+    assert not (tmp_path / "state" / "articles" / f"{dryrun.SAMPLE_SLUG}.md").exists()
 
 
 # --- a verified draft short of the word floor gets one lengthen pass ----------------------

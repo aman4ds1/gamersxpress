@@ -732,8 +732,9 @@ content_limits:
   max_title: 65
   min_description: 70
   max_description: 160
-  # Minimum body word count. NOTE: docs/PLAN.md section 9 still says 300 words;
-  # the owner lowered the gate to 200 in this task, so the value here is 200.
+  # Minimum body word count, a hard publish gate (PLAN.md section 9; the owner
+  # lowered it from 300 to 200). A draft short of it gets one lengthen pass
+  # (safety.lengthen_short_drafts) before it is rejected.
   min_words: 200
   # Minimum number of distinct source URLs a story must have to be eligible
   # (score stage) and to be publishable (gates). A cluster with fewer is never
@@ -1252,6 +1253,9 @@ safety:
   # was itself rejected), those sentences are deleted in code and the draft is verified
   # once more. A deletion adds no claim; the lead is never deleted and no more than a
   # third of the body may go. Costs one extra verifier call on a draft that needs it.
+  # A deletion that leaves the body under content_limits.min_words goes ahead only when
+  # lengthen_short_drafts is on, so the lengthen pass can add unused facts back
+  # (owner-approved 2026-12-19); with it off, such a deletion is refused.
   delete_unsupported: true
   # When a verified draft's only gate failure is the body word floor
   # (content_limits.min_words), one writer call (prompts/writer-lengthen.md) may add
