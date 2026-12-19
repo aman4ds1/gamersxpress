@@ -88,7 +88,10 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
   };
   button?.addEventListener('click', () => {
     const next = current() === 'dark' ? 'light' : 'dark';
-    if (!document.startViewTransition || calm.matches) {
+    // No circle for visitors who prefer less motion, or who chose "Pause animations" in the footer (read at the click,
+    // so a change made on this page counts): the theme just changes.
+    const paused = document.documentElement.dataset.motion === 'paused';
+    if (!document.startViewTransition || calm.matches || paused) {
       apply(next);
       return;
     }

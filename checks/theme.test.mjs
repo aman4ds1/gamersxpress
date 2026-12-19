@@ -29,12 +29,22 @@ test('the switch flips between light and dark, saves the choice, and labels what
 });
 
 test('the switch wipes the page with a circle, and falls back to a plain change when motion is reduced', () => {
-  assert.match(header, /if \(!document\.startViewTransition \|\| calm\.matches\) \{\s*apply\(next\);\s*return;/);
+  assert.match(header, /if \(!document\.startViewTransition \|\| calm\.matches \|\| paused\) \{\s*apply\(next\);\s*return;/);
   assert.match(header, /document\.startViewTransition\(\(\) => apply\(next\)\)/);
   // the browser's own cross-fade is off while the script's circle plays
   assert.match(header, /document\.documentElement\.classList\.add\('gx-switching'\);/);
   assert.match(header, /transition\.finished\.finally\(\(\) => document\.documentElement\.classList\.remove\('gx-switching'\)\);/);
   assert.match(gx, /:root\.gx-switching::view-transition-old\(root\), :root\.gx-switching::view-transition-new\(root\) \{ animation: none;/);
+});
+
+test('"Pause animations" in the footer also turns the circle off, checked at the moment of the click', () => {
+  const click = header.slice(header.indexOf("button?.addEventListener('click'"), header.indexOf('document.startViewTransition(() => apply(next))'));
+  // read inside the click handler, not once at load, so pausing on the same page takes effect
+  assert.match(click, /const paused = document\.documentElement\.dataset\.motion === 'paused';/);
+  assert.ok(click.indexOf('const paused') < click.indexOf('calm.matches || paused'));
+  // the footer switch and the pre-paint script use the same attribute and value
+  assert.match(read('src/components/Footer.astro'), /root\.dataset\.motion = 'paused';/);
+  assert.match(layout, /localStorage\.getItem\('gx-motion'\) === 'paused'\) document\.documentElement\.dataset\.motion = 'paused';/);
 });
 
 test('every page starts dark; only a visitor who picked light gets light, before the first paint', () => {
