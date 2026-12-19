@@ -17,3 +17,8 @@ drafts/
 data/facts/
 data/reports/
 data/failed.json
+
+# Local benchmark archive of GitHub Actions run data (77 MB; its MANIFEST says "not committed")
+pipeline/fixtures/benchmark/
+# Saved test-run output
+pytest_*.txt
