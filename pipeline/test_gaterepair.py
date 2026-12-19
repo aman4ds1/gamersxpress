@@ -244,3 +244,49 @@ def test_sentences_past_the_opener_limit_are_sent_for_rewrite():
         "Embark said raids built for the mode are a sizable undertaking for the team."
     ]
     assert "Embark said." in requests[0]["reason"] and "keep every fact" in requests[0]["reason"]
+
+
+# Template headings (owner, 2026-12-17): "What happened" and the like are dropped, the text under them kept.
+
+TEMPLATE_DRAFT = (
+    "---\ntitle: Example\n---\n\n"
+    "## What happened\n\nLead one.\n\nLead two.\n\n"
+    "## Why gamers should care\n\nPlayer fact.\n\n### Pricing\n\n- **US:** $39.99\n\n"
+    "## Robot Masters\n\nBoss fact.\n"
+)
+
+
+def test_template_headings_are_dropped_and_their_text_kept_in_order():
+    cleaned, dropped = gaterepair.drop_template_headings(TEMPLATE_DRAFT)
+    assert dropped == ["What happened", "Why gamers should care"]
+    assert "What happened" not in cleaned and "Why gamers should care" not in cleaned
+    body = cleaned.split("---\n", 2)[2]
+    assert body.index("Lead one.") < body.index("Lead two.") < body.index("Player fact.") < body.index("Boss fact.")
+    assert body.startswith("\nLead one.")
+
+
+def test_a_subheading_under_a_dropped_heading_moves_up_so_levels_never_skip():
+    cleaned, _ = gaterepair.drop_template_headings(TEMPLATE_DRAFT)
+    assert "\n## Pricing\n" in cleaned and "### Pricing" not in cleaned
+
+
+def test_specific_headings_and_front_matter_stay_untouched():
+    cleaned, _ = gaterepair.drop_template_headings(TEMPLATE_DRAFT)
+    assert cleaned.startswith("---\ntitle: Example\n---\n")
+    assert "\n## Robot Masters\n\nBoss fact.\n" in cleaned
+
+
+@pytest.mark.parametrize("heading", ["Context and comparison", "Why it matters", "Background:", "CONCLUSION"])
+def test_other_template_labels_are_dropped(heading):
+    _, dropped = gaterepair.drop_template_headings(f"## Release date\n\nA.\n\n## {heading}\n\nB.\n")
+    assert dropped == [heading]
+
+
+def test_a_draft_without_template_headings_is_returned_unchanged():
+    draft = "---\ntitle: X\n---\n\nLead.\n\n## Editions and pricing\n\nMore.\n"
+    assert gaterepair.drop_template_headings(draft) == (draft, [])
+
+
+def test_headings_inside_a_code_fence_are_left_alone():
+    draft = "Lead.\n\n```\n## What happened\n```\n"
+    assert gaterepair.drop_template_headings(draft) == (draft, [])

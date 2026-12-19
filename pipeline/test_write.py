@@ -40,7 +40,9 @@ def test_default_template_exists_and_has_placeholder():
     "required",
     [
         "title:", "description:", "pubDate:", "category:", "tags:", "entities:", "sources:",
-        "## What happened", "## Why gamers should care", "## Context and comparison",
+        # Owner, 2026-12-17: no template headings; the parts and the heading rule are named instead.
+        "The core news", "What changes for players", "Context (optional)",
+        "Headings are optional and must name their content",
     ],
 )
 def test_default_template_names_each_required_field_and_section(required):
@@ -141,7 +143,7 @@ def test_writer_template_requires_a_date_for_limited_time_offers():
 
 def test_writer_template_omits_empty_sections_and_filler():
     template = write_module.load_template()
-    assert "Sections earn their place" in template
+    assert "Parts earn their place" in template
     assert "no other details are confirmed" in template
 
 

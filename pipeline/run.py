@@ -718,7 +718,16 @@ def run(
     lengthen_fn = lengthen_fn or write_stage.lengthen
     verify_fn = verify_fn or verify_stage.verify
     seo_fn = seo_fn or seo_stage.generate_seo
-    link_fn = link_fn or link_stage.add_links
+    base_link_fn = link_fn or link_stage.add_links
+
+    def link_fn(article: str, index: dict, **kwargs: Any) -> Any:
+        """Template headings ("What happened", "Context and comparison") are dropped before linking, so the gates and
+        the published page see the story as one flowing text (gaterepair.drop_template_headings; owner, 2026-12-17)."""
+        article, dropped = gaterepair_stage.drop_template_headings(article)
+        if dropped:
+            logger.info("dropped template headings: %s", ", ".join(dropped))
+        return base_link_fn(article, index, **kwargs)
+
     cover_fn = cover_fn or cover_stage.generate_cover
     image_fn = image_fn or default_image_fn(dry_run)
     gates_fn = gates_fn or gates_stage.run_gates

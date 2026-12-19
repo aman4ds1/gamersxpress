@@ -206,3 +206,64 @@ def fold_draft(draft: str, *, min_sentences: int = 2, min_words: int = 40) -> tu
     head, body = (match.group(1), match.group(2)) if match else ("", draft or "")
     folded_body, folded = fold_thin_sections(body, min_sentences=min_sentences, min_words=min_words)
     return (head + folded_body if folded else draft), folded
+
+
+#: ``##`` headings that label a template slot instead of naming what follows. Big news sites put no such headings in
+#: a short story (2026-12-17 comparison of IGN, Eurogamer, GameSpot, VGC, The Verge), and on every one of our stories
+#: they read as machine-made. Compared lowercased, with trailing punctuation removed.
+TEMPLATE_HEADINGS = frozenset(
+    {
+        "what happened",
+        "why gamers should care",
+        "why it matters",
+        "why this matters",
+        "context and comparison",
+        "context",
+        "background",
+        "overview",
+        "summary",
+        "the details",
+        "details",
+        "key details",
+        "conclusion",
+        "final thoughts",
+        "bottom line",
+        "the bottom line",
+    }
+)
+_ANY_HEADING_RE = re.compile(r"^(\s{0,3})(#{2,6})(\s+.+?)\s*$")
+
+
+def drop_template_headings(draft: str) -> tuple[str, list[str]]:
+    """``(draft, dropped headings)``: every template ``##`` heading removed, its text kept in place.
+
+    The paragraphs under a dropped heading join the section (or the introduction) before it, in order; no sentence
+    is added, removed or changed. Subheadings inside a dropped section move up one level (``### Pricing`` becomes
+    ``## Pricing``) so heading levels never skip. Front matter and code fences are left alone.
+    """
+    match = _FRONT_MATTER_RE.match(draft or "")
+    head, body = (match.group(1), match.group(2)) if match else ("", draft or "")
+    out: list[str] = []
+    dropped: list[str] = []
+    in_fence = False
+    in_dropped = False
+    for line in body.splitlines():
+        if _FENCE_RE.match(line):
+            in_fence = not in_fence
+        heading = None if in_fence else _ANY_HEADING_RE.match(line)
+        if heading and len(heading.group(2)) == 2:
+            text = heading.group(3).strip()
+            if text.lower().rstrip(" .:!?") in TEMPLATE_HEADINGS:
+                dropped.append(text)
+                in_dropped = True
+                continue
+            in_dropped = False
+        elif heading and in_dropped:
+            line = f"{heading.group(1)}{heading.group(2)[1:]}{heading.group(3)}"
+        out.append(line)
+    if not dropped:
+        return draft, []
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip("\n")
+    lead = "\n" if body.startswith("\n") else ""
+    tail = "\n" if body.endswith("\n") else ""
+    return head + lead + cleaned + tail, dropped

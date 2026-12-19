@@ -2446,8 +2446,11 @@ def test_an_unmatched_number_is_not_deleted_away(tmp_path):
 
 def test_the_writer_prompt_makes_the_commentary_sections_optional():
     prompt = (Path(run_module.__file__).resolve().parent.parent / "prompts" / "writer.md").read_text(encoding="utf-8")
-    assert "`## Why gamers should care` (optional" in prompt
-    assert "never write a sentence to fill a section" in prompt
+    assert "What changes for players (optional, rule 22)" in prompt
+    assert "never write a sentence to fill a part" in prompt
+    # Owner, 2026-12-17: no template headings; the body opens with the lead paragraph.
+    assert "Start the body with the lead paragraph, not a heading." in prompt
+    assert "Never use a label that would fit any story" in prompt
 
 
 # --- an official page without readable text counts next to a source with text ----------
