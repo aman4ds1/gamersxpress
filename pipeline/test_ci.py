@@ -914,3 +914,48 @@ def test_cli_announce_sends_the_cover_then_the_social_drafts(repo, monkeypatch):
     assert len(photos) == 1 and photos[0][0].endswith(f"{SLUG}.webp")
     assert "Published" in photos[0][1] and "No social drafts" not in photos[0][1]
     assert len(texts) == 1 and "<pre>Sony shows the Prism Collection.</pre>" in texts[0]
+
+
+# --- hero crops travel with the hero -------------------------------------------------------
+
+CROP_FILES = [f"public/images/{SLUG}-{ratio}.webp" for ratio in ("16x9", "4x3", "1x1")]
+
+
+def add_crop_files(repo):
+    add_hero_file(repo)
+    for path in CROP_FILES:
+        (repo / path).write_bytes(b"RIFFcrop")
+
+
+def test_the_crop_names_match_the_ones_images_writes():
+    import images
+    assert ci.HERO_CROPS == tuple(suffix for suffix, _, _ in images.DISCOVER_CROPS)
+
+
+def test_a_published_article_commits_its_hero_crops(repo):
+    # Regression (2026-12-20): auto publishes pushed the hero but never its 16:9, 4:3 and 1:1 crops.
+    add_article(repo)
+    add_crop_files(repo)
+    info = ci.prepare_publish_commit(repo, AUTO_REPORT)
+    assert info["files"] == [ARTICLE, COVER, HERO_FILE, *CROP_FILES]
+    on_main = remote_git(repo, "ls-tree", "-r", "--name-only", "main").split()
+    assert all(path in on_main for path in CROP_FILES)
+
+
+def test_a_draft_branch_holds_the_hero_crops_too(repo):
+    add_article(repo)
+    add_crop_files(repo)
+    info = ci.prepare_draft_branch(repo, REPORT, run_id="123")
+    on_branch = remote_git(repo, "ls-tree", "-r", "--name-only", info["branch"]).split()
+    assert all(path in on_branch for path in CROP_FILES)
+
+
+def test_unpublishing_removes_the_hero_crops_as_well(repo):
+    add_article(repo)
+    add_crop_files(repo)
+    ci.prepare_publish_commit(repo, AUTO_REPORT)
+    sync_to_remote(repo)
+    info = ci.prepare_unpublish_commit(repo, SLUG)
+    assert info["files"] == [ARTICLE, COVER, HERO_FILE, *CROP_FILES]
+    on_main = remote_git(repo, "ls-tree", "-r", "--name-only", "main").split()
+    assert not any(path in on_main for path in CROP_FILES)

@@ -79,6 +79,9 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 ARTICLES_DIR = "src/content/articles"
 COVERS_DIR = "public/covers"
 IMAGES_DIR = "public/images"
+#: The Discover crops images.write_crops writes beside a hero (images.DISCOVER_CROPS; kept as plain names here
+#: because this module also runs in the Announce job, which has no Pillow). They travel with the hero.
+HERO_CROPS = ("16x9", "4x3", "1x1")
 #: Social post drafts (docs/PLAN.md stage 13), published with their article.
 SOCIAL_DIR = "data/social"
 #: How many times a publish retries when someone else pushed to main first.
@@ -275,10 +278,11 @@ def prepare_draft_branch(
     cover = f"public/covers/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
     social = f"{SOCIAL_DIR}/{slug}.json"
+    crops = [f"{IMAGES_DIR}/{slug}-{ratio}.webp" for ratio in HERO_CROPS]
     if not (repo / article).is_file():
         logger.warning("run completed but %s is missing: no draft branch", article)
         return None
-    files = [article] + [path for path in (cover, hero, social) if (repo / path).is_file()]
+    files = [article] + [path for path in (cover, hero, *crops, social) if (repo / path).is_file()]
     title = notify.article_title(repo / article) or slug
     branch = f"draft/{slug}-{run_id}"
 
@@ -362,10 +366,11 @@ def prepare_publish_commit(
     cover = f"{COVERS_DIR}/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
     social = f"{SOCIAL_DIR}/{slug}.json"
+    crops = [f"{IMAGES_DIR}/{slug}-{ratio}.webp" for ratio in HERO_CROPS]
     if not (repo / article).is_file():
         logger.warning("run completed but %s is missing: nothing to publish", article)
         return None
-    files = [article] + [path for path in (cover, hero, social) if (repo / path).is_file()]
+    files = [article] + [path for path in (cover, hero, *crops, social) if (repo / path).is_file()]
     title = notify.article_title(repo / article) or slug
 
     def build(parent: str) -> str:
@@ -399,6 +404,7 @@ def prepare_unpublish_commit(
     cover = f"{COVERS_DIR}/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
     social = f"{SOCIAL_DIR}/{slug}.json"
+    crops = [f"{IMAGES_DIR}/{slug}-{ratio}.webp" for ratio in HERO_CROPS]
     shown: dict[str, str] = {}
 
     def build(parent: str) -> str:
@@ -407,7 +413,7 @@ def prepare_unpublish_commit(
         text = _text(_git(repo, "show", f"{parent}:{article}"))
         match = re.search(r"^title:\s*(.+?)\s*$", text.split("\n---", 2)[0], re.MULTILINE)
         shown["title"] = match.group(1).strip().strip("\"'") if match else slug
-        files = [article] + [path for path in (cover, hero, social) if _tree_has(repo, parent, path)]
+        files = [article] + [path for path in (cover, hero, *crops, social) if _tree_has(repo, parent, path)]
         with tempfile.TemporaryDirectory() as scratch:
             env = _identity_env({"GIT_INDEX_FILE": str(Path(scratch) / "index")})
             _git(repo, "read-tree", parent, env=env)
