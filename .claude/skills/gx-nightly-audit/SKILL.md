@@ -1,11 +1,11 @@
 ---
 name: gx-nightly-audit
-description: Nightly copy audit of GamersXpress articles published in the last 24 hours — writing errors, unsupported claims, bad links and captions — fixed as wording-only edits in one pull request for the owner to review. Use when the scheduled audit runs, or when asked to audit recent or named articles.
+description: Nightly copy audit of GamersXpress articles published in the last 24 hours — writing errors, unsupported claims, bad links and captions — fixed as wording-only edits in one pull request, merged after a code guard and Site check pass. Use when the scheduled audit runs, or when asked to audit recent or named articles.
 ---
 
 # GamersXpress nightly audit
 
-You check what the pipeline published and fix wording problems a careful editor would catch. You do not rewrite articles and you never add a fact. Everything you change goes into one pull request; the owner reviews and merges it. Read `AGENTS.md` first; its rules win over this file.
+You check what the pipeline published and fix wording problems a careful editor would catch. You do not rewrite articles and you never add a fact. Everything you change goes into one pull request, which you merge yourself only after the checks in section 5 pass; the owner gets its body on Telegram as a receipt. Read `AGENTS.md` first; its rules win over this file.
 
 ## 1. Pick the articles
 
@@ -40,11 +40,22 @@ Read the whole file: front matter, body and the cited `sources`. For each proble
 
 ## 4. Report
 
-- **Something changed:** create branch `audit/<YYYY-MM-DD>` (the IST date), commit only the edited article files with the message `Audit: <YYYY-MM-DD>`, push the branch and open a pull request titled `Audit: <YYYY-MM-DD>`. Never push to `main` and never merge.
+- **Something changed:** create branch `audit/<YYYY-MM-DD>` (the IST date), commit only the edited article files with the message `Audit: <YYYY-MM-DD>`, push the branch and open a pull request titled `Audit: <YYYY-MM-DD>`. Never push to `main`; the pull request is the only way in.
 - The pull request body has three parts:
   1. **Fixed:** one line per change: article, the old text, the new text, and why (with the source URL for a claim fix).
   2. **For the owner:** problems found but not fixed (titles, unreadable sources, anything over the limits).
   3. **Checks:** the result of `npm run build`, `npm run check` and `npm run check:seo`.
+## 5. Merge (owner-approved 2026-12-20)
+
+Merge your own pull request only when every step below passes; otherwise leave it open, say why in a pull request comment, and stop. Never use `--admin`, never merge any other pull request, never push to `main`.
+
+1. **Guard:** on the audit branch, `git fetch origin main` and run `node checks/audit-guard.mjs origin/main`. It must print `audit-guard: OK`. It refuses any file outside `src/content/articles/`, an added, deleted or renamed file, a front-matter change other than `updatedDate`, `hero.alt` and `hero.credit`, a missing `updatedDate`, an added number, link or quotation, and a body under 200 words.
+2. **Your own rules:** confirm again that every change is wording-only under section 3 and adds no fact the guard cannot see (a name, a claim, a dropped hedge). If you are unsure about any change, do not merge.
+3. **Site check:** `gh pr checks <number> --watch --fail-fast` must end with every check passing. A failed or cancelled check means no merge.
+4. **Merge:** `gh pr merge <number> --squash --delete-branch --match-head-commit <the branch's HEAD sha>`. The repository has no auto-merge and no required checks, so `--auto` would merge at once: never use it.
+
+The merge sends the pull request body to the owner's Telegram (`.github/workflows/audit-notify.yml`), so it must stand on its own as the receipt.
+
 - **Only findings, no fixes:** open no pull request; put the "For the owner" list in your final message.
 - **Nothing found:** say so in one line. Open no pull request.
 

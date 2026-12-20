@@ -1,0 +1,54 @@
+name: Audit notify
+
+# When a nightly audit pull request ("Audit: <date>", .claude/skills/gx-nightly-audit) is merged into
+# main, send its body (what the audit fixed, what it left for the owner, the checks) to the owner's
+# Telegram. Reads only the pull request event; checks out nothing and runs no repository code.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.title, 'Audit:') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send the audit receipt to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request
+
+          token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+          if not token or not chat:
+              print("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set; nothing sent")
+              sys.exit(0)
+          head = f"{os.environ['PR_TITLE']} merged by {os.environ.get('MERGED_BY') or 'unknown'}\n{os.environ['PR_URL']}\n\n"
+          body = (os.environ.get("PR_BODY") or "(no description)").strip()
+          limit = 4000 - len(head)  # Telegram allows 4096 characters
+          if len(body) > limit:
+              body = body[: limit - 40].rstrip() + "\n\n... (cut; full text on the pull request)"
+          data = json.dumps({"chat_id": chat, "text": head + body, "disable_web_page_preview": True}).encode()
+          request = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=data, headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print(f"Telegram: HTTP {response.status}")
+          except urllib.error.HTTPError as error:
+              print(f"Telegram: HTTP {error.code}")
+              sys.exit(1)

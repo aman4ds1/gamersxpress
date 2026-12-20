@@ -179,6 +179,8 @@ After deploy: ping IndexNow (Bing, Yandex), resubmit the sitemap through the Sea
 - `publish.yml`: schedule about every 3 hours (schedules can be delayed). Runs the pipeline, commits, then builds and deploys itself with `npm run deploy`, authenticated with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets.
 - `announce.yml`: after every successful Deploy on `main`, sends each newly added article to the owner's Telegram (cover, live link, unpublish instructions, and the stage-13 social drafts for posting by hand). It never posts to X or Reddit.
 - `site-check.yml`: on every push to `main` and on pull requests. Build, checks, auto-revert on failure.
+- Nightly audit (owner-approved 2026-12-20): a cloud scheduled task at 11:30 PM IST runs the `gx-nightly-audit` skill on the day's articles and opens an `Audit: <date>` pull request with wording-only fixes. It merges that pull request itself only when `checks/audit-guard.mjs` passes (existing articles only; no front-matter change except `updatedDate`, `hero.alt`, `hero.credit`; no added number, link or quotation; body at least 200 words) and Site check passes on it; otherwise it leaves it open for the owner.
+- `audit-notify.yml`: when an `Audit:` pull request is merged into `main`, sends its body (what was fixed, what was left for the owner, the checks) to the owner's Telegram.
 - `weekly.yml`: pulls Search Console and PageSpeed data, writes a short report, updates `data/topic-performance.json`.
 
 ## 13. Hosting limits to respect
