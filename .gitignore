@@ -19,6 +19,9 @@ data/reports/
 data/failed.json
 
 # Local benchmark archive of GitHub Actions run data (77 MB; its MANIFEST says "not committed")
-pipeline/fixtures/benchmark/
+pipeline/fixtures/benchmark/*
+# ...except the archiver and its tests, which are code, not data.
+!pipeline/fixtures/benchmark/archive_run.py
+!pipeline/fixtures/benchmark/test_archive_run.py
 # Saved test-run output
 pytest_*.txt
