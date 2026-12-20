@@ -433,7 +433,7 @@ def remote_git(repo, *args):
 
 def sync_to_remote(repo):
     """Like a later runner's fresh checkout of main: drop the run's untracked files, then pull."""
-    git(repo, "clean", "-fdq", "src", "public")
+    git(repo, "clean", "-fdq", "src", "public", "data/social")
     git(repo, "pull", "-q", "origin", "main")
 
 
@@ -567,7 +567,8 @@ def test_announce_lists_the_article_a_publish_commit_added(repo):
     ci.prepare_publish_commit(repo, AUTO_REPORT)
     sync_to_remote(repo)
     assert ci.announce_new_articles(repo) == [
-        {"slug": SLUG, "title": "Sony shows the Prism Collection", "description": None}
+        {"slug": SLUG, "title": "Sony shows the Prism Collection", "description": None,
+         "cover": str(repo / COVER), "social": None}
     ]
 
 
@@ -848,3 +849,68 @@ def test_unpublishing_removes_the_hero_picture_as_well(repo):
     info = ci.prepare_unpublish_commit(repo, SLUG)
     assert info["files"] == [ARTICLE, COVER, HERO_FILE]
     assert HERO_FILE not in remote_git(repo, "ls-tree", "-r", "--name-only", "main").split()
+
+
+# --- social drafts (docs/PLAN.md stage 13) ----------------------------------------------
+
+SOCIAL_FILE = f"data/social/{SLUG}.json"
+SOCIAL_RECORD = {
+    "slug": SLUG,
+    "url": f"https://gamersxpress.com/news/{SLUG}/",
+    "x_post": "Sony shows the Prism Collection.",
+    "x_reply": f"What Sony showed:\nhttps://gamersxpress.com/news/{SLUG}/",
+    "reddit_title": "Sony shows the Prism Collection",
+    "reddit_body": f"- One\n- Two\n- Three\n\nFull story: https://gamersxpress.com/news/{SLUG}/",
+}
+
+
+def add_social_file(repo):
+    write_json(repo / SOCIAL_FILE, SOCIAL_RECORD)
+
+
+def test_a_published_article_commits_its_social_drafts_with_it(repo):
+    add_article(repo)
+    add_social_file(repo)
+    info = ci.prepare_publish_commit(repo, AUTO_REPORT)
+    assert info["files"] == [ARTICLE, COVER, SOCIAL_FILE]
+    assert SOCIAL_FILE in remote_git(repo, "ls-tree", "-r", "--name-only", "main").split()
+
+
+def test_a_draft_branch_holds_the_social_drafts_too(repo):
+    add_article(repo)
+    add_social_file(repo)
+    info = ci.prepare_draft_branch(repo, REPORT, run_id="123")
+    assert SOCIAL_FILE in remote_git(repo, "ls-tree", "-r", "--name-only", info["branch"]).split()
+
+
+def test_unpublishing_removes_the_social_drafts_as_well(repo):
+    add_article(repo)
+    add_social_file(repo)
+    ci.prepare_publish_commit(repo, AUTO_REPORT)
+    sync_to_remote(repo)
+    info = ci.prepare_unpublish_commit(repo, SLUG)
+    assert info["files"] == [ARTICLE, COVER, SOCIAL_FILE]
+    assert SOCIAL_FILE not in remote_git(repo, "ls-tree", "-r", "--name-only", "main").split()
+
+
+def test_announce_reads_the_social_drafts_the_commit_carries(repo):
+    add_article(repo)
+    add_social_file(repo)
+    ci.prepare_publish_commit(repo, AUTO_REPORT)
+    sync_to_remote(repo)
+    [article] = ci.announce_new_articles(repo)
+    assert article["social"]["x_post"] == "Sony shows the Prism Collection."
+
+
+def test_cli_announce_sends_the_cover_then_the_social_drafts(repo, monkeypatch):
+    photos, texts = [], []
+    monkeypatch.setattr(notify, "send_photo", lambda path, caption, **kw: photos.append((path, caption)) or True)
+    monkeypatch.setattr(notify, "send_telegram", lambda text, **kw: texts.append(text) or True)
+    add_article(repo)
+    add_social_file(repo)
+    ci.prepare_publish_commit(repo, AUTO_REPORT)
+    sync_to_remote(repo)
+    assert ci.main(["announce", "--repo", str(repo)]) == 0
+    assert len(photos) == 1 and photos[0][0].endswith(f"{SLUG}.webp")
+    assert "Published" in photos[0][1] and "No social drafts" not in photos[0][1]
+    assert len(texts) == 1 and "<pre>Sony shows the Prism Collection.</pre>" in texts[0]

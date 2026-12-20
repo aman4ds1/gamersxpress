@@ -396,3 +396,89 @@ def test_the_button_value_matches_the_telegram_worker():
     import pathlib
     worker = (pathlib.Path(__file__).resolve().parents[1] / "workers/telegram-topic/index.mjs").read_text(encoding="utf-8")
     assert f"RESET_CALLBACK = '{notify.RESET_BUTTON['inline_keyboard'][0][0]['callback_data']}'" in worker
+
+
+# --- the cover photo and the social drafts (docs/PLAN.md stage 13) -------------------
+
+
+def test_send_photo_uploads_the_cover_with_an_html_caption(tmp_path):
+    cover = tmp_path / "c.webp"
+    cover.write_bytes(b"RIFFcover")
+    calls = []
+    assert notify.send_photo(cover, "<b>Published</b>", token=TOKEN, chat_id="42", opener=make_opener(calls=calls))
+    [(request, _)] = calls
+    assert request.full_url.endswith("/sendPhoto")
+    assert request.headers["Content-type"].startswith("multipart/form-data; boundary=")
+    body = request.data
+    assert b'name="chat_id"\r\n\r\n42\r\n' in body and b'name="parse_mode"\r\n\r\nHTML\r\n' in body
+    assert b"<b>Published</b>" in body and b"Content-Type: image/webp\r\n\r\nRIFFcover\r\n" in body
+
+
+def test_send_photo_reports_failure_without_logging_the_token(tmp_path, caplog):
+    cover = tmp_path / "c.webp"
+    cover.write_bytes(b"RIFFcover")
+    error = urllib.error.HTTPError(f"https://api.telegram.org/bot{TOKEN}/sendPhoto", 400, "Bad", {}, None)
+    with caplog.at_level(logging.INFO):
+        assert not notify.send_photo(cover, "c", token=TOKEN, chat_id="42", opener=make_opener(error=error))
+    assert TOKEN not in caplog.text and "HTTP 400" in caplog.text
+
+
+def test_send_photo_skips_a_missing_cover_and_missing_credentials(tmp_path):
+    calls = []
+    assert not notify.send_photo(tmp_path / "none.webp", "c", token=TOKEN, chat_id="42", opener=make_opener(calls=calls))
+    assert not notify.send_photo(tmp_path / "none.webp", "c", token="", chat_id="", opener=make_opener(calls=calls))
+    assert calls == []
+
+
+def test_a_long_caption_is_cut_on_a_line_boundary(tmp_path):
+    cover = tmp_path / "c.webp"
+    cover.write_bytes(b"RIFF")
+    calls = []
+    caption = "\n".join(["<b>line</b>"] * 200)
+    notify.send_photo(cover, caption, token=TOKEN, chat_id="42", opener=make_opener(calls=calls))
+    sent = calls[0][0].data.split(b'name="caption"\r\n\r\n', 1)[1].split(b"\r\n--", 1)[0].decode()
+    assert len(sent) <= notify.MAX_CAPTION_CHARS and sent.endswith("<b>line</b>")
+
+
+SOCIAL_URL = "https://gamersxpress.com/news/new-post/"
+SOCIAL = {
+    "url": SOCIAL_URL,
+    "x_post": "Studio <X> announced a sequel & more.",
+    "x_reply": f"What the studio said:\n{SOCIAL_URL}",
+    "reddit_title": "Studio announces sequel",
+    "reddit_body": f"- One\n- Two\n- Three\n\nFull story: {SOCIAL_URL}",
+}
+
+
+def test_the_social_message_has_three_copyable_blocks_escaped():
+    message = notify.build_social_message({"slug": "new-post", "title": "New post", "social": SOCIAL})
+    assert message.count("<pre>") == 4
+    assert "<pre>Studio &lt;X&gt; announced a sequel &amp; more.</pre>" in message
+    assert f"<pre>What the studio said:\n{SOCIAL_URL}</pre>" in message
+    assert "X post" in message and "X first reply" in message and "Reddit" in message
+
+
+def test_social_drafts_that_point_anywhere_else_are_not_sent():
+    elsewhere = {**SOCIAL, "x_reply": "Read: https://evil.example/"}
+    assert notify.build_social_message({"slug": "new-post", "social": elsewhere}) is None
+    assert notify.build_social_message({"slug": "other-post", "social": SOCIAL}) is None
+    assert notify.build_social_message({"slug": "new-post", "social": None}) is None
+
+
+def test_announce_sends_the_photo_then_the_drafts(monkeypatch, tmp_path):
+    events = []
+    monkeypatch.setattr(notify, "send_photo", lambda path, caption, **kw: events.append(("photo", caption)) or True)
+    monkeypatch.setattr(notify, "send_telegram", lambda text, **kw: events.append(("text", text)) or True)
+    notify.announce_article({"slug": "new-post", "title": "New post", "cover": "c.webp", "social": SOCIAL})
+    assert [kind for kind, _ in events] == ["photo", "text"]
+    assert "Published" in events[0][1] and "<pre>" in events[1][1]
+
+
+def test_announce_falls_back_to_text_when_the_photo_is_refused_or_missing(monkeypatch):
+    events = []
+    monkeypatch.setattr(notify, "send_photo", lambda path, caption, **kw: events.append("photo") or False)
+    monkeypatch.setattr(notify, "send_telegram", lambda text, **kw: events.append(text) or True)
+    notify.announce_article({"slug": "new-post", "title": "New post", "cover": "c.webp", "social": None})
+    notify.announce_article({"slug": "new-post", "title": "New post", "cover": None, "social": None})
+    assert events[0] == "photo" and "Published" in events[1] and "No social drafts" in events[1]
+    assert len(events) == 3 and "Published" in events[2]

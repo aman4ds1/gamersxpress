@@ -2620,3 +2620,35 @@ def test_a_failed_or_refused_edit_keeps_the_draft():
 def test_the_editor_is_switched_on_in_config():
     config = yaml.safe_load((Path(run_module.__file__).parent / "config.yaml").read_text(encoding="utf-8"))
     assert config["editor"]["enabled"] is True
+
+
+# --- stage 13: social drafts ---------------------------------------------------------
+
+
+def test_a_publish_saves_social_drafts_beside_the_state(tmp_path, monkeypatch):
+    seen = {}
+
+    def make_drafts(article, *, slug, title, url, generate, now, **kwargs):
+        seen.update(slug=slug, url=url, has_body="---" in article)
+        return {"slug": slug, "url": url, "x_post": "p", "x_reply": f"r\n{url}", "reddit_title": title,
+                "reddit_body": f"- a\n\nFull story: {url}", "model": "claude-haiku-5-5", "family": "anthropic"}
+
+    monkeypatch.setattr(run_module.social_stage, "make_drafts", make_drafts)
+    result = run_once(tmp_path, dry_run=True, scenario="pass")
+    assert result.status == "completed"
+    assert result.report["social"] == {"made": True, "model": "claude-haiku-5-5", "family": "anthropic"}
+    assert seen["slug"] == dryrun.SAMPLE_SLUG and seen["has_body"]
+    assert seen["url"] == f"https://gamersxpress.com/news/{dryrun.SAMPLE_SLUG}/"
+    saved = tmp_path / "state" / "social" / f"{dryrun.SAMPLE_SLUG}.json"
+    assert json.loads(saved.read_text(encoding="utf-8"))["x_post"] == "p"
+
+
+def test_refused_social_drafts_never_fail_the_run(tmp_path, monkeypatch):
+    def make_drafts(*args, **kwargs):
+        raise run_module.social_stage.SocialError("x_post: number '2028' is not in the article")
+
+    monkeypatch.setattr(run_module.social_stage, "make_drafts", make_drafts)
+    result = run_once(tmp_path, dry_run=True, scenario="pass")
+    assert result.status == "completed" and result.exit_code == 0
+    assert result.report["social"]["made"] is False and "2028" in result.report["social"]["reason"]
+    assert not (tmp_path / "state" / "social").exists()

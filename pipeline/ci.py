@@ -53,6 +53,7 @@ if str(_PIPELINE_DIR) not in sys.path:
     sys.path.insert(0, str(_PIPELINE_DIR))
 
 import notify
+import social as social_stage
 
 PROJECT_ROOT = _PIPELINE_DIR.parent
 logger = logging.getLogger("gamersxpress.pipeline.ci")
@@ -78,6 +79,8 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 ARTICLES_DIR = "src/content/articles"
 COVERS_DIR = "public/covers"
 IMAGES_DIR = "public/images"
+#: Social post drafts (docs/PLAN.md stage 13), published with their article.
+SOCIAL_DIR = "data/social"
 #: How many times a publish retries when someone else pushed to main first.
 PUSH_ATTEMPTS = 3
 
@@ -271,10 +274,11 @@ def prepare_draft_branch(
     article = f"src/content/articles/{slug}.md"
     cover = f"public/covers/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
+    social = f"{SOCIAL_DIR}/{slug}.json"
     if not (repo / article).is_file():
         logger.warning("run completed but %s is missing: no draft branch", article)
         return None
-    files = [article] + [path for path in (cover, hero) if (repo / path).is_file()]
+    files = [article] + [path for path in (cover, hero, social) if (repo / path).is_file()]
     title = notify.article_title(repo / article) or slug
     branch = f"draft/{slug}-{run_id}"
 
@@ -357,10 +361,11 @@ def prepare_publish_commit(
     article = f"{ARTICLES_DIR}/{slug}.md"
     cover = f"{COVERS_DIR}/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
+    social = f"{SOCIAL_DIR}/{slug}.json"
     if not (repo / article).is_file():
         logger.warning("run completed but %s is missing: nothing to publish", article)
         return None
-    files = [article] + [path for path in (cover, hero) if (repo / path).is_file()]
+    files = [article] + [path for path in (cover, hero, social) if (repo / path).is_file()]
     title = notify.article_title(repo / article) or slug
 
     def build(parent: str) -> str:
@@ -393,6 +398,7 @@ def prepare_unpublish_commit(
     article = f"{ARTICLES_DIR}/{slug}.md"
     cover = f"{COVERS_DIR}/{slug}.webp"
     hero = f"{IMAGES_DIR}/{slug}.webp"
+    social = f"{SOCIAL_DIR}/{slug}.json"
     shown: dict[str, str] = {}
 
     def build(parent: str) -> str:
@@ -401,7 +407,7 @@ def prepare_unpublish_commit(
         text = _text(_git(repo, "show", f"{parent}:{article}"))
         match = re.search(r"^title:\s*(.+?)\s*$", text.split("\n---", 2)[0], re.MULTILINE)
         shown["title"] = match.group(1).strip().strip("\"'") if match else slug
-        files = [article] + [path for path in (cover, hero) if _tree_has(repo, parent, path)]
+        files = [article] + [path for path in (cover, hero, social) if _tree_has(repo, parent, path)]
         with tempfile.TemporaryDirectory() as scratch:
             env = _identity_env({"GIT_INDEX_FILE": str(Path(scratch) / "index")})
             _git(repo, "read-tree", parent, env=env)
@@ -434,10 +440,13 @@ def announce_new_articles(repo: Path, *, head: str = "HEAD") -> list[dict]:
         if path.suffix != ".md" or not SLUG_RE.match(path.stem):
             continue
         file = repo / name
+        cover = repo / COVERS_DIR / f"{path.stem}.webp"
         articles.append({
             "slug": path.stem,
             "title": notify.article_title(file) or path.stem,
             "description": notify.article_description(file),
+            "cover": str(cover) if cover.is_file() else None,
+            "social": social_stage.load(repo / SOCIAL_DIR / f"{path.stem}.json"),
         })
     return articles
 
@@ -544,13 +553,11 @@ def main(argv: list[str] | None = None) -> int:
                 _set_output("slug", info["slug"])
                 _set_output("title", info["title"])
         elif args.command == "announce":
-            message = notify.build_live_message(
-                announce_new_articles(repo, head=args.head), unpublish_url=args.unpublish_url
-            )
-            if message:
-                notify.send_telegram(message)
-            else:
+            articles = announce_new_articles(repo, head=args.head)
+            if not articles:
                 logger.info("no new article in this deploy: nothing to announce")
+            for article in articles:
+                notify.announce_article(article, unpublish_url=args.unpublish_url)
         elif args.command == "deploy-failed":
             notify.send_telegram(notify.build_deploy_failed_message(args.run_url))
         elif args.command == "unpublish":

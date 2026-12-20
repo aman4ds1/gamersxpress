@@ -304,6 +304,131 @@ def build_live_message(articles: list[dict], *, unpublish_url: str | None = None
     return "\n\n".join(blocks) if blocks else None
 
 
+#: Telegram allows 1024 characters in a photo caption.
+MAX_CAPTION_CHARS = 1000
+#: Most a cover upload may be (Telegram's own photo limit is 10 MB).
+MAX_PHOTO_BYTES = 9_000_000
+
+
+def send_photo(
+    photo_path: str | Path,
+    caption: str,
+    *,
+    token: str | None = None,
+    chat_id: str | None = None,
+    opener: Callable[..., Any] = urllib.request.urlopen,
+    timeout: float = 30.0,
+    api_base: str = TELEGRAM_API,
+) -> bool:
+    """Upload ``photo_path`` with an HTML ``caption`` (sendPhoto). Never raises.
+
+    Returns True only when Telegram accepted it, so the caller can fall back to a
+    text message. Logs only a status code or an exception class name, like
+    :func:`send_telegram`.
+    """
+    token = (token if token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
+    chat = str(chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    if not token or not chat:
+        logger.info("telegram is not configured: photo skipped")
+        return False
+    try:
+        data = Path(photo_path).read_bytes()
+    except OSError as exc:
+        logger.warning("cover could not be read: %s", type(exc).__name__)
+        return False
+    if not data or len(data) > MAX_PHOTO_BYTES:
+        logger.warning("cover is empty or too large for Telegram (%d bytes)", len(data))
+        return False
+    if len(caption) > MAX_CAPTION_CHARS:
+        head = caption[:MAX_CAPTION_CHARS]
+        caption = head.rsplit("\n", 1)[0] if "\n" in head else head
+    boundary = f"gx{os.urandom(12).hex()}"
+    suffix = Path(photo_path).suffix.lower()
+    mime = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}.get(suffix, "application/octet-stream")
+    parts: list[bytes] = []
+    for name, value in (("chat_id", chat), ("caption", caption), ("parse_mode", "HTML")):
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode("utf-8")
+        )
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="cover{suffix}"\r\n'
+        f"Content-Type: {mime}\r\n\r\n".encode("utf-8") + data + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    request = urllib.request.Request(
+        f"{api_base}/bot{token}/sendPhoto",
+        data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with opener(request, timeout=timeout) as response:
+            status = int(getattr(response, "status", 200))
+            payload = json.loads(response.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as exc:
+        logger.warning("telegram photo failed: HTTP %s", exc.code)
+        return False
+    except (OSError, ValueError, TimeoutError) as exc:
+        logger.warning("telegram photo failed: %s", type(exc).__name__)
+        return False
+    accepted = status == 200 and isinstance(payload, dict) and bool(payload.get("ok"))
+    if not accepted:
+        logger.warning("telegram photo was not accepted (status %s)", status)
+    return accepted
+
+
+def _copy_block(text: str) -> str:
+    """A tap-to-copy block: the text exactly, line breaks kept, escaped for Telegram HTML."""
+    return f"<pre>{html.escape(str(text or '').strip(), quote=False)}</pre>"
+
+
+def build_social_message(article: dict) -> str | None:
+    """The ready-to-copy X and Reddit drafts (docs/PLAN.md stage 13), or None without drafts.
+
+    Only the URL the pipeline built for this article's slug is allowed in a draft;
+    a record pointing anywhere else is not sent.
+    """
+    social = article.get("social")
+    slug = str(article.get("slug") or "")
+    if not isinstance(social, dict) or not slug:
+        return None
+    url = article_url(slug)
+    if social.get("url") != url or url not in str(social.get("x_reply")) or url not in str(social.get("reddit_body")):
+        logger.warning("social drafts for %s do not carry the article's own URL: not sent", slug)
+        return None
+    lines = [
+        f"📣 <b>Social drafts:</b> {_escape(article.get('title') or slug, 140)}",
+        "",
+        "<b>1. X post</b> (attach the cover above, no link)",
+        _copy_block(social["x_post"]),
+        "<b>2. X first reply</b> (reply to your own post)",
+        _copy_block(social["x_reply"]),
+        "<b>3. Reddit</b>: title, then text",
+        _copy_block(social["reddit_title"]),
+        _copy_block(social["reddit_body"]),
+    ]
+    return "\n".join(lines)
+
+
+def announce_article(article: dict, *, unpublish_url: str | None = None) -> None:
+    """Tell the owner an article is live: cover photo with the live message, then the social drafts.
+
+    Without a cover, or when Telegram refuses the photo, the live message goes as text.
+    Never raises.
+    """
+    message = build_live_message([article], unpublish_url=unpublish_url)
+    if not message:
+        return
+    social_message = build_social_message(article)
+    if not social_message:
+        message += "\nNo social drafts for this article."
+    cover = article.get("cover")
+    if not (cover and send_photo(cover, message)):
+        send_telegram(message)
+    if social_message:
+        send_telegram(social_message)
+
+
 def build_deploy_failed_message(run_url: str | None = None) -> str:
     """The alert for a failed deploy (a published article may not be live)."""
     lines = ["❌ <b>Deploy failed.</b> The site was not updated; a newly published article may not be live."]

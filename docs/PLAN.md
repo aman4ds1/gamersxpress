@@ -20,7 +20,7 @@ Topics: gaming news, PC, PlayStation, Xbox, Nintendo, hardware, gaming tech (NVI
 ## 3. Principles
 
 1. **Quality over volume.** Start at 2-4 articles per day. Never publish to hit a number.
-2. **Code decides, models assist.** SEO output, checks, and publish gates are deterministic code. Models only write text (articles, titles, descriptions, alt text) and extract facts.
+2. **Code decides, models assist.** SEO output, checks, and publish gates are deterministic code. Models only write text (articles, titles, descriptions, alt text, social post drafts) and extract facts.
 3. **Facts first.** The writer sees only a verified facts sheet, never the source articles' prose.
 4. **Writer and verifier are different model families.** If the writer's family is unknown or no different-family verifier is available, the run fails and publishes nothing.
 5. **When unsure, publish nothing.** Any failed gate, rate limit, or provider outage means skip the run.
@@ -120,6 +120,7 @@ Each stage reads and writes JSON files so it can be tested alone. A run publishe
 10. **Internal links.** Match entities and keywords against existing articles. Link first mentions only, 3-5 links max, plus a related-articles block.
 11. **Quality gates** (section 9). Lengthen pass (owner-approved 2026-12-12, `safety.lengthen_short_drafts`): when the body word floor is a verified draft's only gate failure, one `writer`-role call (`prompts/writer-lengthen.md`) may add sentences stating facts the draft left out. Code (`write.validate_lengthen`) refuses any other change: edited, moved or removed sentences, a new heading, front-matter changes, or growth beyond the floor plus 60 words. The whole draft is then verified again (stage 8) and the gates re-run; a refused or rejected lengthen keeps the original failure. This also covers a draft that went under the floor only because stage 8 deleted unsupported sentences (owner-approved 2026-12-19): order is delete, verify, gates, lengthen, verify, gates.
 12. **Publish.** Pass: commit to `main`. Fail: write to `drafts/` and open an Issue.
+13. **Social drafts** (owner-approved 2026-12-20, `social.enabled`): after a publish, one `writer`-role call (`prompts/social.md`, about $0.001 an article) reads only the published article and writes an X post (no link), the text of its first reply, and three Reddit bullets. Code (`social.validate`) refuses drafts over the length limits (X post 260 characters, reply text 200, each bullet 40-220), with a link, an @-mention, an emoji or more than two hashtags, with clickbait phrases, or with a number, quotation, proper name or month the article does not contain; "confirmed" or "official" only when the article says so. Code adds the live URL to the reply and below the bullets, and uses the article title as the Reddit title. Drafts are saved as `data/social/<slug>.json` and travel in the same publish commit or draft pull request; unpublishing removes them. A failed or refused call saves nothing and never fails the run. Nothing is posted automatically: the Announce workflow sends the drafts to the owner on Telegram, who posts them by hand.
 
 ## 8. Providers and models
 
@@ -170,12 +171,13 @@ After deploy: ping IndexNow (Bing, Yandex), resubmit the sitemap through the Sea
 - **Circuit breaker:** after `safety.breaker_threshold` (5) consecutive faulted runs, set `PAUSED=true` and open an Issue. A fault is the pipeline itself misbehaving: a crash, bad configuration, a missing writer family, a verifier with no usable verdict. A story the fact checker or the publish gates reject is the checks working, not a fault (owner decision, 2026-12-12, after five rejections of different stories paused publishing for 11 hours): it counts toward the separate `safety.rejection_threshold` (10, about 30 hours of runs with every story failing), which still opens the breaker. A publish clears both counts; the Telegram alert says which count a failure went to.
 - **Concurrency:** one publish run at a time.
 - **Publish modes** (`PUBLISH_MODE`): `draft` opens a PR per article for human merge; `auto` commits directly when all gates pass. Stay in `draft` until about 50 articles have been reviewed.
-- **Alerts:** failed workflows email the owner; optional Telegram message.
+- **Alerts:** failed workflows email the owner; optional Telegram message. When a deploy makes an article live, the Announce workflow sends its cover (`sendPhoto`, caption = the live link and the unpublish instructions) and the stage-13 social drafts as copyable blocks; without drafts, or if Telegram refuses the photo, it sends the text message alone.
 - Batch commits: one commit per run, so the workflow builds and deploys once per run.
 
 ## 12. Workflows
 
 - `publish.yml`: schedule about every 3 hours (schedules can be delayed). Runs the pipeline, commits, then builds and deploys itself with `npm run deploy`, authenticated with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets.
+- `announce.yml`: after every successful Deploy on `main`, sends each newly added article to the owner's Telegram (cover, live link, unpublish instructions, and the stage-13 social drafts for posting by hand). It never posts to X or Reddit.
 - `site-check.yml`: on every push to `main` and on pull requests. Build, checks, auto-revert on failure.
 - `weekly.yml`: pulls Search Console and PageSpeed data, writes a short report, updates `data/topic-performance.json`.
 

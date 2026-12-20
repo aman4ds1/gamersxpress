@@ -7,7 +7,7 @@ Five GitHub workflows (`.github/workflows/`):
 | `site-check.yml` | every push to `main`, every pull request | site build and checks, pipeline tests, the three dry runs |
 | `pipeline.yml` | hourly, or by hand | runs the pipeline; in **draft** mode opens one pull request per finished article, in **auto** mode pushes it to `main`; sends a Telegram alert when something needs you |
 | `deploy.yml` | a site change lands on `main` (including a merged draft), or started by `pipeline.yml` / `unpublish.yml` | checks, builds and deploys to Cloudflare Workers |
-| `announce.yml` | after every Deploy run | sends the Telegram "Published" message for a new article once the site is live, or an alert when the deploy failed |
+| `announce.yml` | after every Deploy run | sends the Telegram "Published" message for a new article once the site is live (its cover as a photo, then the X and Reddit drafts from `data/social/<slug>.json` as copyable blocks; nothing is posted automatically), or an alert when the deploy failed |
 | `unpublish.yml` | by hand | takes one article off the site (with the slug) and redeploys |
 
 **Two ways an article gets published** (the `PUBLISH_MODE` variable):

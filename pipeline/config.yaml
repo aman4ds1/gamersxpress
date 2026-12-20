@@ -1233,6 +1233,14 @@ relevance:
 editor:
   enabled: true
 
+# Social post drafts (owner-approved 2026-12-20, docs/PLAN.md stage 13): after a publish, one writer-role
+# call (prompts/social.md, about $0.001 an article) drafts an X post, its first reply and three Reddit
+# bullets from the published article only. social.validate refuses length breaks, links, clickbait and
+# anything the article does not say; saved to data/social/<slug>.json, sent to Telegram by the Announce
+# workflow, never posted automatically. A failure saves nothing and never fails the run.
+social:
+  enabled: true
+
 safety:
   daily_cap: 4
   publish_modes: [draft, auto]

@@ -74,10 +74,12 @@ import gaterepair as gaterepair_stage
 import gather as gather_stage
 import ingest as ingest_stage
 import manual as manual_stage
+import notify
 import link as link_stage
 import publish as publish_stage
 import score as score_stage
 import seo as seo_stage
+import social as social_stage
 import verify as verify_stage
 import write as write_stage
 from providers import (
@@ -299,6 +301,11 @@ class Paths:
     @property
     def issue(self) -> Path:
         return self.reports_dir / "issue.md"
+
+    @property
+    def social_dir(self) -> Path:
+        """Social post drafts (docs/PLAN.md stage 13): ``data/social`` on a real run."""
+        return self.reports_dir.parent / "social"
 
 
 @dataclass
@@ -622,6 +629,29 @@ def _edit_draft(
                     "draft_chars": len(draft), "edited_chars": len(edited)}
 
 
+def _social_drafts(
+    article_path: str | Path,
+    *,
+    slug: str,
+    title: str,
+    generate: Callable[..., Generation],
+    social_dir: Path,
+    now: dt.datetime,
+) -> dict:
+    """Stage 13: save the X and Reddit drafts for a published article. Never fails the run."""
+    try:
+        article = Path(article_path).read_text(encoding="utf-8")
+        record = social_stage.make_drafts(
+            article, slug=slug, title=title, url=notify.article_url(slug), generate=generate, now=now,
+        )
+        path = social_stage.save(record, social_dir)
+    except Exception as exc:  # noqa: BLE001 - drafts for posting by hand must never end the run
+        logger.warning("social drafts not made: %s", exc)
+        return {"made": False, "reason": str(exc)[:500]}
+    logger.info("social drafts saved: %s", path.name)
+    return {"made": True, "model": record.get("model"), "family": record.get("family")}
+
+
 # --- the run -----------------------------------------------------------------
 
 
@@ -668,6 +698,8 @@ def run(
     lengthen_short = bool(safety.get("lengthen_short_drafts", True))
     # The editor pass (owner-approved 2026-12-04, docs/PLAN.md stage 7): one copy-edit call after the writer.
     editor_enabled = bool((raw_config.get("editor") or {}).get("enabled", False))
+    # Social post drafts (owner-approved 2026-12-20, docs/PLAN.md stage 13): one call after a publish.
+    social_enabled = bool((raw_config.get("social") or {}).get("enabled", False))
     publish_mode = str(env.get("PUBLISH_MODE", "draft"))
     gates_config = gates_stage.load_gates_config(config_path)
     verify_config = verify_stage.load_verify_config(config_path)
@@ -1577,11 +1609,19 @@ def run(
         cluster.save_failed(failed, paths.failed)
         reset_breaker(breaker)
         save_breaker(breaker, paths.breaker)
+        social_report: dict[str, Any] = {}
+        if social_enabled:
+            with timings.stage("social"):
+                social_report = _social_drafts(
+                    result["article_path"], slug=slug, title=seo["title"], generate=generate,
+                    social_dir=paths.social_dir, now=now,
+                )
         logger.info("run completed: slug=%s mode=%s", slug, result["mode"])
         return finish(
             "completed", None, slug=slug, cluster_id=cluster_id, category=seo["category"],
             mode=result["mode"], article_path=result["article_path"], score=chosen.get("score"),
             gates=gate_result.to_dict(), verification=result["verification"],
+            **({"social": social_report} if social_report else {}),
         )
 
     except SkipRun as exc:
