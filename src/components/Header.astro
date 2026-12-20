@@ -1,6 +1,8 @@
 ---
 import PixelLogo from './PixelLogo.astro';
 import SearchPopup from './SearchPopup.astro';
+import { MIN_NAV_ARTICLES, type Category } from '../data/categories';
+import { inCategory, sortedArticles } from '../data/articles';
 
 // Icons: Lucide 1.91.0 (https://lucide.dev), inlined so the site loads no icon package.
 // Lucide is ISC licensed: Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or
@@ -26,6 +28,12 @@ const navItems = [
   { label: 'Esports', href: '/category/esports', icon: 'esports' },
 ];
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+// A category link shows only once its page has MIN_NAV_ARTICLES stories; the page itself is still built.
+const articles = await sortedArticles();
+const shownItems = navItems.filter((item) => {
+  const category = item.href.match(/^\/category\/([^/]+)$/)?.[1] as Category | undefined;
+  return !category || articles.filter((article) => inCategory(article, category)).length >= MIN_NAV_ARTICLES;
+});
 ---
 
 <header class="gx-bar">
@@ -41,7 +49,7 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
     </a>
     <nav id="gx-menu" class="gx-nav" aria-label="Main">
       {
-        navItems.map((item) => (
+        shownItems.map((item) => (
           <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
             <svg class="gx-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[item.icon]} />
             <span>{item.label}</span>

@@ -11,6 +11,12 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
+/**
+ * The main nav lists a category only once it has this many stories (owner, 2026-12-20), so a reader is never sent to
+ * a nearly empty page. The category page itself is still built and reachable by its URL.
+ */
+export const MIN_NAV_ARTICLES = 3;
+
 export const CATEGORY_LABELS: Record<Category, string> = {
   'gaming-news': 'Gaming News',
   pc: 'PC',
