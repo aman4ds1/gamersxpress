@@ -183,6 +183,10 @@ After deploy: ping IndexNow (Bing, Yandex), resubmit the sitemap through the Sea
 - `audit-notify.yml`: when an `Audit:` pull request is merged into `main`, sends its body (what was fixed, what was left for the owner, the checks) to the owner's Telegram.
 - `weekly.yml`: pulls Search Console and PageSpeed data, writes a short report, updates `data/topic-performance.json`.
 
+## 12a. Evergreen guides (owner-approved 2026-12-20)
+
+Besides the automated news, the owner and Claude write evergreen guides by hand in a session (`.claude/skills/gx-evergreen-guide`): Indian hardware buying guides, PC optimization and error fixes, living explainers. They live in `src/content/articles/` with `format: guide` in the front matter and never pass through the pipeline, so its fact checker does not see them. Instead the session checks every sentence with a number, price, spec or claim against the sources it cites (the promise on the editorial policy page), and the owner approves before the push. Guides follow the same schema, checks and Discover rules as news, including `NewsArticle` JSON-LD, at least two sources and a 1200 px cover. They always carry `updatedDate`, and INR prices carry the date they were checked. Comparison tables are Markdown tables, styled in `src/styles/global.css`. The nightly audit may fix a guide's wording, but `checks/audit-guard.mjs` refuses any change to a line with an INR price, a hardware spec or a table row.
+
 ## 13. Hosting limits to respect
 
 Hosting is Cloudflare Workers static assets (not Cloudflare Pages): `npm run deploy` builds the site and runs `wrangler deploy` on `dist/`. The publish workflow does the same build and deploy itself, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets.

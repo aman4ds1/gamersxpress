@@ -20,6 +20,24 @@ const links = (text) => new Set([...text.matchAll(/\]\(([^)\s]+)/g)].map((m) => 
 const quotes = (text) => new Set([...text.matchAll(/["“]([^"”\n]{3,})["”]/g)].map((m) => m[1].trim()));
 const words = (text) => text.split(/\s+/).filter((w) => /\w/.test(w)).length;
 
+// Evergreen guides (front matter `format: guide`): their prices, specs and comparison tables were checked by hand,
+// so the audit may not touch any line that is a table row or carries an INR price or a hardware spec.
+const TABLE_ROW = /^\s*\|/;
+const INR_PRICE = /₹|\bRs\.?\s*\d|\bINR\b|\d\s*(?:lakh|crore)\b/i;
+const SPEC = /\d\s*(?:GB|TB|MB|GHz|MHz|Hz|W|fps|nm|mm|cm|inch(?:es)?|"|cores?|threads?|mAh|V|ms|dB|K)\b|\b(?:DDR[3-6]|PCIe\s*\d|Gen\s*\d|RTX|GTX|RX|Ryzen|Core\s+i[3579]|Ultra\s+[579])\b/i;
+export const isGuide = (front) => front.some((line) => /^format:\s*['"]?guide['"]?\s*$/.test(line));
+export const isLockedGuideLine = (line) => TABLE_ROW.test(line) || INR_PRICE.test(line) || SPEC.test(line);
+
+function lockedLineProblems(path, oldBody, newBody) {
+  const lines = (text) => text.split('\n').map((line) => line.trimEnd()).filter((line) => line.trim());
+  const had = new Set(lines(oldBody));
+  const has = new Set(lines(newBody));
+  const problems = [];
+  for (const line of had) if (!has.has(line) && isLockedGuideLine(line)) problems.push(`${path}: guide line with a price, spec or table changed or removed: ${line.trim().slice(0, 120)}`);
+  for (const line of has) if (!had.has(line) && isLockedGuideLine(line)) problems.push(`${path}: guide line with a price, spec or table added: ${line.trim().slice(0, 120)}`);
+  return problems;
+}
+
 /** Problems with one audit change: `{status, path, before, after}` (status as git's --name-status). */
 export function changeProblems({ status, path, before = '', after = '' }) {
   if (!ARTICLE.test(path)) return [`${path}: only files in src/content/articles/ may change`];
@@ -37,6 +55,7 @@ export function changeProblems({ status, path, before = '', after = '' }) {
     const had = read(old.body);
     for (const item of read(now.body)) if (!had.has(item)) problems.push(`${path}: adds a ${what}: ${item}`);
   }
+  if (isGuide(old.front)) problems.push(...lockedLineProblems(path, old.body, now.body));
   const count = words(now.body);
   if (count < MIN_BODY_WORDS) problems.push(`${path}: body is ${count} words, under ${MIN_BODY_WORDS}`);
   return problems;

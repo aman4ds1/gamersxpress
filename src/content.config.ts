@@ -18,6 +18,9 @@ const articles = defineCollection({
       // Set only on a relayed report (one named origin, several outlets): a draft to read
       // harder, never auto-published.
       verification: z.enum(['single-origin']).optional(),
+      // An evergreen guide written by hand (.claude/skills/gx-evergreen-guide), not by the news pipeline. The nightly
+      // audit never edits its prices, specs or tables (checks/audit-guard.mjs).
+      format: z.enum(['guide']).optional(),
       image: z.string().optional(),
       imageAlt: z.string().optional(),
       // A real picture (photo or key art) shown on the page and the card, with its credit.

@@ -212,3 +212,7 @@
 .article-body li::marker { color: var(--gold); }
 .article-body blockquote { margin: 2.2rem 0; border-left: 3px solid var(--gold); padding: 0.3rem 0 0.3rem 1.4rem; color: var(--ink); font-size: 1.15rem; }
 .article-body strong { color: var(--ink); font-weight: 600; }
+/* Comparison tables in evergreen guides: scroll sideways on small screens instead of overflowing the page. */
+.article-body table { display: block; max-width: 100%; overflow-x: auto; margin-top: 1.6rem; border-collapse: collapse; font-size: 0.95rem; }
+.article-body th, .article-body td { border: 1px solid var(--line-strong); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.article-body th { background: var(--card); color: var(--ink); font-weight: 700; white-space: nowrap; }
