@@ -738,6 +738,13 @@ def repair_generate(writer_outputs, verifier_outputs, calls):
             if run_state is not None:
                 run_state.record(generation)
             return generation
+        if role == "writer" and json_schema is run_module.social_stage.SCHEMA:
+            # The social-drafts call (stage 13) is not an article draft: answer it
+            # without consuming a writer output or counting as a writer call.
+            generation = providers.Generation(role, "mock", "mock-social", "anthropic", {})
+            if run_state is not None:
+                run_state.record(generation)
+            return generation
         if role == "fast":
             properties = (json_schema or {}).get("properties", {})
             value = (
