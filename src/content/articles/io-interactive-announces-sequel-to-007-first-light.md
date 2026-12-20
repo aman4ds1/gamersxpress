@@ -2,6 +2,7 @@
 title: IO Interactive announces sequel to 007 First Light
 description: IO Interactive and Amazon MGM Studios announced a sequel to 007 First Light, with Patrick Gibson returning to play James Bond.
 pubDate: 2026-12-20 09:08:00+00:00
+updatedDate: 2026-12-20 11:37:00+00:00
 category: gaming-news
 tags:
   - sequel
@@ -39,10 +40,10 @@ IO Interactive is also developing Project Fantasy, a separate online RPG and new
 
 ## Platforms and availability
 
-The game arrived on Amazon Luna on December 14, 2026. IO Interactive has scheduled 007 First Light for Nintendo Switch 2 on March 18, 2027. As of December 15, 2026, the game has sold more than 5 million copies, and IO Interactive describes it as the studio's fastest-selling game to date.
+007 First Light arrived on Amazon Luna on December 14, 2026. IO Interactive has scheduled 007 First Light for Nintendo Switch 2 on March 18, 2027. As of December 15, 2026, the game has sold more than 5 million copies, and IO Interactive describes it as the studio's fastest-selling game to date.
+
+IO Interactive also plans an add-on that will be the first 00 Mission in 007 First Light, with appearances from Doja Cat and Lenny Kravitz.
 
 ## Awards and recognition
 
-The Golden Joysticks also nominated the game for six awards. IO Interactive says the game is longlisted in 10 categories, including Best Game, at the BAFTA Games Awards 2027.
-
-The add-on will be the first 00 Mission in 007 First Light. It will feature appearances from Doja Cat and Lenny Kravitz.
+007 First Light was nominated for six awards at the Golden Joysticks. IO Interactive says the game is longlisted in 10 categories, including Best Game, at the BAFTA Games Awards 2027.
