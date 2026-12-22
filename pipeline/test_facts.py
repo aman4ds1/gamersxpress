@@ -8702,3 +8702,12 @@ def test_a_former_role_never_makes_the_person_speak_for_the_company():
     assert not facts._leadership_stated_in_source(text, "Rockstar Games", "Dan Houser", {})
     assert facts._leadership_stated_in_source("Rockstar Games boss Dan Houser said it.", "Rockstar Games", "Dan Houser", {})
     assert not facts._leadership_stated_in_source("Dan Houser played Rockstar Games titles.", "Rockstar Games", "Dan Houser", {})
+
+
+def test_origin_key_drops_a_list_joiner_left_by_a_cue_capture():
+    # Halo / Warcraft, 2026-12-20: the Xbox Wire claim was credited to
+    # "and athena wickham", a capture that started inside a list of names.
+    assert facts._origin_key("and Athena Wickham") == "athena wickham"
+    assert facts._origin_display("and Athena Wickham") == "athena wickham"
+    assert facts._origin_key("Andrew Wilson") == "andrew wilson"
+

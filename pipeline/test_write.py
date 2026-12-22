@@ -360,6 +360,35 @@ def test_validate_repair_accepts_a_replacement_that_keeps_the_attribution():
     assert write_module.validate_repair(original, repaired, [ATTRIBUTED_SENTENCE]) == []
 
 
+def test_validate_repair_accepts_a_lowercase_brand_opening_a_replacement():
+    # id Software / Perfect Dark, 2026-12-21: "id Software" was refused as a
+    # sentence that does not start with a capital letter.
+    flagged = "Marty Stratton said id Software explored a Perfect Dark reboot in 2025 and beyond."
+    original = repair_article("The studio makes Doom games for every platform today.", flagged, OVERVIEW_SENTENCE)
+    replacement = "id Software explored making a Perfect Dark reboot, Marty Stratton said."
+    repaired = repair_article("The studio makes Doom games for every platform today.", replacement, OVERVIEW_SENTENCE)
+    problems = write_module.validate_repair(original, repaired, [flagged])
+    assert not any("capital letter" in problem for problem in problems), problems
+
+
+def test_validate_repair_still_rejects_a_lowercase_sentence_start():
+    flagged = "Acme said the glasses use a 240 Hz display panel today."
+    original = repair_article(flagged, "The Glasses ship in March for every buyer.")
+    replacement = "the Glasses use a 240 Hz display panel, Acme said today."
+    repaired = repair_article(replacement, "The Glasses ship in March for every buyer.")
+    problems = write_module.validate_repair(original, repaired, [flagged])
+    assert any("capital letter" in problem for problem in problems), problems
+
+
+def test_validate_repair_accepts_a_camel_case_name_opening_a_sentence():
+    flagged = "Acme said the phone ships with a 240 Hz display panel."
+    original = repair_article(flagged, OVERVIEW_SENTENCE)
+    replacement = "iPhone owners get a 240 Hz display panel, Acme said today."
+    repaired = repair_article(replacement, OVERVIEW_SENTENCE)
+    problems = write_module.validate_repair(original, repaired, [flagged])
+    assert not any("capital letter" in problem for problem in problems), problems
+
+
 def test_validate_repair_rejects_a_replacement_that_drops_the_attribution():
     original = repair_article(ATTRIBUTED_SENTENCE, OVERVIEW_SENTENCE)
     repaired = repair_article(UNATTRIBUTED_REPLACEMENT, OVERVIEW_SENTENCE)

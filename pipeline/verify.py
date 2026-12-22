@@ -1711,6 +1711,14 @@ def _write_report(report_dir: str | Path, story_id: str, data: dict) -> Path:
     report_dir = Path(report_dir)
     report_dir.mkdir(parents=True, exist_ok=True)
     path = report_dir / f"verify-{story_id}.json"
+    # A repair re-verifies and would overwrite what the first pass flagged, the
+    # one report that says why a draft was rejected: keep it beside the latest.
+    first = report_dir / f"verify-{story_id}-first.json"
+    if path.is_file() and not first.exists():
+        try:
+            first.write_bytes(path.read_bytes())
+        except OSError:
+            pass
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 

@@ -249,6 +249,10 @@ DEFAULT_ORGS_PATH = PROJECT_ROOT / "data" / "orgs.json"
 #: Leading words stripped from an origin before matching, so an article or a
 #: role ("the analyst Alinea Analytics") does not split one origin into two.
 _ORIGIN_TITLE_WORDS = frozenset({"the", "a", "an", "analyst", "analysts"})
+#: Joiners a cue capture can start with when it lands inside a list of names
+#: ("Jonathan Nolan, Lisa Joy, and Athena Wickham" -> "and Athena Wickham").
+#: They never begin a source's name (Halo / Warcraft, 2026-12-20).
+_ORIGIN_LEADING_JOINERS = frozenset({"and", "or", "&", "plus", "while", "but"})
 
 #: A definite or possessive phrase that refers back to an organization already
 #: named in the paragraph ("the company", "the studio", "its developer"). Such a
@@ -1925,7 +1929,7 @@ def _origin_key(origin: object) -> str:
     several spellings of the same name.
     """
     words = cluster.normalize_title(_strip_possessive(str(origin or "").lower())).split()
-    while words and words[0] in _ORIGIN_TITLE_WORDS:
+    while words and (words[0] in _ORIGIN_TITLE_WORDS or words[0] in _ORIGIN_LEADING_JOINERS):
         words.pop(0)
     return " ".join(words)
 
@@ -1935,7 +1939,7 @@ def _origin_display(origin: object) -> str:
     text = re.sub(r"\s+", " ", _strip_possessive(str(origin or "").lower())).strip()
     text = text.strip(" \t.,;:!?")
     words = text.split()
-    while words and words[0] in _ORIGIN_TITLE_WORDS:
+    while words and (words[0] in _ORIGIN_TITLE_WORDS or words[0] in _ORIGIN_LEADING_JOINERS):
         words.pop(0)
     return " ".join(words)
 

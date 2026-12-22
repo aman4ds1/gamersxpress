@@ -2635,3 +2635,16 @@ def test_a_between_and_date_range_is_two_dates():
     facts = {"claims": [{"claim": "BLAST has split the Major into four phases, with the first three running from November 17 to 28.", "value": ""}]}
     article = "---\ntitle: x\n---\nThe Major is divided into four phases, and the first three run between November 17 and 28.\n"
     assert verify_module.code_check(article, facts, config)["unmatched"] == []
+
+
+def test_write_report_keeps_the_first_pass_beside_the_latest(tmp_path):
+    # Halo / Warcraft, 2026-12-20: the repair's re-verify overwrote the report
+    # that said why the first draft was rejected.
+    verify_module._write_report(tmp_path, "abc", {"passed": False, "pass": 1})
+    verify_module._write_report(tmp_path, "abc", {"passed": False, "pass": 2})
+    verify_module._write_report(tmp_path, "abc", {"passed": True, "pass": 3})
+    first = json.loads((tmp_path / "verify-abc-first.json").read_text(encoding="utf-8"))
+    latest = json.loads((tmp_path / "verify-abc.json").read_text(encoding="utf-8"))
+    assert first["pass"] == 1
+    assert latest["pass"] == 3
+

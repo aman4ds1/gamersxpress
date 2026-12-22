@@ -1003,10 +1003,37 @@ def _best_removal(sentence: str, pending: list[tuple[str, set[str]]]) -> int:
     return best_index
 
 
+#: Lowercase words that never open a name, so "the PlayStation 5 ..." found in
+#: the original still does not excuse a lowercase sentence start.
+_LOWERCASE_START_STOPWORDS = frozenset(
+    "a an and as at but by for from he her his in it its of on or she that the "
+    "their they this to we with".split()
+)
+
+
+def _starts_with_lowercase_name(words: list[str], original: str) -> bool:
+    """True when a sentence opens with a name spelled in lowercase on purpose.
+
+    "iPhone" and "eFootball" carry a capital inside the word; "id Software" is
+    accepted when the original draft already wrote those two words verbatim
+    (id Software / Perfect Dark, 2026-12-21: a correct repair was refused).
+    """
+    first = words[0]
+    if any(char.isupper() for char in first[1:]):
+        return True
+    if first.lower() in _LOWERCASE_START_STOPWORDS or len(words) < 2:
+        return False
+    second = words[1].strip(".,;:!?\"'\u2019\u201d)")
+    if not second or not second[0].isupper():
+        return False
+    return re.search(rf"(?<![\w]){re.escape(first)}\s+{re.escape(second)}\b", original) is not None
+
+
 def _check_added_sentence(
     sentence: str,
     pending_sources: list[tuple[str, set[str]]],
     problems: list[str],
+    original: str = "",
 ) -> None:
     """A sentence the original did not have must be a complete, attributed one."""
     text = _norm(sentence)
@@ -1016,7 +1043,7 @@ def _check_added_sentence(
         problems.append(
             f"added sentence has fewer than {REPAIR_MIN_NEW_SENTENCE_WORDS} words: {preview!r}"
         )
-    elif not words[0][0].isupper():
+    elif not words[0][0].isupper() and not _starts_with_lowercase_name(words, original):
         problems.append(f"added sentence does not start with a capital letter: {preview!r}")
     elif not text.rstrip("\"')\u2019\u201d]").endswith((".", "!", "?")):
         problems.append(f"added sentence does not end with sentence punctuation: {preview!r}")
@@ -1075,6 +1102,7 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
         problems.append("repair added a horizontal rule")
 
     original_sentences = _sentences(original)
+    original_text = _norm(original)
     repaired_sentences = _sentences(repaired)
     original_norm = [_norm(sentence) for sentence in original_sentences]
     repaired_norm = [_norm(sentence) for sentence in repaired_sentences]
@@ -1126,11 +1154,15 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
             original_pos += 1
             continue
         if repaired_norm[repaired_pos] not in original_set:
-            _check_added_sentence(repaired_sentences[repaired_pos], pending_sources, problems)
+            _check_added_sentence(
+                repaired_sentences[repaired_pos], pending_sources, problems, original_text
+            )
         repaired_pos += 1
     while repaired_pos < len(repaired_norm):
         if repaired_norm[repaired_pos] not in original_set:
-            _check_added_sentence(repaired_sentences[repaired_pos], pending_sources, problems)
+            _check_added_sentence(
+                repaired_sentences[repaired_pos], pending_sources, problems, original_text
+            )
         repaired_pos += 1
 
     original_headings = {
