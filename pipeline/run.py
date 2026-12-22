@@ -729,6 +729,17 @@ def run(
         sources = ingest_stage.load_sources(config_path)
     except ingest_stage.ConfigError:
         sources = []
+    # Official sites with no feed: an outlet's link to one is fetched as an extra
+    # source and credited to that site at tier 1 (docs/PLAN.md stage 5).
+    attribution_sources = sources + (
+        [] if dry_run else ingest_stage.load_official_sites(config_path)
+    )
+    official_domains = ingest_stage.official_domains(attribution_sources)
+    max_official_links = int(
+        (raw_config.get("gather") or {}).get(
+            "max_official_links", gather_stage.DEFAULT_MAX_OFFICIAL_LINKS
+        ) or 0
+    )
     timings = _Timings()
 
     paths = paths or default_paths(dry_run, dry_run_dir)
@@ -1083,10 +1094,20 @@ def run(
                 if dry_run:
                     gathered = dryrun_stage.sample_gathered(cluster_id, now)
                 else:
-                    gathered = gather_fn(candidate, output_dir=paths.gathered_dir, id=cluster_id)
+                    gathered = gather_fn(
+                        candidate, output_dir=paths.gathered_dir, id=cluster_id,
+                        **(
+                            {
+                                "official_domains": official_domains,
+                                "max_official_links": max_official_links,
+                            }
+                            if gather_fn is gather_stage.gather and official_domains
+                            else {}
+                        ),
+                    )
             # Credit each source to the domain its page finally resolved to and
             # record the fetch outcome per domain for the owner's health report.
-            ingest_stage.reattribute_gathered(gathered, sources)
+            ingest_stage.reattribute_gathered(gathered, attribution_sources)
             gather_stage.update_fetch_health(gathered, paths.fetch_health, now=now)
 
             # Cheap readiness: reject a candidate whose gathered sources cannot

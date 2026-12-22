@@ -464,6 +464,50 @@ def _source_index(sources: list[dict] | None) -> tuple[dict[str, dict], dict[str
     return by_domain, by_name
 
 
+def load_official_sites(path: str | Path | None = None) -> list[dict]:
+    """Official sites with no feed, as tier-1 source entries for re-attribution.
+
+    ``official_sites`` in the config lists publishers' and studios' own sites
+    (``name``, ``site``, ``owner``). A page on one of them that an outlet links
+    to is credited to that site at tier 1 (docs/PLAN.md stage 5, official-link
+    sources). A malformed entry is skipped with a warning, never fatal: the
+    feeds still run without it.
+    """
+    path = Path(path) if path else DEFAULT_CONFIG_PATH
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    entries: list[dict] = []
+    for index, entry in enumerate(data.get("official_sites") or []):
+        if not isinstance(entry, dict) or not all(entry.get(k) for k in ("name", "site", "owner")):
+            logger.warning("official_sites[%d] skipped: needs name, site and owner", index)
+            continue
+        entries.append(
+            {
+                "name": str(entry["name"]),
+                "site": str(entry["site"]),
+                "owner": str(entry["owner"]),
+                "tier": 1,
+                "region": str(entry.get("region") or "global"),
+                "fetch": bool(entry.get("fetch", True)),
+            }
+        )
+    return entries
+
+
+def official_domains(sources: list[dict] | None) -> frozenset[str]:
+    """Registrable domains of every tier-1 source: the sites official links may point to."""
+    return frozenset(
+        domain
+        for source in sources or []
+        if isinstance(source, dict) and _tier_of(source.get("tier")) == 1
+        for domain in (registered_domain(str(source.get("site") or "")),)
+        if domain
+    )
+
+
 def _tier_of(value: object) -> int | None:
     try:
         return int(value)  # type: ignore[arg-type]

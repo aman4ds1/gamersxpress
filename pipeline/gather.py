@@ -80,7 +80,26 @@ REQUEST_DELAY_SECONDS = 1.0
 # Bump when fetch/extract handling that can change the stored text is tuned, so
 # previously-gathered files read as stale and are re-fetched. Also bump when the
 # prose measure itself changes, so cached prose fields are re-measured.
-GATHER_SETTINGS_VERSION = 7
+GATHER_SETTINGS_VERSION = 8
+
+#: Official-link sources (owner-requested 2026-12-22, docs/PLAN.md stage 5): an
+#: outlet's article often links the publisher's own post, store page or press
+#: release. Up to this many such links per story are fetched as extra sources;
+#: re-attribution then credits each to the official site that owns its domain.
+DEFAULT_MAX_OFFICIAL_LINKS = 2
+#: Paths that are never an announcement: a site's chrome, not its news.
+_OFFICIAL_SKIP_PATH_RE = re.compile(
+    r"^/?$|/(?:login|signin|sign-in|account|privacy|legal|terms|cookies?|careers|jobs|"
+    r"support|help|contact|about|search|tag|tags|category|categories|author|shop|cart)(?:/|$)",
+    re.I,
+)
+_HREF_RE = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#\s]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
+_TAG_RE = re.compile(r"<[^>]+>")
+_LINK_WORD_RE = re.compile(r"[a-z0-9]+")
+_LINK_STOPWORDS = frozenset(
+    "a an and the of to in on for with is are was its it at by from new gets get as "
+    "www com html htm php en us news blog article post".split()
+)
 
 # A page's "text" is only usable as article body when enough of it is prose. A
 # navigation shell, a wall of tile headlines or a "keep reading" strip can pass a
@@ -434,8 +453,19 @@ def gather(
     delay: float = REQUEST_DELAY_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     boilerplate: list[str] | None = None,
+    official_domains: frozenset[str] | set[str] | None = None,
+    max_official_links: int = DEFAULT_MAX_OFFICIAL_LINKS,
 ) -> dict:
-    """Fetch the full text of every item in ``cluster`` and save it."""
+    """Fetch the full text of every item in ``cluster`` and save it.
+
+    With ``official_domains``, links in the fetched pages that point to an
+    official site and match the story title (:func:`official_links`) are
+    fetched too, at most ``max_official_links``, as sources of their own. They
+    keep the outlet they were found on as ``source_name``, so the post-gather
+    re-attribution credits each to the official site that owns its domain
+    (tier 1), or demotes it to tier 3 when no configured site does.
+    """
+    official_domains = frozenset(official_domains or ())
     output_dir = Path(output_dir) if output_dir else DEFAULT_OUTPUT_DIR
     name = re.sub(r"[^0-9A-Za-z._-]", "-", str(id or cluster.get("id") or "unnamed"))
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -445,6 +475,7 @@ def gather(
         name, "gather", GATHER_SETTINGS_VERSION, FETCH_TIMEOUT_SECONDS, USER_AGENT,
         PROSE_MIN_CHARS, PROSE_MIN_LINES, PROSE_MIN_SENTENCE_WORDS,
         PROSE_MIN_BOILERPLATE_WORDS, tuple(patterns),
+        tuple(sorted(official_domains)), max_official_links,
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{name}.json"
@@ -485,11 +516,30 @@ def gather(
                 content=str(item.get("content") or ""),
                 patterns=patterns,
                 title=str(base.get("title") or ""),
+                official_domains=official_domains,
+                story_title=str(cluster.get("title") or ""),
             )
         # The URL date comes from the final URL after redirects, when it has one.
         source["url_date"] = url_date(source.get("final_url") or url, now=now)
         sources.append(source)
         sleep(delay)
+
+    if official_domains and max_official_links > 0:
+        sources.extend(
+            _gather_official_links(
+                sources,
+                cluster,
+                max_links=max_official_links,
+                robots=robots,
+                robots_call=robots_call,
+                fetcher=fetcher,
+                extractor=extractor,
+                patterns=patterns,
+                now=now,
+                delay=delay,
+                sleep=sleep,
+            )
+        )
 
     payload = {
         "id": name,
@@ -505,6 +555,52 @@ def gather(
     return payload
 
 
+def _link_words(text: object) -> set[str]:
+    words = set(_LINK_WORD_RE.findall(str(text or "").lower()))
+    return {word for word in words if len(word) > 1 and word not in _LINK_STOPWORDS}
+
+
+def official_links(
+    html: object,
+    page_url: str,
+    official_domains: frozenset[str] | set[str],
+    title: object = "",
+) -> list[dict]:
+    """Links in ``html`` to an official site, ranked by how well they match ``title``.
+
+    Only links on ``official_domains`` (registrable domains) count, never the
+    page's own domain, a bare homepage or a site's chrome (login, legal, shop).
+    A link must share at least one word with the story title in its URL or
+    anchor text, so a footer link to a platform's homepage is never followed.
+    Each entry is ``{"url", "score"}``; the best match comes first.
+    """
+    if not html or not official_domains:
+        return []
+    own = registered_domain(page_url)
+    title_words = _link_words(title)
+    found: dict[str, int] = {}
+    for href, anchor in _HREF_RE.findall(str(html)):
+        url = urllib.parse.urljoin(page_url, href.strip())
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme not in ("http", "https"):
+            continue
+        domain = registered_domain(url)
+        if not domain or domain == own or domain not in official_domains:
+            continue
+        if _OFFICIAL_SKIP_PATH_RE.search(parts.path or "/"):
+            continue
+        words = _link_words(parts.path) | _link_words(_TAG_RE.sub(" ", anchor))
+        score = len(words & title_words)
+        if score < 1:
+            continue
+        clean = urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
+        found[clean] = max(score, found.get(clean, 0))
+    return [
+        {"url": url, "score": score}
+        for url, score in sorted(found.items(), key=lambda pair: (-pair[1], pair[0]))
+    ]
+
+
 def _fetch_one(
     base: dict,
     url: str,
@@ -514,6 +610,8 @@ def _fetch_one(
     content: str = "",
     patterns: list[str] | None = None,
     title: str = "",
+    official_domains: frozenset[str] | set[str] | None = None,
+    story_title: str = "",
 ) -> dict:
     patterns = patterns if patterns is not None else list(DEFAULT_BOILERPLATE_PATTERNS)
     final_url = url
@@ -530,6 +628,10 @@ def _fetch_one(
         return {**base, "status": "fetch-error", "text": "", "error": "no response body", "final_url": final_url, **_no_body_fields()}
     # The publisher trailers a page embeds: the only place official pictures are taken from (official.py).
     base = {**base, "videos": official_stage.youtube_ids(html)}
+    if official_domains:
+        base["official_links"] = official_links(
+            html, final_url, official_domains, story_title or title
+        )
     try:
         text = extractor(html)
     except Exception as exc:  # noqa: BLE001 - record, never crash the stage
@@ -559,6 +661,72 @@ def _fetch_one(
         "prose_lines": page["prose_lines"], "prose_sentences": page["prose_sentences"],
         "body_status": "headline_only",
     }
+
+
+def _gather_official_links(
+    sources: list[dict],
+    cluster: dict,
+    *,
+    max_links: int,
+    robots: bool,
+    robots_call: Callable[[str], bool],
+    fetcher: Callable[[str], object],
+    extractor: Callable[[str], Optional[str]],
+    patterns: list[str],
+    now: dt.datetime,
+    delay: float,
+    sleep: Callable[[float], None],
+) -> list[dict]:
+    """Fetch the best official links found in the gathered pages."""
+    known = {
+        str(url)
+        for source in sources
+        for url in (source.get("link"), source.get("final_url"))
+        if url
+    }
+    ranked: dict[str, tuple[int, dict]] = {}
+    for source in sources:
+        for link in source.get("official_links") or []:
+            url = str(link.get("url") or "")
+            if not url or url in known:
+                continue
+            score = int(link.get("score") or 0)
+            if url not in ranked or score > ranked[url][0]:
+                ranked[url] = (score, source)
+    chosen = sorted(ranked.items(), key=lambda pair: (-pair[1][0], pair[0]))[:max_links]
+    added: list[dict] = []
+    for url, (_score, found_on) in chosen:
+        base = {
+            "link": url,
+            "final_url": url,
+            "title": "",
+            # Re-attribution moves the credit from this outlet to the official
+            # site that owns the link's domain (tier 1), or demotes it to tier 3.
+            "source_name": found_on.get("source_name", "?"),
+            "source_domain": registered_domain(
+                str(found_on.get("final_url") or found_on.get("link") or "")
+            ),
+            "tier": None,
+            "owner": "?",
+            "region": "?",
+            "published": None,
+            "fetchable": True,
+            "official_link": True,
+            "found_on": found_on.get("final_url") or found_on.get("link"),
+        }
+        if robots and not robots_call(url):
+            source = {**base, "status": "denied-robots", "text": "", "error": "disallowed by robots.txt", **_no_body_fields()}
+            logger.info("official link %s skipped: robots.txt", url)
+        else:
+            source = _fetch_one(
+                base, url, fetcher, extractor,
+                patterns=patterns, title=str(cluster.get("title") or ""),
+            )
+            logger.info("official link %s (found on %s): %s", url, base["found_on"], source.get("status"))
+        source["url_date"] = url_date(source.get("final_url") or url, now=now)
+        added.append(source)
+        sleep(delay)
+    return added
 
 
 def load_fetch_health(path: str | Path | None = None) -> dict:

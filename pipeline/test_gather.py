@@ -659,3 +659,96 @@ def test_sentence_split_never_breaks_after_common_abbreviations():
     etc = "The patch adds maps, skins, etc. The team shared the news today."
     assert gather.prose_measure(may)["prose_sentences"] == 2
     assert gather.prose_measure(etc)["prose_sentences"] == 1
+
+# --- official-link sources (2026-12-22) ---------------------------------------
+
+OUTLET_PAGE = (
+    "<html><body><nav><a href='https://robertsspaceindustries.com/'>RSI</a>"
+    "<a href='https://robertsspaceindustries.com/privacy'>Privacy</a></nav><article><p>"
+    + ("Cloud Imperium dated Squadron 42 today. " * 20)
+    + "Read the <a href='https://robertsspaceindustries.com/comm-link/transmission/squadron-42-release-date'>"
+    "official post</a> and the <a href='https://pcgamer.com/other'>other story</a>."
+    "<a href='https://unrelated.example/squadron-42'>x</a></p></article></body></html>"
+)
+OFFICIAL = frozenset({"robertsspaceindustries.com", "xbox.com"})
+
+
+def test_official_links_keeps_matching_article_links_only():
+    links = gather.official_links(
+        OUTLET_PAGE, "https://gamingonlinux.com/2026/12/squadron", OFFICIAL,
+        "Squadron 42 gets a June 2027 release date",
+    )
+    assert [link["url"] for link in links] == [
+        "https://robertsspaceindustries.com/comm-link/transmission/squadron-42-release-date"
+    ]
+
+
+def test_official_links_needs_a_title_word_and_skips_the_own_domain():
+    page = "<a href='https://news.xbox.com/en-us/2026/12/01/holiday-sale/'>sale</a>"
+    assert gather.official_links(page, "https://x.example/a", OFFICIAL, "Squadron 42 date") == []
+    own = "<a href='https://news.xbox.com/en-us/2026/12/18/halo-film/'>Halo film</a>"
+    assert gather.official_links(own, "https://news.xbox.com/en-us/a", OFFICIAL, "Halo film") == []
+
+
+def test_gather_fetches_official_links_as_extra_sources(tmp_path):
+    official_url = "https://robertsspaceindustries.com/comm-link/transmission/squadron-42-release-date"
+    fetched = []
+
+    def fetcher(url):
+        fetched.append(url)
+        return (OUTLET_PAGE, url) if "gamingonlinux" in url else (PAGE, url)
+
+    result = gather.gather(
+        {"id": "s42", "title": "Squadron 42 gets a June 2027 release date",
+         "items": [item(link="https://gamingonlinux.com/2026/12/squadron", name="GamingOnLinux", tier=2)]},
+        output_dir=tmp_path, now=NOW, fetcher=fetcher, extractor=lambda html: html,
+        robots_call=always_true, delay=0, official_domains=OFFICIAL,
+    )
+    assert fetched == ["https://gamingonlinux.com/2026/12/squadron", official_url]
+    extra = result["sources"][-1]
+    assert extra["link"] == official_url and extra["official_link"] is True
+    assert extra["source_domain"] == "gamingonlinux.com" and extra["status"] == "ok"
+
+    # Re-attribution credits the official site at tier 1 ...
+    sites = [{"name": "Roberts Space Industries", "site": "https://robertsspaceindustries.com",
+              "owner": "cloud imperium games", "tier": 1, "region": "global"}]
+    ingest.reattribute_gathered(result, sites)
+    assert (extra["source_name"], extra["tier"], extra["owner"]) == (
+        "Roberts Space Industries", 1, "cloud imperium games"
+    )
+
+
+def test_an_official_link_on_an_unconfigured_domain_is_tier_3():
+    source = {"link": "https://unknown.example/a", "final_url": "https://unknown.example/a",
+              "source_name": "GamingOnLinux", "source_domain": "gamingonlinux.com", "tier": None}
+    ingest.reattribute_gathered({"sources": [source]}, [])
+    assert source["tier"] == 3
+
+
+def test_gather_without_official_domains_follows_no_links(tmp_path):
+    fetched = []
+
+    def fetcher(url):
+        fetched.append(url)
+        return (OUTLET_PAGE, url)
+
+    gather.gather(
+        {"id": "s42b", "title": "Squadron 42 gets a June 2027 release date",
+         "items": [item(link="https://gamingonlinux.com/2026/12/squadron", tier=2)]},
+        output_dir=tmp_path, now=NOW, fetcher=fetcher, extractor=lambda html: html,
+        robots_call=always_true, delay=0,
+    )
+    assert fetched == ["https://gamingonlinux.com/2026/12/squadron"]
+
+
+def test_load_official_sites_skips_bad_entries(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "official_sites:\n"
+        "  - {name: Roberts Space Industries, site: https://robertsspaceindustries.com, owner: cloud imperium games}\n"
+        "  - {name: Broken}\n",
+        encoding="utf-8",
+    )
+    sites = ingest.load_official_sites(path)
+    assert [(s["name"], s["tier"]) for s in sites] == [("Roberts Space Industries", 1)]
+    assert ingest.official_domains(sites) == frozenset({"robertsspaceindustries.com"})

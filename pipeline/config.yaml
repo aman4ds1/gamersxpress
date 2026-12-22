@@ -223,6 +223,10 @@ cluster:
 # is not a heading is dropped too. The measured body is what run.py's readiness
 # check counts (prose_chars), not the raw text length.
 gather:
+  # Official-link sources (owner-requested 2026-12-22, docs/PLAN.md stage 5): at most this
+  # many links from the fetched articles to an official site (any tier-1 source's site or an
+  # official_sites entry) that match the story title are fetched as extra sources. 0 = off.
+  max_official_links: 2
   boilerplate_patterns:
     - Skip to main content
     - Keep reading
@@ -1699,6 +1703,44 @@ sources:
   #   owner: ign-entertainment
   #   region: uk
   #   categories: [gaming-news]
+# Official-link sources (owner-requested 2026-12-22, docs/PLAN.md stage 5). Publishers' and
+# studios' own sites with no feed here. When an outlet's article links one of their pages and
+# the link matches the story title, gather fetches it, and the page is credited to the site
+# below at tier 1. It still confirms a story only when the page itself states the headline
+# fact (stage 6, tier-1 rule). Every tier-1 feed site above counts too (Xbox Wire, PlayStation
+# Blog, NVIDIA, AMD, Steam). One entry per registrable domain; a subdomain is covered.
+official_sites:
+  # A game's Steam store page is the publisher's own listing (release date, platforms).
+  - {name: Steam Store, site: https://store.steampowered.com, owner: valve}
+  - {name: Rockstar Games, site: https://www.rockstargames.com, owner: rockstar games}
+  - {name: Take-Two Interactive, site: https://www.take2games.com, owner: take-two interactive}
+  - {name: 2K, site: https://2k.com, owner: 2k}
+  - {name: Electronic Arts, site: https://www.ea.com, owner: electronic arts}
+  - {name: Ubisoft News, site: https://news.ubisoft.com, owner: ubisoft}
+  - {name: Bethesda.net, site: https://bethesda.net, owner: microsoft}
+  - {name: Blizzard News, site: https://news.blizzard.com, owner: microsoft}
+  - {name: Activision, site: https://www.activision.com, owner: microsoft}
+  - {name: Call of Duty, site: https://www.callofduty.com, owner: microsoft}
+  - {name: Nintendo, site: https://www.nintendo.com, owner: nintendo}
+  - {name: Capcom, site: https://www.capcom.com, owner: capcom}
+  - {name: Square Enix, site: https://www.square-enix-games.com, owner: square enix}
+  - {name: Bandai Namco Entertainment, site: https://www.bandainamcoent.com, owner: bandai namco}
+  - {name: SEGA, site: https://www.sega.com, owner: sega}
+  - {name: CD PROJEKT, site: https://www.cdprojekt.com, owner: cd projekt red}
+  - {name: The Witcher, site: https://www.thewitcher.com, owner: cd projekt red}
+  - {name: Epic Games, site: https://www.epicgames.com, owner: epic games}
+  - {name: Fortnite, site: https://www.fortnite.com, owner: epic games}
+  - {name: Riot Games, site: https://www.riotgames.com, owner: riot games}
+  - {name: League of Legends, site: https://www.leagueoflegends.com, owner: riot games}
+  - {name: VALORANT, site: https://playvalorant.com, owner: riot games}
+  - {name: Bungie, site: https://www.bungie.net, owner: sony}
+  - {name: IO Interactive, site: https://ioi.dk, owner: io interactive}
+  - {name: Roberts Space Industries, site: https://robertsspaceindustries.com, owner: cloud imperium games}
+  - {name: Warner Bros. Games, site: https://www.wbgames.com, owner: warner bros. games}
+  - {name: Krafton, site: https://www.krafton.com, owner: krafton}
+  - {name: Battlegrounds Mobile India, site: https://www.battlegroundsmobileindia.com, owner: krafton}
+  - {name: Intel Newsroom, site: https://newsroom.intel.com, owner: intel}
+
 images:
   allowed_licenses:
     - Public domain
