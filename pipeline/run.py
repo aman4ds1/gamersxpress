@@ -877,6 +877,11 @@ def run(
                 failed_max_attempts = int(
                     cluster_section.get("failed_max_attempts", cluster.DEFAULT_FAILED_MAX_ATTEMPTS) or 0
                 )
+                unconfirmed_max_attempts = int(
+                    cluster_section.get(
+                        "unconfirmed_max_attempts", cluster.DEFAULT_UNCONFIRMED_MAX_ATTEMPTS
+                    ) or 0
+                )
                 min_event_overlap = int(
                     cluster_section.get("min_event_overlap", cluster.DEFAULT_EVENT_OVERLAP)
                 )
@@ -888,6 +893,7 @@ def run(
                     cooldown=seen_cooldown,
                     failed_cooldown_hours=failed_cooldown_hours,
                     failed_max_attempts=failed_max_attempts,
+                    unconfirmed_max_attempts=unconfirmed_max_attempts,
                     min_event_overlap=min_event_overlap,
                 )
         if not clusters:
@@ -1131,7 +1137,7 @@ def run(
                     gathered = None
                     facts = None
                     break
-                cluster.record_unconfirmed(failed, cluster_id, now=now)
+                cluster.record_unconfirmed(failed, cluster_id, now=now, verdict=True)
                 cluster.save_failed(failed, paths.failed)
                 candidates_report.append(
                     _candidate_entry(candidate, confirmed=False, reason="unconfirmed", outcome="dropped")

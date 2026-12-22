@@ -205,6 +205,12 @@ cluster:
   # counts toward the circuit breaker, so without a limit one stubborn story,
   # retried after each cooldown, could open the breaker on its own. 0 = no limit.
   failed_max_attempts: 3
+  # A story the facts stage found unconfirmed this many times with the SAME
+  # sources is not tried again: the retry after failed_cooldown_hours reads the
+  # same pages and fails the same way (GTA 6 / Circana was tried 4 times,
+  # 2026-12-20..22). A new source changes the cluster id and gives a fresh try.
+  # Fetch or readiness shortfalls do not count. 0 = no limit.
+  unconfirmed_max_attempts: 2
   # Two headlines joined by only one shared named entity must also share this
   # many event words (content words left after removing the entity and generic
   # words) before they may merge, unless they share a specific story type

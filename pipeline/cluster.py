@@ -68,6 +68,11 @@ DEFAULT_FAILED_COOLDOWN_HOURS = 24
 #: failure counts toward the circuit breaker, so one stubborn story retried after
 #: every cooldown could open it on its own. 0 or None means no limit.
 DEFAULT_FAILED_MAX_ATTEMPTS = 3
+#: How many facts-stage "unconfirmed" verdicts the same source set gets. The
+#: cluster id is a hash of its member URLs, so a retry after the cooldown reads
+#: the same pages and almost always fails the same way; a story that gains a
+#: source gets a new id and a fresh try. 0 = no limit.
+DEFAULT_UNCONFIRMED_MAX_ATTEMPTS = 2
 
 SEEN_COOLDOWN = dt.timedelta(days=7)
 DEFAULT_STALE_AFTER = dt.timedelta(days=7)
@@ -1437,6 +1442,7 @@ def record_unconfirmed(
     cluster_id: str,
     *,
     now: dt.datetime | None = None,
+    verdict: bool = False,
 ) -> dict:
     """Record a cluster that failed confirmation (``UnconfirmedStory``).
 
@@ -1444,12 +1450,19 @@ def record_unconfirmed(
     same source set: when the story gains or loses a member the id changes and
     the cluster is re-evaluated. Within the failed cooldown the unchanged
     cluster is skipped by :func:`cluster_items`; afterwards it is retried.
+
+    ``verdict`` marks a facts-stage verdict (not a readiness or fetch shortfall,
+    which can be transient): those are counted in ``verdicts`` and capped by
+    ``unconfirmed_max_attempts`` in :func:`cluster_items`.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
     entry = failed.setdefault("unconfirmed", {}).setdefault(str(cluster_id), {})
     entry["reason"] = "unconfirmed"
     entry["last_attempt"] = now.isoformat()
     entry["attempts"] = int(entry.get("attempts") or 0) + 1
+    # Always present on new entries, so only entries written before verdicts
+    # were counted fall back to their attempts in cluster_items.
+    entry["verdicts"] = int(entry.get("verdicts") or 0) + (1 if verdict else 0)
     return failed
 
 
@@ -1628,6 +1641,7 @@ def cluster_items(
     failed_cooldown: dt.timedelta | None = None,
     failed_cooldown_hours: int | None = None,
     failed_max_attempts: int | None = DEFAULT_FAILED_MAX_ATTEMPTS,
+    unconfirmed_max_attempts: int | None = DEFAULT_UNCONFIRMED_MAX_ATTEMPTS,
     threshold: float = SIMILARITY_THRESHOLD,
     min_event_overlap: int = DEFAULT_EVENT_OVERLAP,
 ) -> list[dict]:
@@ -1647,6 +1661,8 @@ def cluster_items(
 
     A story whose article failed twice waits ``failed_cooldown`` before its next
     try, and one that failed ``failed_max_attempts`` times is not tried again.
+    An unchanged source set the facts stage found unconfirmed
+    ``unconfirmed_max_attempts`` times is not tried again either.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
     trusted = trusted_source_names()
@@ -1704,6 +1720,19 @@ def cluster_items(
                     continue
         unconfirmed = failed.get("unconfirmed") or {}
         if str(cluster_id) in unconfirmed:
+            entry = unconfirmed[str(cluster_id)]
+            # Entries written before verdicts were counted: an entry whose last
+            # reason is the facts verdict counts its attempts as verdicts.
+            if "verdicts" in entry:
+                verdicts = int(entry.get("verdicts") or 0)
+            else:
+                verdicts = int(entry.get("attempts") or 0) if entry.get("reason") == "unconfirmed" else 0
+            if unconfirmed_max_attempts and verdicts >= unconfirmed_max_attempts:
+                logger.info(
+                    "skipping cluster %s: unconfirmed %d times with the same sources (limit %d)",
+                    cluster_id, verdicts, unconfirmed_max_attempts,
+                )
+                continue
             last_attempt = _parse_time(unconfirmed[str(cluster_id)].get("last_attempt"))
             if last_attempt is not None and (now - last_attempt) < failed_cooldown:
                 logger.info("skipping cluster %s: unconfirmed within cooldown", cluster_id)

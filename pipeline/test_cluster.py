@@ -1142,3 +1142,54 @@ def test_file_sizes_in_the_real_nier_headlines_are_no_longer_the_stories_entitie
     assert "Nier: Automata" in canonical and "nier: automata" in primary
     for entity in canonical + primary:
         assert "gb" not in entity.lower(), entity
+
+
+def _unconfirmed_story():
+    items = [
+        item("Circana: GTA 6 is the biggest launch in US history", "https://a.com/gta"),
+        item("GTA 6 biggest US launch ever, Circana data shows", "https://b.com/gta"),
+    ]
+    cluster_id = cluster.cluster_items(items, now=NOW)[0]["id"]
+    return items, cluster_id
+
+
+def test_unchanged_unconfirmed_cluster_is_retried_once_then_dropped():
+    # GTA 6 / Circana, 2026-12-20..22: the same source set failed confirmation
+    # four times, retried after every 24-hour cooldown.
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}}
+    cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=60), verdict=True)
+    later = NOW
+    assert [c["id"] for c in cluster.cluster_items(items, now=later, failed=failed)] == [cluster_id]
+
+    cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=30), verdict=True)
+    assert cluster.cluster_items(items, now=later, failed=failed) == []
+    # 0 switches the cap off: the cooldown alone decides again.
+    assert len(cluster.cluster_items(items, now=later, failed=failed, unconfirmed_max_attempts=0)) == 1
+
+
+def test_readiness_shortfalls_do_not_count_toward_the_unconfirmed_cap():
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}}
+    for hours in (90, 60, 30):
+        cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=hours))
+    assert len(cluster.cluster_items(items, now=NOW, failed=failed)) == 1
+
+
+def test_unconfirmed_entries_from_before_the_cap_count_their_attempts():
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}, "unconfirmed": {cluster_id: {
+        "reason": "unconfirmed", "attempts": 3,
+        "last_attempt": (NOW - dt.timedelta(hours=30)).isoformat(),
+    }}}
+    assert cluster.cluster_items(items, now=NOW, failed=failed) == []
+
+
+def test_a_new_source_gives_an_unconfirmed_story_a_fresh_try():
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}}
+    for hours in (60, 30):
+        cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=hours), verdict=True)
+    grown = items + [item("GTA 6 sets US launch record per Circana", "https://c.com/gta")]
+    clusters = cluster.cluster_items(grown, now=NOW, failed=failed)
+    assert len(clusters) == 1 and clusters[0]["id"] != cluster_id
