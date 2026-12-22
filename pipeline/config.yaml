@@ -1006,7 +1006,7 @@ score:
     # Non-news formats (2026-12-22): reader polls, year-end lists, guides,
     # trackers and deal posts took candidate slots and could never be confirmed.
     # Checked on 625 live feed items: none of the matches were news. Reviews
-    # stay covered (6755725); the list patterns spare sales charts.
+    # are handled by exclude_review_*; the list patterns spare sales charts.
     - "^(?:guide|feature|talking point|poll|opinion|game of the year)\\s*:"
     - "\\b(?:what|which) (?:are|have|did|do|would|will) (?:you|we all)\\b"
     - "\\bwhat['\\u2019]?s your\\b"
@@ -1028,6 +1028,18 @@ score:
     - "\\bgames to buy\\b"
     - "\\bfeatured build\\b"
     - "\\bhere['\\u2019]s what you (?:can )?get\\b"
+  # Reviews, previews and hands-on (owner-requested 2026-12-23): a game review's
+  # headline claim is an opinion and never confirms. Kept when the outlet is
+  # trusted for own_tests (it can confirm its own benchmarks). [] turns a list off.
+  exclude_review_title_patterns:
+    - "^(?:review|preview|hands-on|impressions)\\s*:"
+    - "^(?!.*\\b(?:under|opens?|launch(?:es|ed)?|begins?|antitrust|regulatory|probe|process)\\b).*\\breview\\s*(?:[-\\u2013\\u2014:&|(]|$)"
+    - "\\bhands-on\\b"
+    - "\\b(?:preview|impressions)\\s*[-\\u2013\\u2014:]"
+  exclude_review_url_patterns:
+    - "/(?:reviews?|previews?|hands-on)/"
+    - "/review-[^/]*/?$"
+    - "-review(?:-\\d+)?/?$"
   # Link paths that mark a non-news format even when the headline does not
   # (Eurogamer's "...-best-of-2026" essays, /guides/ pages). Matched against the
   # URL path only, never the host. /features/ is left out on purpose: trusted

@@ -1264,10 +1264,6 @@ def test_non_news_formats_are_filtered_out(title, link):
         ("Circana: GTA 6 tops the 10 best-selling games of 2026", "https://a.example/1"),
         ("Circana: the top 10 best-selling games of 2026", "https://a.example/1"),
         ("GTA 6 is now the best selling game of all time", "https://a.example/1"),
-        # Reviews stay covered (6755725): trusted outlets confirm their own tests.
-        ("Avengers: Doomsday: The Kotaku Review", "https://kotaku.com/avengers-doomsday-review"),
-        ("Biwin M560 2TB SSD Review: The DRAM-less drive to beat", "https://www.tomshardware.com/pc-components/ssds/biwin-m560-review"),
-        ("Review: Silver Palace (PS5)", "https://www.pushsquare.com/reviews/ps5/silver-palace"),
         # Trusted outlets publish interviews under /features/.
         (
             "Rockstar explains GTA 6's ending",
@@ -1303,3 +1299,60 @@ def test_config_exclusion_lists_match_the_code_defaults():
     added = score.DEFAULT_EXCLUDE_TITLE_PATTERNS[first:]
     assert score.load_exclude_title_patterns(config)[-len(added):] == added
     assert score.load_exclude_url_patterns(config) == score.DEFAULT_EXCLUDE_URL_PATTERNS
+
+
+# --- reviews: dropped unless the outlet is trusted for own_tests (2026-12-23) --
+
+
+@pytest.mark.parametrize(
+    "title, link, source",
+    [
+        ("Avengers: Doomsday: The Kotaku Review", "https://kotaku.com/a-2001", "Kotaku"),
+        ("Logitech G Pro X3 Superstrike review", "https://www.pcgamer.com/x/", "PC Gamer"),
+        ("Attack On Titan 3 Review – The Problem With Adaptations", "https://a.example/1", "Game Informer"),
+        ("Review: Silver Palace (PS5) - Sherlock Holmes Goes Gacha", "https://a.example/1", "Push Square"),
+        ("Clutch Preview - Ready At The Starting Line", "https://a.example/1", "Game Informer"),
+        ("Sherlock Holmes goes gacha", "https://www.pushsquare.com/reviews/ps5/silver-palace", "Push Square"),
+        ("Spirit Crossing roots", "https://www.siliconera.com/review-you-can-see-cozy-groves-roots/", "Siliconera"),
+        ("World of Warcraft: Forever", "https://www.eurogamer.net/world-of-warcraft-forever-review", "Eurogamer"),
+    ],
+)
+def test_game_reviews_are_filtered_out(title, link, source):
+    assert score.filter_excluded_items([{"title": title, "link": link, "source_name": source}]) == []
+
+
+@pytest.mark.parametrize(
+    "title, source",
+    [
+        ("Biwin M560 2TB SSD Review: The DRAM-less drive to beat", "Tom's Hardware"),
+        ("Phanteks EX6 Case Review & Benchmarks: Thermals & Build Quality", "GamersNexus"),
+        ("NZXT S5 RGB Case Review (£50!)", "KitGuru"),
+        ("Axiloop MC8 hands-on — $1,499 printer", "Tom's Hardware"),
+        # Not a review at all: a review process, a preview build.
+        ("Valve Blocks Third-Party Steam Events As Alternatives to Next Fest Swamp Review Process", "TechPowerUp"),
+        ("UK regulator opens review of Microsoft cloud gaming deal", "Eurogamer"),
+        ("SteamOS 3.10.3 Preview brings bug fixes", "GamingOnLinux"),
+    ],
+)
+def test_reviews_from_own_test_outlets_and_review_news_are_kept(title, source):
+    items = [{"title": title, "link": "https://a.example/x-review", "source_name": source}]
+    if source in ("TechPowerUp", "Eurogamer"):
+        items[0]["link"] = "https://a.example/news/1"
+    assert score.filter_excluded_items(items) == items
+
+
+def test_own_test_sources_come_from_trusted_for():
+    config = {"sources": [
+        {"name": "Tom's Hardware", "trusted_for": ["own_tests", "interviews"]},
+        {"name": "PC Gamer", "trusted_for": ["interviews"]},
+        {"name": "IGN"},
+    ]}
+    assert score.load_own_test_sources(config) == frozenset({"tom's hardware"})
+
+
+def test_review_lists_in_config_match_the_code_and_can_be_turned_off():
+    config = score.load_config()
+    assert score.load_exclude_review_title_patterns(config) == score.DEFAULT_EXCLUDE_REVIEW_TITLE_PATTERNS
+    assert score.load_exclude_review_url_patterns(config) == score.DEFAULT_EXCLUDE_REVIEW_URL_PATTERNS
+    item = {"title": "Reshine Review", "link": "https://a.example/1", "source_name": "The Xbox Hub"}
+    assert score.filter_excluded_items([item], review_patterns=[], review_url_patterns=[]) == [item]

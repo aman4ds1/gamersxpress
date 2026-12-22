@@ -128,7 +128,7 @@ DEFAULT_EXCLUDE_TITLE_PATTERNS = [
     # Non-news formats (2026-12-22): reader polls, year-end lists, guides,
     # trackers and deal posts took candidate slots and could never be
     # confirmed. Checked on 625 live feed items: none of the matches were news.
-    # Reviews stay covered (6755725); the list patterns spare sales charts.
+    # Reviews are handled below; the list patterns spare sales charts.
     r"^(?:guide|feature|talking point|poll|opinion|game of the year)\s*:",
     r"\b(?:what|which) (?:are|have|did|do|would|will) (?:you|we all)\b",
     r"\bwhat['\u2019]?s your\b",
@@ -150,6 +150,27 @@ DEFAULT_EXCLUDE_TITLE_PATTERNS = [
     r"\bgames to buy\b",
     r"\bfeatured build\b",
     r"\bhere['\u2019]s what you (?:can )?get\b",
+]
+
+#: Reviews, previews and hands-on pieces (owner-requested 2026-12-23). A game
+#: review's headline claim is an opinion, which never confirms, so it only
+#: wastes a candidate slot. A review from an outlet trusted for ``own_tests``
+#: (its own benchmarks: Tom's Hardware, GamersNexus, ...) is kept, because
+#: that outlet can confirm its own test results (docs/PLAN.md stage 6). A
+#: headline ending in "review" is kept when it is about a review process
+#: ("UK regulator opens review", "under review"). Editable through
+#: ``score.exclude_review_title_patterns`` and ``score.exclude_review_url_patterns``.
+DEFAULT_EXCLUDE_REVIEW_TITLE_PATTERNS = [
+    r"^(?:review|preview|hands-on|impressions)\s*:",
+    r"^(?!.*\b(?:under|opens?|launch(?:es|ed)?|begins?|antitrust|regulatory|probe|process)\b)"
+    r".*\breview\s*(?:[-\u2013\u2014:&|(]|$)",
+    r"\bhands-on\b",
+    r"\b(?:preview|impressions)\s*[-\u2013\u2014:]",
+]
+DEFAULT_EXCLUDE_REVIEW_URL_PATTERNS = [
+    r"/(?:reviews?|previews?|hands-on)/",
+    r"/review-[^/]*/?$",
+    r"-review(?:-\d+)?/?$",
 ]
 
 #: Link paths that mark a non-news format even when the headline does not
@@ -319,6 +340,36 @@ def load_exclude_url_patterns(config: dict | None = None) -> list[str]:
     if isinstance(patterns, list):
         return [str(pattern) for pattern in patterns]
     return list(DEFAULT_EXCLUDE_URL_PATTERNS)
+
+
+def _pattern_list(config: dict | None, key: str, default: list[str]) -> list[str]:
+    if config is None:
+        config = load_config()
+    patterns = (config.get("score") or {}).get(key)
+    if isinstance(patterns, list):
+        return [str(pattern) for pattern in patterns]
+    return list(default)
+
+
+def load_exclude_review_title_patterns(config: dict | None = None) -> list[str]:
+    """Review headline patterns from ``score.exclude_review_title_patterns`` ([] turns them off)."""
+    return _pattern_list(config, "exclude_review_title_patterns", DEFAULT_EXCLUDE_REVIEW_TITLE_PATTERNS)
+
+
+def load_exclude_review_url_patterns(config: dict | None = None) -> list[str]:
+    """Review link-path patterns from ``score.exclude_review_url_patterns`` ([] turns them off)."""
+    return _pattern_list(config, "exclude_review_url_patterns", DEFAULT_EXCLUDE_REVIEW_URL_PATTERNS)
+
+
+def load_own_test_sources(config: dict | None = None) -> frozenset[str]:
+    """Lowercased names of sources trusted for ``own_tests``; their reviews are kept."""
+    if config is None:
+        config = load_config()
+    return frozenset(
+        str(entry.get("name") or "").strip().lower()
+        for entry in (config.get("sources") or [])
+        if isinstance(entry, dict) and entry.get("name") and "own_tests" in (entry.get("trusted_for") or [])
+    )
 
 
 def excluded_url_pattern(url: str, patterns: Iterable[str] | None = None) -> str | None:
@@ -524,6 +575,9 @@ def filter_excluded_items(
     patterns: Iterable[str] | None = None,
     *,
     url_patterns: Iterable[str] | None = None,
+    review_patterns: Iterable[str] | None = None,
+    review_url_patterns: Iterable[str] | None = None,
+    own_test_sources: Iterable[str] | None = None,
     on_excluded: Any = None,
 ) -> list[dict]:
     """Drop feed items whose headline or link path marks a non-news format.
@@ -532,18 +586,32 @@ def filter_excluded_items(
     story and inflate its source count. ``url_patterns`` (default
     :func:`load_exclude_url_patterns`) match the link's path only. Logs one
     line per matched pattern and, when ``on_excluded`` is given, calls
-    ``on_excluded(pattern, count)`` for each.
+    ``on_excluded(pattern, count)`` for each. A review, preview or hands-on
+    item (``review_patterns`` on the headline, ``review_url_patterns`` on the
+    path) is dropped too unless its ``source_name`` is in ``own_test_sources``.
     """
     if patterns is None:
         patterns = load_exclude_title_patterns()
     patterns = list(patterns)
     url_patterns = load_exclude_url_patterns() if url_patterns is None else list(url_patterns)
+    review_patterns = load_exclude_review_title_patterns() if review_patterns is None else list(review_patterns)
+    review_url_patterns = (
+        load_exclude_review_url_patterns() if review_url_patterns is None else list(review_url_patterns)
+    )
+    own_test_sources = frozenset(
+        str(name).strip().lower()
+        for name in (load_own_test_sources() if own_test_sources is None else own_test_sources)
+    )
     kept: list[dict] = []
     counts: dict[str, int] = {}
     for item in items or []:
         pattern = cluster.excluded_title_pattern(str(item.get("title") or ""), patterns)
         if pattern is None and url_patterns:
             pattern = excluded_url_pattern(str(item.get("link") or item.get("url") or ""), url_patterns)
+        if pattern is None and str(item.get("source_name") or "").strip().lower() not in own_test_sources:
+            pattern = cluster.excluded_title_pattern(str(item.get("title") or ""), review_patterns)
+            if pattern is None and review_url_patterns:
+                pattern = excluded_url_pattern(str(item.get("link") or item.get("url") or ""), review_url_patterns)
         if pattern is None:
             kept.append(item)
         else:
@@ -1084,6 +1152,8 @@ __all__ = [
     "DEFAULT_CATEGORY",
     "DEFAULT_EXCLUDE_TITLE_PATTERNS",
     "DEFAULT_EXCLUDE_URL_PATTERNS",
+    "DEFAULT_EXCLUDE_REVIEW_TITLE_PATTERNS",
+    "DEFAULT_EXCLUDE_REVIEW_URL_PATTERNS",
     "excluded_url_pattern",
     "DEFAULT_MAX_CANDIDATES_PER_RUN",
     "DEFAULT_MAX_CANDIDATES_PER_ENTITY",
@@ -1103,6 +1173,9 @@ __all__ = [
     "ineligible_reason",
     "load_exclude_title_patterns",
     "load_exclude_url_patterns",
+    "load_exclude_review_title_patterns",
+    "load_exclude_review_url_patterns",
+    "load_own_test_sources",
     "load_min_distinct_owners",
     "load_min_score_corroborated",
     "load_min_sources",
