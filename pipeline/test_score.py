@@ -1205,3 +1205,101 @@ def test_the_fallback_setting_is_read_from_config():
     assert settings == {
         "enabled": True, "categories": ["esports"], "after_hours": 6.0, "min_score": 55.0, "max_candidates": 2,
     }
+
+
+# --- non-news formats: polls, lists, guides, trackers, deals (2026-12-22) ----
+
+
+@pytest.mark.parametrize(
+    "title, link",
+    [
+        # Headlines seen in the live feeds on 2026-12-22.
+        ("What have you bought in the Steam Winter Sale? (And why?)", "https://a.example/1"),
+        ("What are we all playing this weekend?", "https://a.example/1"),
+        ("What's your top videogame track of 2026?", "https://a.example/1"),
+        ("GameSpot’s Top 10 Games of 2026", "https://a.example/1"),
+        ("This is why Grand Theft Auto 6 is VGC’s Game of the Year 2026", "https://a.example/1"),
+        ("Game of the Year: Aaron's Top 5 PS5 Games of 2026", "https://a.example/1"),
+        ("The Top 10 Best Video Game Intros Of All Time", "https://a.example/1"),
+        ("Best PPSh-41 loadout in Warzone", "https://a.example/1"),
+        ("Pokémon Go 'Winter Holiday' 2026 event guide", "https://a.example/1"),
+        ("Guide: All PS Plus Games Available Now", "https://a.example/1"),
+        ("Talking Point: What Are You Playing This Weekend? - Issue 663", "https://a.example/1"),
+        ("How to unlock all brawlers in Brawl Stars", "https://a.example/1"),
+        ("CS2 esports calendar 2027: All tier 1 tournaments, Major dates, and results tracker", "https://a.example/1"),
+        ("What free games are on Epic Games Store today (Dec. 22)?", "https://a.example/1"),
+        ("Nintendo Holiday Sale Has Tons of Amazing Digital Deals", "https://a.example/1"),
+        ("Save $750 on the Asus V16 at Best Buy", "https://a.example/1"),
+        ("MSI Call Of Duty: Modern Warfare 4 Featured Build", "https://a.example/1"),
+        ("All Fortnite Winterfest 2026 presents revealed: Here’s what you can get", "https://a.example/1"),
+        # Only the link gives the format away.
+        (
+            "A stranger showing unexpected mercy in Marathon felt like a moment of brilliant rebellion",
+            "https://www.eurogamer.net/marathon-best-of-2026",
+        ),
+        ("Ranked Rush explained: Timeless Victorious skins", "https://esports.gg/guides/league-of-legends/ranked-rush/"),
+        ("League of Legends' year in review proves ARAM Mayhem", "https://www.pcgamesn.com/lol/year-in-review-2026"),
+    ],
+)
+def test_non_news_formats_are_filtered_out(title, link):
+    kept = score.filter_excluded_items(
+        [{"title": title, "link": link}],
+        score.DEFAULT_EXCLUDE_TITLE_PATTERNS,
+        url_patterns=score.DEFAULT_EXCLUDE_URL_PATTERNS,
+    )
+    assert kept == []
+
+
+@pytest.mark.parametrize(
+    "title, link",
+    [
+        ("Valve Blocks Third-Party Steam Events As Alternatives to Next Fest Swamp Review Process", "https://a.example/1"),
+        ("UK regulator opens review of Microsoft cloud gaming deal", "https://a.example/1"),
+        ("Savvy Games' EA purchase under review", "https://a.example/1"),
+        ("SteamOS 3.9.10 Beta and SteamOS 3.10.3 Preview bring bug fixes", "https://a.example/1"),
+        ("Halo is officially getting its own feature film in partnership with Skydance", "https://a.example/1"),
+        ("Mass Effect 5 footage appears online, showing planned features", "https://a.example/1"),
+        ("Amazon goes nuclear with deal for 12 small modular reactors", "https://a.example/1"),
+        ("Clair Obscur wins Game of the Year at The Game Awards", "https://a.example/1"),
+        ("Circana: GTA 6 tops the 10 best-selling games of 2026", "https://a.example/1"),
+        ("Circana: the top 10 best-selling games of 2026", "https://a.example/1"),
+        ("GTA 6 is now the best selling game of all time", "https://a.example/1"),
+        # Reviews stay covered (6755725): trusted outlets confirm their own tests.
+        ("Avengers: Doomsday: The Kotaku Review", "https://kotaku.com/avengers-doomsday-review"),
+        ("Biwin M560 2TB SSD Review: The DRAM-less drive to beat", "https://www.tomshardware.com/pc-components/ssds/biwin-m560-review"),
+        ("Review: Silver Palace (PS5)", "https://www.pushsquare.com/reviews/ps5/silver-palace"),
+        # Trusted outlets publish interviews under /features/.
+        (
+            "Rockstar explains GTA 6's ending",
+            "https://www.videogameschronicle.com/features/rockstar-explains-gta-6-ending/",
+        ),
+        # The host is never matched, only the path.
+        ("Nvidia announces RTX 5090", "https://reviews.example.com/news/nvidia-rtx-5090"),
+    ],
+)
+def test_news_is_not_mistaken_for_a_non_news_format(title, link):
+    items = [{"title": title, "link": link}]
+    kept = score.filter_excluded_items(
+        items,
+        score.DEFAULT_EXCLUDE_TITLE_PATTERNS,
+        url_patterns=score.DEFAULT_EXCLUDE_URL_PATTERNS,
+    )
+    assert kept == items
+
+
+def test_url_exclusion_follows_config_and_an_empty_list_turns_it_off():
+    assert score.load_exclude_url_patterns({"score": {}}) == score.DEFAULT_EXCLUDE_URL_PATTERNS
+    assert score.load_exclude_url_patterns({"score": {"exclude_url_patterns": []}}) == []
+    item = {"title": "Big Walk felt like a triumph", "link": "https://www.eurogamer.net/big-walk-best-of-2026"}
+    assert score.filter_excluded_items([item], [], url_patterns=[]) == [item]
+    assert score.filter_excluded_items([item], [], url_patterns=score.DEFAULT_EXCLUDE_URL_PATTERNS) == []
+
+
+def test_config_exclusion_lists_match_the_code_defaults():
+    config = score.load_config()
+    # Older entries spell some characters differently in YAML; the non-news
+    # entries added on 2026-12-22 must match exactly.
+    first = score.DEFAULT_EXCLUDE_TITLE_PATTERNS.index(r"^(?:guide|feature|talking point|poll|opinion|game of the year)\s*:")
+    added = score.DEFAULT_EXCLUDE_TITLE_PATTERNS[first:]
+    assert score.load_exclude_title_patterns(config)[-len(added):] == added
+    assert score.load_exclude_url_patterns(config) == score.DEFAULT_EXCLUDE_URL_PATTERNS

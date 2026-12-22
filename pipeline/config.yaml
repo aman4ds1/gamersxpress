@@ -1003,6 +1003,39 @@ score:
     - '\bgift guide\b'
     - '\bbuying guide\b'
     - '\bbest .{0,40}(?:upgrades|accessories|deals)\b'
+    # Non-news formats (2026-12-22): reader polls, year-end lists, guides,
+    # trackers and deal posts took candidate slots and could never be confirmed.
+    # Checked on 625 live feed items: none of the matches were news. Reviews
+    # stay covered (6755725); the list patterns spare sales charts.
+    - "^(?:guide|feature|talking point|poll|opinion|game of the year)\\s*:"
+    - "\\b(?:what|which) (?:are|have|did|do|would|will) (?:you|we all)\\b"
+    - "\\bwhat['\\u2019]?s your\\b"
+    - "\\bplay(?:ing)? this weekend\\b"
+    - "^game of the year\\b"
+    - "\\b(?:my|our|\\w+['\\u2019]s) game of the year\\b"
+    - "^(?!.*\\b(?:best[- ]?selling|most[- ](?:played|watched|wishlisted|sold)|sales|charts?)\\b).*\\btop \\d+\\b.{0,40}\\bof (?:20\\d\\d|the year|all time)\\b"
+    - "^(?!.*\\b(?:best[- ]?selling|most[- ](?:played|watched|wishlisted|sold)|sales|charts?)\\b).*\\bbest .{0,40}\\bof all time\\b"
+    - "\\bbest .{0,30}\\bloadout\\b"
+    - "\\bhow to (?:unlock|get|find|beat|complete|fix|farm)\\b"
+    - "\\bguide\\s*(?:[-\\u2013\\u2014:]|$)"
+    - "\\bresults tracker\\b"
+    - "\\bpatch schedule\\b"
+    - "\\bcoming out this week\\b"
+    - "\\bwhat free games\\b"
+    - "^(?:save|score|get) (?:up to )?[$\\u00a3\\u20ac]\\d"
+    - "\\bdeals? (?:roundup|of the day)\\b"
+    - "\\b(?:amazing|great|huge|tons of) (?:\\w+ ){0,2}deals\\b"
+    - "\\bgames to buy\\b"
+    - "\\bfeatured build\\b"
+    - "\\bhere['\\u2019]s what you (?:can )?get\\b"
+  # Link paths that mark a non-news format even when the headline does not
+  # (Eurogamer's "...-best-of-2026" essays, /guides/ pages). Matched against the
+  # URL path only, never the host. /features/ is left out on purpose: trusted
+  # outlets publish interviews there. An empty list turns URL exclusion off.
+  exclude_url_patterns:
+    - "/(?:opinions?|guides?|deals|lists?|best-of)/"
+    - "-best-of-20\\d\\d/?$"
+    - "[-/]year-in-review-20\\d\\d/?$"
   # Topics the site does not cover, grouped so a skipped story's reason names the
   # topic that blocked it ("blocked topic: lawsuits_and_regulation"). Each entry is a
   # case-insensitive regex matched against the headline of any story in the

@@ -30,6 +30,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import urlparse
 
 import re
 
@@ -124,6 +125,42 @@ DEFAULT_EXCLUDE_TITLE_PATTERNS = [
     r"\bgift guide\b",
     r"\bbuying guide\b",
     r"\bbest .{0,40}(?:upgrades|accessories|deals)\b",
+    # Non-news formats (2026-12-22): reader polls, year-end lists, guides,
+    # trackers and deal posts took candidate slots and could never be
+    # confirmed. Checked on 625 live feed items: none of the matches were news.
+    # Reviews stay covered (6755725); the list patterns spare sales charts.
+    r"^(?:guide|feature|talking point|poll|opinion|game of the year)\s*:",
+    r"\b(?:what|which) (?:are|have|did|do|would|will) (?:you|we all)\b",
+    r"\bwhat['\u2019]?s your\b",
+    r"\bplay(?:ing)? this weekend\b",
+    r"^game of the year\b",
+    r"\b(?:my|our|\w+['\u2019]s) game of the year\b",
+    r"^(?!.*\b(?:best[- ]?selling|most[- ](?:played|watched|wishlisted|sold)|sales|charts?)\b).*\btop \d+\b.{0,40}\bof (?:20\d\d|the year|all time)\b",
+    r"^(?!.*\b(?:best[- ]?selling|most[- ](?:played|watched|wishlisted|sold)|sales|charts?)\b).*\bbest .{0,40}\bof all time\b",
+    r"\bbest .{0,30}\bloadout\b",
+    r"\bhow to (?:unlock|get|find|beat|complete|fix|farm)\b",
+    r"\bguide\s*(?:[-\u2013\u2014:]|$)",
+    r"\bresults tracker\b",
+    r"\bpatch schedule\b",
+    r"\bcoming out this week\b",
+    r"\bwhat free games\b",
+    r"^(?:save|score|get) (?:up to )?[$\u00a3\u20ac]\d",
+    r"\bdeals? (?:roundup|of the day)\b",
+    r"\b(?:amazing|great|huge|tons of) (?:\w+ ){0,2}deals\b",
+    r"\bgames to buy\b",
+    r"\bfeatured build\b",
+    r"\bhere['\u2019]s what you (?:can )?get\b",
+]
+
+#: Link paths that mark a non-news format even when the headline does not
+#: (Eurogamer's "...-best-of-2026" essays, /guides/ pages). Matched
+#: case-insensitively against the URL path only, never the host. /features/ is
+#: left out on purpose: trusted outlets publish interviews there. Editable
+#: through ``score.exclude_url_patterns``; an empty list turns this off.
+DEFAULT_EXCLUDE_URL_PATTERNS = [
+    r"/(?:opinions?|guides?|deals|lists?|best-of)/",
+    r"-best-of-20\d\d/?$",
+    r"[-/]year-in-review-20\d\d/?$",
 ]
 
 #: News-signal words a seed headline may carry. A match earns
@@ -267,6 +304,29 @@ def load_exclude_title_patterns(config: dict | None = None) -> list[str]:
     if isinstance(patterns, list) and patterns:
         return [str(pattern) for pattern in patterns]
     return list(DEFAULT_EXCLUDE_TITLE_PATTERNS)
+
+
+def load_exclude_url_patterns(config: dict | None = None) -> list[str]:
+    """Link-path exclusion patterns from ``score.exclude_url_patterns``.
+
+    A missing or malformed entry falls back to
+    :data:`DEFAULT_EXCLUDE_URL_PATTERNS`; an explicit empty list turns URL
+    exclusion off.
+    """
+    if config is None:
+        config = load_config()
+    patterns = (config.get("score") or {}).get("exclude_url_patterns")
+    if isinstance(patterns, list):
+        return [str(pattern) for pattern in patterns]
+    return list(DEFAULT_EXCLUDE_URL_PATTERNS)
+
+
+def excluded_url_pattern(url: str, patterns: Iterable[str] | None = None) -> str | None:
+    """The first URL pattern a link's path matches, else None (host ignored)."""
+    path = urlparse(str(url or "")).path
+    if not path:
+        return None
+    return cluster.excluded_title_pattern(path, patterns)
 
 
 def load_blocked_topics(config: dict | None = None) -> list[tuple[str, str, bool]]:
@@ -463,21 +523,27 @@ def filter_excluded_items(
     items: list[dict] | None,
     patterns: Iterable[str] | None = None,
     *,
+    url_patterns: Iterable[str] | None = None,
     on_excluded: Any = None,
 ) -> list[dict]:
-    """Drop feed items whose headline matches a format-exclusion pattern.
+    """Drop feed items whose headline or link path marks a non-news format.
 
-    Applied before clustering so a promo headline can never join a story and
-    inflate its source count. Logs one line per matched pattern and, when
-    ``on_excluded`` is given, calls ``on_excluded(pattern, count)`` for each.
+    Applied before clustering so a promo headline or a review can never join a
+    story and inflate its source count. ``url_patterns`` (default
+    :func:`load_exclude_url_patterns`) match the link's path only. Logs one
+    line per matched pattern and, when ``on_excluded`` is given, calls
+    ``on_excluded(pattern, count)`` for each.
     """
     if patterns is None:
         patterns = load_exclude_title_patterns()
     patterns = list(patterns)
+    url_patterns = load_exclude_url_patterns() if url_patterns is None else list(url_patterns)
     kept: list[dict] = []
     counts: dict[str, int] = {}
     for item in items or []:
         pattern = cluster.excluded_title_pattern(str(item.get("title") or ""), patterns)
+        if pattern is None and url_patterns:
+            pattern = excluded_url_pattern(str(item.get("link") or item.get("url") or ""), url_patterns)
         if pattern is None:
             kept.append(item)
         else:
@@ -1017,6 +1083,8 @@ __all__ = [
     "CATEGORY_KEYWORDS",
     "DEFAULT_CATEGORY",
     "DEFAULT_EXCLUDE_TITLE_PATTERNS",
+    "DEFAULT_EXCLUDE_URL_PATTERNS",
+    "excluded_url_pattern",
     "DEFAULT_MAX_CANDIDATES_PER_RUN",
     "DEFAULT_MAX_CANDIDATES_PER_ENTITY",
     "DEFAULT_MIN_DISTINCT_OWNERS",
@@ -1034,6 +1102,7 @@ __all__ = [
     "has_news_signal",
     "ineligible_reason",
     "load_exclude_title_patterns",
+    "load_exclude_url_patterns",
     "load_min_distinct_owners",
     "load_min_score_corroborated",
     "load_min_sources",

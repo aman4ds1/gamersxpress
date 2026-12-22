@@ -725,6 +725,7 @@ def run(
     if manual is None:
         manual = manual_stage.parse_request(env)
     exclude_patterns = score_stage.load_exclude_title_patterns(raw_config)
+    exclude_url_patterns = score_stage.load_exclude_url_patterns(raw_config)
     try:
         sources = ingest_stage.load_sources(config_path)
     except ingest_stage.ConfigError:
@@ -859,7 +860,7 @@ def run(
                     items = ingested.get("items") or []
                 # Drop promo/format headlines before they can cluster, so a deal
                 # post can never join a story and inflate its source count.
-                items = score_stage.filter_excluded_items(items, exclude_patterns)
+                items = score_stage.filter_excluded_items(items, exclude_patterns, url_patterns=exclude_url_patterns)
 
             with timings.stage("cluster"):
                 pool = cluster.load_pool(paths.pool)
@@ -869,7 +870,7 @@ def run(
                 # tier 3), then re-filter the merged pool so exclusion applies to
                 # stale items carried over from earlier runs too.
                 ingest_stage.reattribute_items(pool.get("items") or [], sources)
-                pool["items"] = score_stage.filter_excluded_items(pool.get("items") or [], exclude_patterns)
+                pool["items"] = score_stage.filter_excluded_items(pool.get("items") or [], exclude_patterns, url_patterns=exclude_url_patterns)
                 cluster.save_pool(pool, now=now, path=paths.pool)
 
                 seen = cluster.load_seen(paths.seen)
