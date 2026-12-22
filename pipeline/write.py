@@ -878,8 +878,53 @@ def _removable_heading_indices(
 DELETE_MAX_SHARE = 1 / 3
 
 
+#: Share of a central claim's content words a sentence must carry to state it.
+CENTRAL_SENTENCE_OVERLAP = 0.6
+_CENTRAL_WORD_RE = re.compile(r"[a-z0-9]+")
+_CENTRAL_STOPWORDS = frozenset(
+    "a an and are as at be been by for from has have in into is it its of on or that the "
+    "their this to was were will with".split()
+)
+
+
+def _central_words(text: object) -> set[str]:
+    words = _CENTRAL_WORD_RE.findall(_fold(str(text or "")))
+    return {word for word in words if word not in _CENTRAL_STOPWORDS}
+
+
+def states_central_claim(sentence: object, central_values: list[Any] | None) -> bool:
+    """True when ``sentence`` carries the story's central claim.
+
+    It must hold at least :data:`CENTRAL_SENTENCE_OVERLAP` of the content words
+    of one of ``central_values`` (the facts sheet's central claim), and at least
+    three of them, so a passing mention of the game's name never qualifies.
+    """
+    words = _central_words(sentence)
+    for value in central_values or []:
+        target = _central_words(value)
+        if len(target) < 3:
+            continue
+        shared = len(words & target)
+        if shared >= 3 and shared / len(target) >= CENTRAL_SENTENCE_OVERLAP:
+            return True
+    return False
+
+
+def central_claim_values(facts: Any) -> list[str]:
+    """The central claim's value and claim text from a facts sheet."""
+    values: list[str] = []
+    for claim in (facts or {}).get("claims") or [] if isinstance(facts, dict) else []:
+        if isinstance(claim, dict) and claim.get("central"):
+            values.extend(str(claim.get(key) or "") for key in ("value", "claim") if claim.get(key))
+    return values
+
+
 def delete_flagged_sentences(
-    article: str, clauses: list[Any], *, max_share: float = DELETE_MAX_SHARE
+    article: str,
+    clauses: list[Any],
+    *,
+    max_share: float = DELETE_MAX_SHARE,
+    central_values: list[Any] | None = None,
 ) -> tuple[str, list[str]]:
     """Remove the sentences that carry a flagged clause, in code; return ``(article, removed sentences)``.
 
@@ -891,6 +936,9 @@ def delete_flagged_sentences(
 
     * no sentence carries a flagged clause;
     * the lead (the first sentence that is not a heading) is flagged: the story itself is in question;
+    * a flagged sentence states the central claim (``central_values``, from the facts sheet): an article
+      without its news is no article, so it fails instead (Halo / Warcraft, 2026-12-20: the headline
+      sentence was cut and 119 words about other things were left);
     * more than ``max_share`` of the body's sentences would go (the lead is always kept, so never all of them).
     """
     text = str(article or "")
@@ -907,6 +955,11 @@ def delete_flagged_sentences(
         return text, []
     content = [index for index, sentence in enumerate(flat) if not is_heading(sentence)]
     if flags[content[0]]:
+        return text, []
+    if central_values and any(
+        flagged and states_central_claim(sentence, central_values)
+        for flagged, sentence in zip(flags, flat)
+    ):
         return text, []
     dependents = _dependent_indices(body, flags)
     headings = _removable_heading_indices(body, flags, dependents)

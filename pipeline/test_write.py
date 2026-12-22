@@ -1548,3 +1548,55 @@ def test_the_lengthen_prompt_carries_the_counts_the_draft_and_numbered_facts():
     assert "161 words" in prompt and "at least 200" in prompt
     assert "Players open the Xbox app" in prompt and "F1" in prompt
     assert "{{" not in prompt
+
+
+# --- the headline sentence is never deleted in code (Halo / Warcraft, 2026-12-20) ---
+
+HALO_CENTRAL = ["Halo will be developed into the first-ever Halo feature film and Warcraft into a television series."]
+HALO_ARTICLE = (
+    REPAIR_FRONT
+    + "Xbox announced an expanded partnership with Skydance on December 18, 2026 to bring Halo and Warcraft to new screens. "
+    "Under the deal, the Halo franchise is set to get its first-ever feature film, and the Warcraft franchise will be "
+    "adapted into a television series. Jonathan Nolan, Lisa Joy and Athena Wickham will serve as the Warcraft series' "
+    "executive producers. There is no word yet on who will write, direct, or star in the Halo film. "
+    "Neither project has a release date. A movie based on the Warcraft game was released in 2016. "
+    "The live-action Halo series on Paramount+ was cancelled in 2024 after two seasons.\n"
+)
+HALO_HEADLINE = (
+    "Under the deal, the Halo franchise is set to get its first-ever feature film, and the Warcraft franchise "
+    "will be adapted into a television series."
+)
+HALO_PRODUCERS = (
+    "Jonathan Nolan, Lisa Joy and Athena Wickham will serve as the Warcraft series' executive producers."
+)
+
+
+def test_states_central_claim_recognises_the_headline_sentence_only():
+    assert write_module.states_central_claim(HALO_HEADLINE, HALO_CENTRAL)
+    assert not write_module.states_central_claim(HALO_PRODUCERS, HALO_CENTRAL)
+    assert not write_module.states_central_claim("Neither project has a release date.", HALO_CENTRAL)
+    assert not write_module.states_central_claim(HALO_HEADLINE, [])
+
+
+def test_delete_flagged_sentences_never_deletes_the_headline_sentence():
+    result, removed = write_module.delete_flagged_sentences(
+        HALO_ARTICLE, [HALO_HEADLINE, HALO_PRODUCERS], central_values=HALO_CENTRAL
+    )
+    assert (result, removed) == (HALO_ARTICLE, [])
+
+
+def test_delete_flagged_sentences_still_deletes_other_sentences_with_central_values():
+    result, removed = write_module.delete_flagged_sentences(
+        HALO_ARTICLE, [HALO_PRODUCERS], central_values=HALO_CENTRAL
+    )
+    assert removed == [HALO_PRODUCERS]
+    assert HALO_HEADLINE in result
+
+
+def test_central_claim_values_reads_the_central_claim():
+    facts = {"claims": [
+        {"claim": "Other", "value": "Something else", "central": False},
+        {"claim": "Halo film", "value": HALO_CENTRAL[0], "central": True},
+    ]}
+    assert write_module.central_claim_values(facts) == [HALO_CENTRAL[0], "Halo film"]
+    assert write_module.central_claim_values(None) == []

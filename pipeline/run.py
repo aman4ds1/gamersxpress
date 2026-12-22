@@ -1268,6 +1268,8 @@ def run(
         # facts sheet is rejected below without a second verification call, with
         # the original draft kept and the same failure as a failed re-verify.
         repair_problems: list[str] = []
+        # The sentence that states the story's news is never deleted in code (2026-12-22).
+        central_values = write_stage.central_claim_values(facts)
         if verify_report.failure_reason == "article_rejected" and verify_report.unsupported:
             changed_clauses = list(verify_report.unsupported)
             sentence_reasons = {
@@ -1297,7 +1299,9 @@ def run(
             ]
             working, deleted = (draft, [])
             if rumor_clauses:
-                working, deleted = write_stage.delete_flagged_sentences(draft, rumor_clauses)
+                working, deleted = write_stage.delete_flagged_sentences(
+                    draft, rumor_clauses, central_values=central_values
+                )
             if deleted:
                 logger.info("repair deleted %d rumor sentence(s) in code: %s", len(deleted), deleted)
                 gone = {_fold_clause(clause) for clause in rumor_clauses}
@@ -1353,7 +1357,18 @@ def run(
             and verify_report.unsupported
             and not verify_report.unmatched_numbers
         ):
-            trimmed, removed = write_stage.delete_flagged_sentences(draft, list(verify_report.unsupported))
+            trimmed, removed = write_stage.delete_flagged_sentences(
+                draft, list(verify_report.unsupported), central_values=central_values
+            )
+            if not removed and any(
+                write_stage.states_central_claim(clause, central_values)
+                for clause in verify_report.unsupported
+            ):
+                logger.warning(
+                    "verify rejected the sentence that states the headline fact; it is not deleted "
+                    "(an article without its news is no article): %s",
+                    [c for c in verify_report.unsupported if write_stage.states_central_claim(c, central_values)],
+                )
             # A deletion that leaves the body under the publish gate's word floor goes ahead
             # when the lengthen pass is on: the trimmed draft is verified, and the floor is
             # then the gates' only complaint, so the lengthen pass can add unused facts back
