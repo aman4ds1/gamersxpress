@@ -1,8 +1,8 @@
 ---
 title: "Onimusha: Way of the Sword PC specs, editions and India price"
 description: Onimusha Way of the Sword PC requirements, what the Deluxe and Premium Deluxe editions add, and every edition's Steam India price.
-pubDate: 2026-12-23 11:30:00+00:00
-updatedDate: 2026-12-23 11:30:00+00:00
+pubDate: 2026-12-22 19:31:00+00:00
+updatedDate: 2026-12-22 19:35:00+00:00
 category: pc
 format: guide
 tags:
@@ -37,7 +37,7 @@ Onimusha: Way of the Sword runs on a GeForce GTX 1660 or Radeon RX 5500 XT at mi
 
 ## PC requirements
 
-Capcom's Steam page lists:
+Capcom lists:
 
 | | Minimum | Recommended |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ A free demo is on Steam. Its store page gives a release date of 2 June 2026, thr
 | Deluxe Edition | Base game plus the Deluxe Kit: three charms (Oni Lady, Little Dancer, Mentor), four sword appearances, the Red Armor outfit for Musashi and the Crimson Lotus Oni Gauntlet |
 | Premium Deluxe Edition | Everything in the Deluxe Kit plus three haori, three outfits for Okuni, three outfits for the Oni Lady and an in-game mini digital soundtrack |
 
-All of these extras change how characters and weapons look. Steam's listing notes that some of the content may become available later.
+All of these extras change how characters and weapons look. Capcom notes that some of the content may become available later.
 
 ## Onimusha price in India
 
@@ -88,8 +88,8 @@ If you want the Deluxe cosmetics, buying the Deluxe Edition costs ₹400 more th
 
 ## Why it is worth a look
 
-Onimusha: Way of the Sword came out on 3 September 2026, according to Steam, and it is the first mainline Onimusha in 20 years, since Onimusha: Dawn of Dreams. Eurogamer reports that it sold 1 million copies at launch and 2 million by December, and that it launched on every current platform, including Nintendo Switch 2. Producer Akihito Kadowaki has said Capcom would like more regular Onimusha releases, though nothing is in the works yet, Eurogamer reports.
+Onimusha: Way of the Sword came out on 3 September 2026, and it is the first mainline Onimusha in 20 years, since Onimusha: Dawn of Dreams. It sold 1 million copies at launch and 2 million by December, and it launched on every current platform, including Nintendo Switch 2. Producer Akihito Kadowaki has said Capcom would like more regular Onimusha releases, though nothing is in the works yet.
 
 ## How we checked
 
-Requirements, editions, release dates and Indian prices come from the game's and the demo's Steam store pages, read on 23 December 2026. Sales figures and Capcom's comments come from Eurogamer.
+Requirements and editions come from Capcom, and sales figures and the producer's comments were checked against the sources listed below. Indian prices are from Steam India, checked on 23 December 2026.

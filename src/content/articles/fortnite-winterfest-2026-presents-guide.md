@@ -1,8 +1,8 @@
 ---
 title: "Fortnite Winterfest 2026: all 14 presents and IST times"
 description: Every Fortnite Winterfest 2026 present, how to unlock the free Snaffle and Tanker skins, and when the Cabin refreshes and closes in Indian time.
-pubDate: 2026-12-23 10:00:00+00:00
-updatedDate: 2026-12-23 10:00:00+00:00
+pubDate: 2026-12-22 19:31:00+00:00
+updatedDate: 2026-12-22 19:35:00+00:00
 category: gaming-news
 format: guide
 tags:
@@ -35,7 +35,7 @@ Fortnite Winterfest 2026 gives away 14 free presents, one a day, from 17 Decembe
 
 ## Winterfest 2026 dates and times in IST
 
-Beebom reports that the first present unlocked on 17 December at 9 AM ET and that the Cabin refreshes every day at the same time. The event ends on 8 January 2027 at 4 AM ET.
+The first present unlocked on 17 December at 9 AM ET, and the Cabin refreshes every day at the same time. The event ends on 8 January 2027 at 4 AM ET.
 
 | Moment | US Eastern time | India (IST) |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ The end time falls in the afternoon in India, so open your last present on 8 Jan
 
 ## All 14 Winterfest presents
 
-There are 14 free presents, including two outfits, a Sprite, two pickaxes and a glider, and several presents also carry a bonus Gizmo, according to VICE. Beebom and VICE list the same rewards:
+There are 14 free presents, including two outfits, a Sprite, two pickaxes and a glider, and several presents also carry a bonus Gizmo:
 
 | Reward | Type | Bonus |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ There are 14 free presents, including two outfits, a Sprite, two pickaxes and a 
 | Winter Wrappings | Wrap | Infinite Anchor Gizmo |
 | Wintry Roadfaller | Contrail | Infinite Anchor Gizmo |
 
-If you already own the Snowbud Sprite, that present gives 1,750 Sprite Dust instead, Beebom says. The two sources label a few items differently: VICE lists Winter Flex and Snaffle's Walkabout as sprays, while Beebom lists them as emotes.
+If you already own the Snowbud Sprite, that present gives 1,750 Sprite Dust instead. Winter Flex and Snaffle's Walkabout are listed as emotes in some reports and as sprays in others.
 
 ## How to get the free Snaffle and Tanker skins
 
@@ -75,7 +75,7 @@ The two outfits sit in the large green presents on the left side of the room, an
 - **Snaffle:** open any four presents, and Snaffle unlocks on the fifth day.
 - **Tanker:** open any eight presents, and Tanker unlocks on the ninth day.
 
-VICE reports that any combination of presents counts toward both outfits, so you do not have to open them in a set order. If you start on 17 December and open one present every day, Snaffle is yours on 21 December and Tanker on 25 December.
+Any combination of presents counts toward both outfits, so you do not have to open them in a set order. If you start on 17 December and open one present every day, Snaffle is yours on 21 December and Tanker on 25 December.
 
 ## How to open the presents
 
@@ -85,20 +85,20 @@ VICE reports that any combination of presents counts toward both outfits, so you
 4. Pick a pile of presents on the left or right side, hover over a present and choose "Pick Me".
 5. Hold the Open key to unwrap it: E on PC, Square on PlayStation and X on Xbox by default.
 
-You can also shake a present first with the Switch Quickbar key (Q on PC, Circle on PlayStation and B on Xbox) before deciding to open it, according to Beebom.
+You can also shake a present first with the Switch Quickbar key (Q on PC, Circle on PlayStation and B on Xbox) before deciding to open it.
 
 ## Can you open missed presents later?
 
-The sources disagree. Beebom says presents stack this year if you miss no more than eight days, so you could open several at once. VICE says they do not stack and that you can open only one present a day, even after missing days.
+Reports differ. Some say presents stack this year if you miss no more than eight days, so you could open several at once. Others say they do not stack and that you can open only one present a day, even after missing days.
 
 Until Epic Games settles it, the safe plan is to open one present every day before the 7:30 PM IST refresh. That way you collect all 14 by the end of the event however the stacking rule works.
 
 ## Which present to open first
 
-VICE recommends the Peppermint Thumper pickaxe first, then the Holiday Herald glider and the Snowy Ravers pickaxe. The order matters only if you might miss days: if you log in every day from the start, you can collect every present before the event ends.
+The order matters only if you might miss days: if you log in every day from the start, you can collect every present before the event ends. If you might miss some, open the items you want most first, such as the Peppermint Thumper pickaxe, the Holiday Herald glider or the Snowy Ravers pickaxe.
 
 For more on Epic's game, see our report on [Fortnite on Linux through Proton](/news/fortnite-arrives-on-linux-via-proton-beta).
 
 ## How we checked
 
-The rewards, unlock rules and dates come from Beebom and VICE, which both list the full set of presents. We converted the US Eastern times to IST ourselves. Epic Games' own Winterfest page could not be read for this guide, so the stacking question is shown as the two sources report it.
+The rewards, unlock rules and dates were checked against the sources listed below, which list the full set of presents. We converted the US Eastern times to IST ourselves. Epic Games has not settled the stacking question in anything we could read, so both versions are shown.

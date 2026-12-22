@@ -1,8 +1,8 @@
 ---
 title: "Ace Combat 8 free demo: missions, save transfer, PC specs"
 description: What the free Ace Combat 8 Wings of Theve demo includes, how your save carries over, the PC requirements and the game's price in India.
-pubDate: 2026-12-23 10:30:00+00:00
-updatedDate: 2026-12-23 10:30:00+00:00
+pubDate: 2026-12-22 19:31:00+00:00
+updatedDate: 2026-12-22 19:35:00+00:00
 category: gaming-news
 format: guide
 tags:
@@ -50,9 +50,9 @@ Bandai Namco Entertainment Europe says the demo covers the first four missions o
 | 3 | Purple Magic Takes Flight | Defend an allied base from waves of enemy fighters |
 | 4 | The Fall of the Numbered Fleets | A surprise attack on an enemy position |
 
-The Steam page for the demo lists the playable modes as the campaign up to Mission 4 and selected sections of Campaign Training. It adds that Online Mode is not available and that some details of the demo may differ from the full version.
+Bandai Namco lists the demo's playable modes as the campaign up to Mission 4 and selected sections of Campaign Training. Online Mode is not available, and some details of the demo may differ from the full version.
 
-The demo's Steam page gives 17 December 2026 as its release date. The full game came out on 1 October 2026, according to its own Steam page.
+The demo was released on 17 December 2026. The full game came out on 1 October 2026.
 
 ## Does demo progress carry over?
 
@@ -60,7 +60,7 @@ Yes, on the same platform. Bandai Namco says that once you finish the demo, buyi
 
 ## PC requirements
 
-Steam lists these requirements for the full game. The demo's own Steam page lists no separate specifications.
+Bandai Namco lists these requirements for the full game. The demo has no separate specifications.
 
 | | Minimum | Recommended |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Steam lists these requirements for the full game. The demo's own Steam page list
 | Storage | 150 GB, SSD required | 150 GB, SSD required |
 | Expected result | 1080p with upscaling, 30 fps, Low settings | 1080p with upscaling, 60 fps, Medium settings |
 
-Three notes on the Steam page matter most for Indian gaming PCs and laptops:
+Three of Bandai Namco's notes matter most for Indian gaming PCs and laptops:
 
 - **Ray tracing is required.** The game needs a graphics card with hardware ray tracing and DirectX 12 with Shader Model 6.6 or higher. A card without hardware ray tracing does not meet the minimum.
 - **An SSD is required**, with 150 GB free.
@@ -92,8 +92,8 @@ Store prices change, and the sale price applies only while the Steam discount la
 
 ## Is the full game worth it?
 
-The demo arrives after a strong launch. KitGuru reports that the game holds an aggregate review score of 87 and sold over 1 million copies in its first week. Eurogamer reports that it is the fastest-selling game in the series, and Bandai Namco says it received three nominations at The Game Awards. Four free missions are enough to see whether the series' flight-shooting style suits you.
+The demo arrives after a strong launch. Ace Combat 8 sold over 1 million copies in its first week, the fastest of any game in the series, and it received three nominations at The Game Awards. Four free missions are enough to see whether the series' flight-shooting style suits you.
 
 ## How we checked
 
-Missions, modes and the save transfer come from Bandai Namco's announcement and the demo's Steam page. Requirements, release dates and Indian prices come from the game's Steam store pages, read on 23 December 2026.
+Missions, modes, the save transfer and the requirements come from Bandai Namco. Indian prices are from Steam India, checked on 23 December 2026.

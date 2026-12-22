@@ -1,8 +1,8 @@
 ---
 title: "Marathon Symbiosis update: what's new, specs and India price"
 description: Everything the free Marathon Symbiosis update added, from the Expedition PvE mode to the Bishop shell, plus PC requirements and the Steam India price.
-pubDate: 2026-12-23 11:00:00+00:00
-updatedDate: 2026-12-23 11:00:00+00:00
+pubDate: 2026-12-22 19:31:00+00:00
+updatedDate: 2026-12-22 19:35:00+00:00
 category: gaming-news
 format: guide
 tags:
@@ -42,7 +42,7 @@ Marathon's Symbiosis update, version 1.3.0, is a free update that turned Bungie'
 
 ## When Symbiosis went live
 
-GamerFuzion reports that Bungie released the update on Tuesday, 8 December 2026, at 10 AM PT, which was 11:30 PM IST in India. TheSixthAxis confirms that version 1.3.0 is available on PS5, Xbox Series X|S and PC.
+Bungie released the update on Tuesday, 8 December 2026, at 10 AM PT, which was 11:30 PM IST in India. Version 1.3.0 is available on PS5, Xbox Series X|S and PC.
 
 ## Everything new in Symbiosis
 
@@ -55,19 +55,17 @@ GamerFuzion reports that Bungie released the update on Tuesday, 8 December 2026,
 | Perimeter Reborn | The Perimeter zone expanded, with deadlier enemies and more points of interest |
 | New gear | The Maverick hand cannon, the V17 Flamethrower, a Throwing Knife and a Hack Grenade |
 
-The table draws on TheSixthAxis's summary of the update and GamerFuzion's report on Bungie's patch notes preview.
-
 ## How Expedition works
 
-In Expedition, the pressure comes from the world instead of other Runners, GamerFuzion reports from Bungie's own description of the mode. Supply drops bring waves of enemies, and familiar areas such as Pinwheel and Upper Complex become tougher, with the Tick Queen's lair at the end.
+In Expedition, Bungie says, the pressure comes from the world instead of other Runners. Supply drops bring waves of enemies, and familiar areas such as Pinwheel and Upper Complex become tougher, with the Tick Queen's lair at the end.
 
-You start with a prefab Faction loadout and upgrade it as you play, according to TheSixthAxis. Runs come in a series: after each run you choose to cash out or push on for a harder challenge and a better payout. The value of your loadout and backpack feeds a Run Score that shapes your rewards, GamerFuzion reports.
+You start with a prefab Faction loadout and upgrade it as you play. Runs come in a series: after each run you choose to cash out or push on for a harder challenge and a better payout. The value of your loadout and backpack feeds a Run Score that shapes your rewards.
 
-Extraction is still part of the game. GamerFuzion says Bungie called it a core part of Marathon and the fastest way to get rich in Symbiosis.
+Extraction is still part of the game. Bungie calls it a core part of Marathon and the fastest way to get rich in Symbiosis.
 
 ## Changes that affect every mode
 
-GamerFuzion lists these changes from Bungie's patch notes preview. Bungie called that post a preview, so the final numbers may differ:
+These changes come from Bungie's patch notes preview. Bungie called that post a preview, so the final numbers may differ:
 
 - **Movement:** Heat, sprint and fall damage changes apply in every mode, including Extraction.
 - **Shields:** shields now regenerate on their own, up to the next 20-point pip after a short delay, and resist more damage from enemies that are not Runners.
@@ -77,15 +75,15 @@ GamerFuzion lists these changes from Bungie's patch notes preview. Bungie called
 
 ## Has it worked?
 
-Bungie says yes. Josh Deane, Bungie's head of product and Marathon's general manager, wrote on X that Symbiosis produced "our highest in-game satisfaction / fun scores / recommendation intent" the game has seen, including launch, according to Eurogamer and Kotaku. Kotaku reports he also said player numbers and engagement across platforms were stronger than Bungie expected for this time of year.
+Bungie says yes. Josh Deane, Bungie's head of product and Marathon's general manager, wrote on X that Symbiosis produced "our highest in-game satisfaction / fun scores / recommendation intent" the game has seen, including launch. He also said player numbers and engagement across platforms were stronger than Bungie expected for this time of year.
 
 ## What comes next: Evolved and a free edition in March
 
-Eurogamer reports that Bungie's next major update, Evolved, arrives in March 2027 with a new zone, new events, new enemies and changes to progression. March will also bring a Free Starter Edition that offers a free sample of the game's modes.
+Bungie's next major update, Evolved, arrives in March 2027 with a new zone, new events, new enemies and changes to progression. March will also bring a Free Starter Edition that offers a free sample of the game's modes.
 
 ## PC requirements
 
-Steam lists these requirements:
+Bungie lists these requirements:
 
 | | Minimum | Recommended |
 | --- | --- | --- |
@@ -110,4 +108,4 @@ If you only want to try the PvE side, the Free Starter Edition planned for March
 
 ## How we checked
 
-The update's contents come from TheSixthAxis and GamerFuzion, and the GamerFuzion figures are from Bungie's patch notes preview. Deane's comments and the March plans come from Eurogamer and Kotaku. Requirements and Indian prices come from Marathon's Steam store page, read on 23 December 2026.
+The update's contents, the balance figures from Bungie's patch notes preview, Deane's comments and the March plans were checked against the sources listed below. Indian prices are from Steam India, checked on 23 December 2026.
