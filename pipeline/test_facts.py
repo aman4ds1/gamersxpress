@@ -8711,3 +8711,15 @@ def test_origin_key_drops_a_list_joiner_left_by_a_cue_capture():
     assert facts._origin_display("and Athena Wickham") == "athena wickham"
     assert facts._origin_key("Andrew Wilson") == "andrew wilson"
 
+
+
+@pytest.mark.parametrize("speaker", ["CD Projekt", "IO Interactive", "Public Investment Fund", "Some New Studios"])
+def test_a_company_leading_its_own_story_is_not_a_product(speaker):
+    # 007 First Light, The Witcher 4, PIF/EA, 2026-12-20..22: the companies' own
+    # announcements were rejected as "speaker is a product".
+    assert not facts._speaker_is_product(speaker, [speaker], "", f"{speaker} confirms a new project", "")
+
+
+@pytest.mark.parametrize("speaker", ["Halo", "Dawnwalker", "PlayStation 5"])
+def test_a_product_leading_the_story_is_still_not_a_speaker(speaker):
+    assert facts._speaker_is_product(speaker, [speaker], "", f"{speaker} gets a new update", "")

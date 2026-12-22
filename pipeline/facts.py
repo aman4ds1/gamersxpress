@@ -3038,6 +3038,28 @@ def _is_named_cue_subject(text: object, key: str) -> bool:
     return False
 
 
+def _names_known_organization(speaker_key: str, folded_key: str) -> bool:
+    """True when a speaker names an organization, so it is never the story's product.
+
+    Exact allowlist names and aliases count, and so does a shorter form of one of
+    at least two words ("CD Projekt" for "CD Projekt Red"), and a name ending in a
+    corporate suffix ("IO Interactive") that is no known product. Single words
+    never match by containment, so "Halo" is not "Halo Studios". 007 First Light,
+    The Witcher 4 and the PIF/EA merger, 2026-12-20..22: the companies' own
+    announcements were rejected as "speaker is a product".
+    """
+    if not speaker_key:
+        return False
+    names = load_organizations() | frozenset(load_organization_aliases())
+    if speaker_key in names:
+        return True
+    if len(speaker_key.split()) >= 2 and any(
+        _contains_name(name, speaker_key) for name in names
+    ):
+        return True
+    return _has_corporate_suffix(speaker_key) and folded_key not in _product_entity_names()
+
+
 def _speaker_is_product(
     speaker: object,
     entities: list[str] | None,
@@ -3069,7 +3091,7 @@ def _speaker_is_product(
     if not names_the_subject and key not in _product_entity_names():
         return False
     speaker_key = _origin_key(speaker)
-    if speaker_key in load_organizations() or speaker_key in load_organization_aliases():
+    if _names_known_organization(speaker_key, key):
         return False
     if _is_cue_subject(attribution, speaker):
         return False

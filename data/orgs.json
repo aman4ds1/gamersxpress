@@ -134,6 +134,11 @@
     "Pimax",
     "HTC",
     "Apple",
-    "Google"
+    "Google",
+    {"canonical": "IO Interactive", "aliases": ["IOI"]},
+    {"canonical": "Cloud Imperium Games", "aliases": ["Cloud Imperium"]},
+    {"canonical": "Public Investment Fund", "aliases": ["PIF", "Saudi Public Investment Fund"]},
+    {"canonical": "Savvy Games Group", "aliases": ["Savvy Games"]},
+    "Circana"
   ]
 }
