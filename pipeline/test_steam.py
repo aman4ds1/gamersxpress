@@ -591,3 +591,32 @@ def test_a_headline_without_a_numbered_game_gets_no_earlier_game(tmp_path):
     result = steam.find_hero(title="Valve cancels February 2027 Steam Next Fest", entities=["Valve", "Steam Next Fest"],
                              slug="v", public_dir=tmp_path, fetch=fake)
     assert result is None
+
+
+# --- "Mortal Shell 2" in a headline is "Mortal Shell II" on Steam (2026-12-26) ------------------------
+
+@pytest.mark.parametrize("store_name, title, matches", [
+    ("Mortal Shell II", "Mortal Shell 2 surpasses one million copies sold", True),
+    ("Mortal Shell 2", "Mortal Shell II surpasses one million copies sold", True),
+    ("Street Fighter V", "Street Fighter 5 gets a patch", True),
+    ("Mortal Shell II", "Mortal Shell 3 announced", False),
+    ("Mortal Shell", "Mortal Shell II surpasses one million copies sold", False),
+    ("Mega Man X", "Mega Man 10 gets a patch", False),
+])
+def test_roman_and_digit_sequel_numbers_are_the_same_game(store_name, title, matches):
+    assert (steam.match_game([{"id": 1, "name": store_name}], title) is not None) is matches
+
+
+@pytest.mark.parametrize("store_name, title, term", [
+    ("Mortal Shell II", "Mortal Shell 2 surpasses one million copies sold", "Mortal Shell 2"),
+    ("Wolfenstein II: The New Colossus", "Wolfenstein 2 gets a patch", "Wolfenstein 2"),
+])
+def test_the_same_sequel_is_not_captioned_as_an_earlier_game(tmp_path, store_name, title, term):
+    fake = Fake({
+        search_url(term): search_json((7, store_name)),
+        search_url(term[:-2]): search_json((7, store_name)),
+        steam.DETAILS_URL.format(app_id=7): details_json(7, name=store_name, developers=["Dev"]),
+        steam.LIBRARY_HERO_URL.format(app_id=7): (200, "image/jpeg", jpg()),
+    })
+    result = steam.find_hero(title=title, entities=[term], slug="s", public_dir=tmp_path, fetch=fake)
+    assert result["hero"]["alt"] == f"Key art for {store_name} from its Steam store page"

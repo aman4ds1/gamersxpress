@@ -201,13 +201,25 @@ def series_match(items: list[dict], series: str) -> dict | None:
     return None
 
 
+#: Sequel numbers a store may write in Roman and a headline in digits. "X" stays a letter: "Mega Man X" is not "Mega Man 10".
+_SEQUEL_DIGITS = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9"}
+
+
+def _numbered(tokens: list[str]) -> list[str]:
+    """``tokens`` with Roman sequel numbers as digits: "Mortal Shell II" is "Mortal Shell 2" (2026-12-26).
+
+    The first word is left alone: "V Rising" is not "5 Rising".
+    """
+    return tokens[:1] + [_SEQUEL_DIGITS.get(token, token) for token in tokens[1:]]
+
+
 def match_game(items: list[dict], title: str, entities: list[str] | None = None) -> dict | None:
     """The search result whose name is in the headline as a whole phrase, longest name first."""
-    title_tokens = normalize(title)
+    title_tokens = _numbered(normalize(title))
     names = proper_names(title, entities)
     best: tuple[int, dict] | None = None
     for item in items:
-        tokens = normalize(item.get("name"))
+        tokens = _numbered(normalize(item.get("name")))
         if not tokens or not _contains(title_tokens, tokens):
             continue
         if images_stage.continues_as_another_model(title_tokens, tokens):
@@ -325,12 +337,17 @@ def find_hero(
         if game is None and series_game is None:
             # a sequel not on Steam yet ("Wolfenstein 3"): an earlier game of the same series, captioned as such.
             # The series name is searched on its own: "Wolfenstein 3" ranks the 1992 Wolfenstein 3D first.
-            for stem in [sequel_stem(term) for term in terms]:
+            for term in terms:
+                stem = sequel_stem(term)
                 if stem and stem.lower() not in GENERIC_TERMS:
                     results = search_games(stem, fetch)
                     say(f"steam: searched the series {stem!r}: {len(results)} result(s)")
                     earlier_game = series_match(results, stem)
                     if earlier_game:
+                        # "Wolfenstein II: The New Colossus" is the "Wolfenstein 2" of the headline, not an earlier game.
+                        wanted = _numbered(normalize(term))
+                        if _numbered(normalize(earlier_game["name"]))[: len(wanted)] == wanted:
+                            game, earlier_game = earlier_game, None
                         break
         if game is None and series_game is not None:
             say(f"steam: the headline is about the {sorted(series)} series; using {series_game['name']}")

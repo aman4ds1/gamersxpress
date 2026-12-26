@@ -23,7 +23,7 @@ image: /covers/mortal-shell-2-surpasses-one-million-copies-sold.webp
 imageAlt: GamersXpress cover image for "Mortal Shell 2 surpasses one million copies sold" with the Gaming News label.
 hero:
   src: /images/mortal-shell-2-surpasses-one-million-copies-sold.webp
-  alt: A screenshot of Mortal Shell II, an earlier game in the series, from its Steam store page
+  alt: A screenshot of Mortal Shell II from its Steam store page
   credit: Cold Symmetry
   license: Steam store
   sourceUrl: https://store.steampowered.com/app/2584270/
