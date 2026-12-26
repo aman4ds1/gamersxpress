@@ -60,6 +60,7 @@ import time
 import urllib.parse
 import urllib.robotparser
 import urllib.request
+from html import unescape
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -80,7 +81,7 @@ REQUEST_DELAY_SECONDS = 1.0
 # Bump when fetch/extract handling that can change the stored text is tuned, so
 # previously-gathered files read as stale and are re-fetched. Also bump when the
 # prose measure itself changes, so cached prose fields are re-measured.
-GATHER_SETTINGS_VERSION = 8
+GATHER_SETTINGS_VERSION = 9
 
 #: Official-link sources (owner-requested 2026-12-22, docs/PLAN.md stage 5): an
 #: outlet's article often links the publisher's own post, store page or press
@@ -601,6 +602,21 @@ def official_links(
     ]
 
 
+_PAGE_TITLE_RE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.I | re.S)
+#: What a store puts around a game's name in its page title ("Save 20% on X on Steam").
+_STORE_TITLE_RE = re.compile(r"^(?:save \d+% on\s+)?(?P<name>.+?)\s+on steam$", re.I)
+
+
+def page_title(html: object) -> str:
+    """The page's own ``<title>``, without the Steam store's wording around a game's name."""
+    match = _PAGE_TITLE_RE.search(str(html or ""))
+    if not match:
+        return ""
+    title = re.sub(r"\s+", " ", unescape(_TAG_RE.sub(" ", match.group(1)))).strip()
+    store = _STORE_TITLE_RE.match(title)
+    return store.group("name").strip() if store else title
+
+
 def _fetch_one(
     base: dict,
     url: str,
@@ -628,6 +644,8 @@ def _fetch_one(
         return {**base, "status": "fetch-error", "text": "", "error": "no response body", "final_url": final_url, **_no_body_fields()}
     # The publisher trailers a page embeds: the only place official pictures are taken from (official.py).
     base = {**base, "videos": official_stage.youtube_ids(html)}
+    if base.get("official_link") and not base.get("title"):
+        base["title"] = page_title(html)
     if official_domains:
         base["official_links"] = official_links(
             html, final_url, official_domains, story_title or title

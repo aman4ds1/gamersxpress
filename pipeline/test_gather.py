@@ -752,3 +752,28 @@ def test_load_official_sites_skips_bad_entries(tmp_path):
     sites = ingest.load_official_sites(path)
     assert [(s["name"], s["tier"]) for s in sites] == [("Roberts Space Industries", 1)]
     assert ingest.official_domains(sites) == frozenset({"robertsspaceindustries.com"})
+
+
+@pytest.mark.parametrize("html, title", [
+    ("<title>Vampire Party on Steam</title>", "Vampire Party"),
+    ("<title>Save 20% on Baldur&#39;s Gate 3 on Steam</title>", "Baldur's Gate 3"),
+    ("<title>\n Squadron 42 release date </title>", "Squadron 42 release date"),
+    ("<p>no title</p>", ""),
+])
+def test_page_title_is_the_pages_own_name(html, title):
+    assert gather.page_title(html) == title
+
+
+def test_an_official_link_keeps_its_page_title(tmp_path):
+    official_url = "https://robertsspaceindustries.com/comm-link/transmission/squadron-42-release-date"
+
+    def fetcher(url):
+        return (OUTLET_PAGE, url) if "gamingonlinux" in url else ("<title>Squadron 42</title>" + PAGE, url)
+
+    result = gather.gather(
+        {"id": "s42t", "title": "Squadron 42 gets a June 2027 release date",
+         "items": [item(link="https://gamingonlinux.com/2026/12/squadron", tier=2)]},
+        output_dir=tmp_path, now=NOW, fetcher=fetcher, extractor=lambda html: html,
+        robots_call=always_true, delay=0, official_domains=OFFICIAL,
+    )
+    assert (result["sources"][-1]["link"], result["sources"][-1]["title"]) == (official_url, "Squadron 42")

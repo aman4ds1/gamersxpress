@@ -1028,6 +1028,13 @@ score:
     - "\\bgames to buy\\b"
     - "\\bfeatured build\\b"
     - "\\bhere['\\u2019]s what you (?:can )?get\\b"
+    # Code pages, "must-play" and best-games lists, "what time" posts (owner-approved
+    # 2026-12-26): 14 of 36 candidate tries on 24-26 December. Checked on the 1,329
+    # items in the live pool: 24 titles match, none of them news.
+    - "\\bcodes\\s*[(\\[]?\\s*(?:for\\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+20\\d\\d\\b"
+    - "^(?:the )?\\d+ .{0,20}\\bmust-play\\b"
+    - "^(?!.*\\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\\b)(?:the )?(?:\\d+ )?best .{0,40}\\bgames (?:of|in) 20\\d\\d\\b"
+    - "^what time (?:is|are|does|do|will|can)\\b"
   # Reviews, previews and hands-on (owner-requested 2026-12-23): a game review's
   # headline claim is an opinion and never confirms. Kept when the outlet is
   # trusted for own_tests (it can confirm its own benchmarks). [] turns a list off.

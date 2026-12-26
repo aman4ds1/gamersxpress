@@ -150,6 +150,11 @@ DEFAULT_EXCLUDE_TITLE_PATTERNS = [
     r"\bgames to buy\b",
     r"\bfeatured build\b",
     r"\bhere['\u2019]s what you (?:can )?get\b",
+    # Code pages, "must-play" and best-games lists, "what time" posts (2026-12-26).
+    r"\bcodes\s*[(\[]?\s*(?:for\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+20\d\d\b",
+    r"^(?:the )?\d+ .{0,20}\bmust-play\b",
+    r"^(?!.*\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\b)(?:the )?(?:\d+ )?best .{0,40}\bgames (?:of|in) 20\d\d\b",
+    r"^what time (?:is|are|does|do|will|can)\b",
 ]
 
 #: Reviews, previews and hands-on pieces (owner-requested 2026-12-23). A game

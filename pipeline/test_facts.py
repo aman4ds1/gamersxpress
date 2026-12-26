@@ -8723,3 +8723,136 @@ def test_a_company_leading_its_own_story_is_not_a_product(speaker):
 @pytest.mark.parametrize("speaker", ["Halo", "Dawnwalker", "PlayStation 5"])
 def test_a_product_leading_the_story_is_still_not_a_speaker(speaker):
     assert facts._speaker_is_product(speaker, [speaker], "", f"{speaker} gets a new update", "")
+
+
+# --- crediting a company its outlets name (2026-12-24..26) ----------------------------
+
+PEARL_TITLE = "Pearl Abyss confirms the team is working on a brand new MMO in the Crimson/Black Desert universe"
+PEARL_TEXT = (
+    "Pearl Abyss in 2026 have found a new audience thanks to Crimson Desert.\n"
+    "Pearl Abyss\u2019 CEO Heo Jin-young was asked to elaborate."
+)
+
+
+def _pearl_claim(**fields):
+    return {
+        "claim": "Pearl Abyss is working on a brand new MMO", "value": PEARL_TITLE, "kind": "confirmed",
+        "speaker": "Pearl Abyss", "speaker_type": "organization", "attribution_quote": "",
+        "quote": "Pearl Abyss in 2026 have found a new audience thanks to Crimson Desert.", **fields,
+    }
+
+
+def _verify_pearl(claim, title=PEARL_TITLE):
+    return facts.verify_evidence(
+        claim, PEARL_TEXT, title, "KitGuru", aliases={}, entities=["Pearl Abyss"],
+        source_tier=2, source_owner="kitguru", story_title=PEARL_TITLE,
+    )
+
+
+@pytest.fixture
+def unlisted_companies(monkeypatch):
+    monkeypatch.setattr(facts, "load_organizations", lambda path=None: frozenset())
+    monkeypatch.setattr(facts, "load_organization_aliases", lambda path=None: {})
+    monkeypatch.setattr(facts, "_product_entity_names", lambda path=None: frozenset({"elden ring"}))
+
+
+def test_a_headline_that_says_the_company_confirms_it_credits_the_company(unlisted_companies):
+    result = _verify_pearl(_pearl_claim())
+    assert (result["ok"], result["attribution_mode"]) == (True, "explicit")
+
+
+@pytest.mark.parametrize("claim, title", [
+    # The headline states another fact, another number, or no confirmation at all.
+    (_pearl_claim(value="Crimson Desert sold over 6 million copies in three months"), PEARL_TITLE),
+    (_pearl_claim(value=PEARL_TITLE + " in 2028"), PEARL_TITLE),
+    (_pearl_claim(), "Pearl Abyss could be working on a brand new MMO in the Crimson/Black Desert universe"),
+])
+def test_a_headline_credits_only_the_claim_it_confirms(unlisted_companies, claim, title):
+    assert _verify_pearl(claim, title)["ok"] is False
+
+
+def test_a_known_product_or_one_word_name_is_not_rescued_by_its_headline(unlisted_companies):
+    for name in ("Elden Ring", "Zyxel"):
+        title = f"{name} confirms a new update"
+        assert facts._speaker_is_product(name, [name], "", title, "", title) is True
+
+
+def test_an_unattributed_headline_claim_is_credited_to_a_known_company_only():
+    sentences = [PEARL_TITLE, "The team announced four games."]
+    bare = _pearl_claim(speaker="", speaker_type="none", quote_ids=[1])
+    assert facts._credit_lead_news(bare, sentences, {})["speaker"] == "Pearl Abyss"
+    leaker = ["Famous Leaker confirms the team is working on a brand new MMO in the Crimson/Black Desert universe"]
+    assert facts._credit_lead_news({**bare, "value": leaker[0]}, leaker, {})["speaker"] == ""
+    assert facts._credit_lead_news({**bare, "kind": "rumor"}, sentences, {})["speaker"] == ""
+
+
+SHELL_SENTENCES = [
+    "Mortal Shell 2 surpasses one million copies sold",
+    "Mortal Shell 2 has surpassed one million copies sold.",
+    "The sequel reached the milestone six times faster.",
+    "The milestone was announced by Cold Symmetry and publisher Playstack, with thanks to players.",
+]
+
+
+def _shell_claim(**fields):
+    return {"claim": "Copies sold", "value": "one million copies", "kind": "confirmed", "speaker": "",
+            "speaker_type": "none", "quote_ids": [1], "quote": SHELL_SENTENCES[1], **fields}
+
+
+def test_the_opening_news_is_credited_to_the_company_said_to_announce_it():
+    credited = facts._credit_lead_news(_shell_claim(), SHELL_SENTENCES, {})
+    assert credited["speaker"] == "Cold Symmetry and publisher Playstack"
+    assert credited["attribution_quote"].startswith("The milestone was announced by Cold Symmetry")
+
+
+@pytest.mark.parametrize("claim, last", [
+    (_shell_claim(quote_ids=[9]), SHELL_SENTENCES[3]),
+    (_shell_claim(kind="rumor"), SHELL_SENTENCES[3]),
+    (_shell_claim(speaker="KitGuru"), SHELL_SENTENCES[3]),
+    (_shell_claim(), "The milestone was announced by a well-known leaker, who has a good record."),
+    (_shell_claim(), "The milestone was announced by Playstack and Famous Leaker, with thanks."),
+    (_shell_claim(), "The next update was announced by Playstack, with thanks."),
+])
+def test_the_opening_news_credit_stays_narrow(claim, last):
+    assert facts._credit_lead_news(claim, SHELL_SENTENCES[:3] + [last], {}) == claim
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Pearl Abyss's CEO Heo Jin-young has announced its next project.", "pearl abyss"),
+    ("Pearl Abyss\u2019 CEO Heo Jin-young was asked to elaborate.", "pearl abyss"),
+    ("Pearl Abyss's former CEO Heo Jin-young has announced a studio.", ""),
+    ("Heo Jin-young played a Pearl Abyss game.", ""),
+])
+def test_the_company_a_source_says_a_person_leads(text, expected):
+    assert facts._led_organization(text, "Heo Jin-young", ["pearl abyss", "capcom"], {}) == expected
+
+
+def test_a_ceo_and_the_company_in_two_outlets_are_first_party_but_one_outlet_is_not():
+    by_url = by_url_map(("https://a/1", "co-a"), ("https://b/1", "co-b"))
+    by_url[facts._source_url_key("https://a/1")]["text"] = "Pearl Abyss's CEO Heo Jin-young has announced its next project."
+    ceo = ev_claim("https://a/1", speaker="Heo Jin-young", speaker_type="person")
+    company = ev_claim("https://b/1", speaker="Pearl Abyss", speaker_type="organization")
+    both = facts.evidence_confirmation([ceo, company], by_url, aliases={})
+    assert (both["rule"], both["first_party_organizations"]) == ("first-party", ["pearl abyss"])
+    assert facts.evidence_confirmation([ceo], by_url, aliases={})["confirmed"] is False
+
+
+def _party_sources(second_text="Vampire Party is free this week."):
+    return [
+        source(link="https://a/1", name="A", owner="co-a", title="Vampire Survivors dev launches a party game")
+        | {"text": "Vampire Party is a party game."},
+        source(link="https://b/1", name="B", owner="co-b", title="Vampire Survivors maker surprises fans")
+        | {"text": second_text},
+        source(link="https://store/1", name="Steam Store", owner="valve", title="Vampire Party")
+        | {"text": "Grab a rock.", "official_link": True},
+    ]
+
+
+def test_an_official_page_named_by_two_outlets_is_on_topic():
+    claims = [claim(claim="Players", value="up to four", source_url="https://store/1")]
+    title = "Vampire Survivors dev launches a party game"
+    kept, dropped, _ = facts.coherence_check(claims, _party_sources(), title=title)
+    assert (len(kept), len(dropped)) == (1, 0)
+    # Named by one outlet only (one entry of a list article): still off-topic.
+    kept, dropped, _ = facts.coherence_check(claims, _party_sources("Another game."), title=title)
+    assert (len(kept), len(dropped)) == (0, 1)

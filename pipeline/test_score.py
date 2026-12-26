@@ -1239,6 +1239,13 @@ def test_the_fallback_setting_is_read_from_config():
         ),
         ("Ranked Rush explained: Timeless Victorious skins", "https://esports.gg/guides/league-of-legends/ranked-rush/"),
         ("League of Legends' year in review proves ARAM Mayhem", "https://www.pcgamesn.com/lol/year-in-review-2026"),
+        ("Practical Basketball codes (December 2026)", "https://a.example/1"),
+        ("Throw Food For Baddies codes December 2026", "https://a.example/1"),
+        ("Roblox Supes Codes for December 2026: 3 New Codes for Free Pure V Samples", "https://a.example/1"),
+        ("10 Must-Play Co-Op Games for People With Real-Life Schedules", "https://a.example/1"),
+        ("The Best Xbox And Game Pass Games Of 2026", "https://a.example/1"),
+        ("The 25 Best PS5 Games in 2026", "https://a.example/1"),
+        ("What time are the Infinite Hours in Fortnite Infinite Season 1?", "https://a.example/1"),
     ],
 )
 def test_non_news_formats_are_filtered_out(title, link):
@@ -1264,6 +1271,9 @@ def test_non_news_formats_are_filtered_out(title, link):
         ("Circana: GTA 6 tops the 10 best-selling games of 2026", "https://a.example/1"),
         ("Circana: the top 10 best-selling games of 2026", "https://a.example/1"),
         ("GTA 6 is now the best selling game of all time", "https://a.example/1"),
+        ("The best-selling games of 2026 in Europe", "https://a.example/1"),
+        ("Rockstar bans players who shared GTA 6 cheat codes in December 2026", "https://a.example/1"),
+        ("Origin Code enters PC cooling with Vector 120 fan", "https://a.example/1"),
         # Trusted outlets publish interviews under /features/.
         (
             "Rockstar explains GTA 6's ending",

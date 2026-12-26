@@ -3066,6 +3066,7 @@ def _speaker_is_product(
     attribution: object,
     story_title: object = "",
     source_text: object = "",
+    source_title: object = "",
 ) -> bool:
     """True when the speaker names the story's lead entity, its title or a product.
 
@@ -3104,7 +3105,11 @@ def _speaker_is_product(
         names_the_subject
         and len(speaker_key.split()) >= 2
         and key not in _product_entity_names()
-        and _is_named_cue_subject(source_text, speaker_key)
+        and (
+            _is_named_cue_subject(source_text, speaker_key)
+            # "Pearl Abyss confirms the team is working on ..." (KitGuru, 2026-12-24).
+            or _headline_credits_speaker(source_title, {key})
+        )
     ):
         return False
     # A name that is only in the shared entity file -- not this story's lead entity or
@@ -3641,6 +3646,38 @@ def _headline_announces_speaker(headline: str, names: set[str]) -> bool:
     return False
 
 
+#: The two verbs that make a headline's subject the source of its news. Narrower than
+#: :data:`_HEADLINE_ANNOUNCEMENT_VERBS`: a game also "launches", "adds" or "reveals".
+_HEADLINE_CREDIT_VERBS = r"(?:confirms|confirmed|announces|announced)"
+
+
+def _headline_credits_speaker(headline: object, names: set[str]) -> bool:
+    """True when a headline opens with "<speaker> confirms/announces ..."."""
+    text = _grounding_normalize(headline)
+    return bool(text) and any(
+        re.match(rf"{re.escape(name)}\s+(?:(?:has|have|officially|finally)\s+){{0,2}}{_HEADLINE_CREDIT_VERBS}\b", text)
+        for name in names
+        if name
+    )
+
+
+def _headline_attribution(claim: dict, headline: str, names: set[str]) -> str:
+    """The outlet's own headline as attribution, when it credits the speaker with this claim.
+
+    "Pearl Abyss confirms the team is working on a brand new MMO ..." is the outlet
+    saying who the news comes from. It credits only the claim the headline states: most
+    of the claim's content words must be in the headline and all its numbers.
+    """
+    if not _headline_credits_speaker(headline, names):
+        return ""
+    value = str(claim.get("value") or "")
+    words, stated = _topic_words(value), _topic_words(headline)
+    if len(words) < 3 or len(words & stated) < 0.7 * len(words):
+        return ""
+    numbers = set(re.findall(r"\d+(?:[.,]\d+)*", value))
+    return headline if numbers <= set(re.findall(r"\d+(?:[.,]\d+)*", headline)) else ""
+
+
 def _source_owner_names(
     source_owner: object, source_name: object, aliases: dict[str, str]
 ) -> set[str]:
@@ -3814,6 +3851,9 @@ def verify_evidence(
             repaired_attribution = True
         elif how == "lead_in":
             lead_in = filled
+        elif speaker_type == "organization":
+            # Checked by its own rules, so it is accepted after the hardening too.
+            lead_in = _headline_attribution(claim, headline, names)
     # Attribution hardening: a quote only credits a speaker when it carries an
     # attribution cue, names that speaker (or corefers back to it) and is
     # affirmative: no negation between its start and its first cue. An
@@ -3867,7 +3907,8 @@ def verify_evidence(
             # Even labelled an organization, a speaker that names the story's
             # lead entity or a known product names the subject, not a voice.
             or _speaker_is_product(
-                speaker, entities, claim.get("attribution_quote"), story_title, source_text
+                speaker, entities, claim.get("attribution_quote"), story_title, source_text,
+                source_title,
             )
         )
     )
@@ -6377,7 +6418,7 @@ def _leadership_stated_in_source(text: object, organization: str, speaker: objec
                 rf"(?<![a-z0-9]){name}, the (?:company|studio|developer|publisher)[^.]{{0,40}}? (?:founded|co-?founded|led|run|headed) by [^.]{{0,80}}?{person}(?![a-z0-9])",
                 rf"(?<![a-z0-9]){who}(?: and [^.]{{0,40}}?)?[^.]{{0,60}}? {_LEAD_VERB} {name}(?![a-z0-9])",
                 rf"(?<![a-z0-9]){who}, (?:the )?{_LEAD_ROLE} (?:of|at) {name}(?![a-z0-9])",
-                rf"(?<![a-z0-9]){name}(?:'s)? {_LEAD_ROLE} {who}(?![a-z0-9])",
+                rf"(?<![a-z0-9]){name}(?:'s?)? {_LEAD_ROLE} {who}(?![a-z0-9])",
                 rf"(?<![a-z0-9]){who}'s (?:company|studio) {name}(?![a-z0-9])",
             )
             for pattern in patterns:
@@ -6385,6 +6426,26 @@ def _leadership_stated_in_source(text: object, organization: str, speaker: objec
                 if match and not _FORMER_RE.search(match.group(0)):
                     return True
     return False
+
+
+def _led_organization(
+    text: object, speaker: object, organizations: Iterable[str], aliases: dict[str, str]
+) -> str:
+    """The one organization the source's text says ``speaker`` founded, heads or leads, or "".
+
+    Fills an affiliation the extractor left out: "Pearl Abyss's CEO Heo Jin-young has
+    announced" was stored without one (2026-12-24), so the company's own announcement
+    counted as one person's. Two different organizations are no answer.
+    """
+    body = _normalize_evidence(text)
+    found = {
+        canonicalize_origin(org, aliases)
+        for org in organizations
+        if org
+        and org in body
+        and _leadership_stated_in_source(text, org, speaker, aliases)
+    }
+    return found.pop() if len(found) == 1 else ""
 
 
 #: What one source may confirm on its own (``sources[].trusted_for`` in config.yaml,
@@ -6556,6 +6617,13 @@ def evidence_confirmation(
     # what the single-origin rule needs to name its speaker and outlets.
     rows: list[tuple[str, str, str, str, str, str]] = []
     verified = 0
+    # Organizations a person may be found to lead: the known ones and those this
+    # fact is already credited to.
+    known_orgs = load_organizations() | {
+        _origin_key(claim.get("speaker"))
+        for claim in claims or []
+        if claim.get("speaker_type") == "organization" and (claim.get("evidence") or {}).get("ok")
+    }
     for claim in claims or []:
         evidence = claim.get("evidence")
         if not isinstance(evidence, dict) or not evidence.get("ok"):
@@ -6581,6 +6649,8 @@ def evidence_confirmation(
         identity_source = speaker
         affiliated_org = ""
         affiliation = str(claim.get("affiliation") or "").strip()
+        if claim.get("speaker_type") == "person" and affiliation.lower() in ("", UNSTATED_ORIGIN):
+            affiliation = _led_organization(source.get("text"), speaker, known_orgs, aliases)
         if first_party and not affiliation:
             owner = _claim_owner(claim, by_url)
             if owner:
@@ -7073,6 +7143,30 @@ def _source_joined_by_headline(source: dict, title: str | None) -> bool:
     return cluster.similarity(source_title, title) >= cluster.SIMILARITY_THRESHOLD
 
 
+def _official_page_of_story(source: dict, sources: list[dict]) -> bool:
+    """True when an official page is about a subject the story's outlets write about.
+
+    An official link's page is titled with the product's own name ("Vampire Party"),
+    which a headline may leave out ("Vampire Survivors dev surprise launches a party
+    game", 2026-12-25: all 13 claims of the game's own Steam page were dropped as
+    off-topic). The page belongs to the story when that name, of at least two words,
+    is in the article text of two independent owners. It only keeps the page's claims:
+    the page still has to state the headline claim itself to confirm anything.
+    """
+    if not source.get("official_link"):
+        return False
+    name = _grounding_normalize(source.get("title"))
+    if len(name.split()) < 2:
+        return False
+    owners = {
+        str(other.get("owner") or "").strip().lower()
+        for other in sources
+        if not other.get("official_link")
+        and _grounding_term_in(_grounding_normalize(other.get("text")), name)
+    }
+    return len(owners - {"", "?"}) >= 2
+
+
 def coherence_check(
     claims: list[dict],
     sources: list[dict],
@@ -7107,7 +7201,11 @@ def coherence_check(
         key = _source_url_key(claim.get("source_url"))
         source = by_url.get(key) or {}
         totals[key] += 1
-        if _source_joined_by_headline(source, title) or _claim_on_topic(claim, source, match_entities):
+        if (
+            _source_joined_by_headline(source, title)
+            or _claim_on_topic(claim, source, match_entities)
+            or _official_page_of_story(source, sources)
+        ):
             kept.append(claim)
         else:
             dropped.append(claim)
@@ -7778,6 +7876,73 @@ def _cite_claim_evidence(
     }
 
 
+#: "The milestone was announced by Cold Symmetry and publisher Playstack, with ...":
+#: the sentence a news post uses to say who its opening line comes from.
+_LEAD_NEWS_CREDIT_RE = re.compile(
+    r"^(?:The|This) (?:(?:sales )?(?:milestone|figures?)|news|announcement) (?:was|were) "
+    r"(?:announced|confirmed|revealed|shared) by (?P<who>[^,.;:]{2,80}?)"
+    r"(?=[,.;:]| (?:in|on|via|through|during|today|yesterday|earlier|this|last)\b)"
+)
+#: How far into a post its opening line may sit (a repeated headline, a subtitle) and
+#: how many sentences later the credit may follow.
+_LEAD_NEWS_MAX_ID = 3
+_LEAD_NEWS_CREDIT_WITHIN = 3
+
+
+def _credit_lead_news(claim: dict, sentences: list[str], aliases: dict[str, str]) -> dict:
+    """Credit an unattributed opening claim to the company the post says announced it.
+
+    KitGuru's Mortal Shell 2 post (2026-12-24) opened with the sales figure and wrote
+    "The milestone was announced by Cold Symmetry and publisher Playstack" two sentences
+    later; the figure was stored with no speaker. Only a claim quoting the opening line
+    with no speaker of its own is credited, and only to a name holding a known
+    organization or a corporate suffix, so a leaker or an analyst never qualifies.
+    """
+    if str(claim.get("speaker") or "").strip():
+        return claim
+    if claim.get("kind") not in FIRST_PARTY_KINDS or is_absence_claim(claim):
+        return claim
+    # The headline claim itself, under "<known company> confirms/announces ...".
+    headline = str(sentences[0] or "") if sentences else ""
+    subject = re.match(rf"(?P<who>.{{2,60}}?)\s+(?:officially\s+)?{_HEADLINE_CREDIT_VERBS}\b", headline, re.I)
+    if subject:
+        who = subject.group("who").strip()
+        known = load_organizations() | frozenset(load_organization_aliases())
+        credited = _headline_attribution(claim, _normalize_evidence(headline), {_grounding_normalize(who)})
+        if credited and (_origin_key(who) in known or _has_corporate_suffix(who)):
+            return {
+                **claim,
+                "speaker": who,
+                "speaker_type": "organization",
+                "origin": who,
+                "attribution_quote": _clip_field(headline, MAX_ATTRIBUTION_QUOTE_CHARS),
+            }
+    ids = _sentence_ids(claim.get("quote_ids"))
+    if len(ids) != 1 or not 1 <= ids[0] <= _LEAD_NEWS_MAX_ID:
+        return claim
+    start = ids[0] + 1
+    for sentence in sentences[start : start + _LEAD_NEWS_CREDIT_WITHIN]:
+        match = _LEAD_NEWS_CREDIT_RE.match(str(sentence or "").strip())
+        if not match:
+            continue
+        who = match.group("who").strip()
+        known = load_organizations() | frozenset(load_organization_aliases())
+        parts = [
+            re.sub(r"^(?:the )?(?:publisher|developer|studio|maker)\s+", "", part.strip(), flags=re.I)
+            for part in re.split(r"\s+and\s+", who)
+        ]
+        if not all(_origin_key(part) in known or _has_corporate_suffix(part) for part in parts):
+            return claim
+        return {
+            **claim,
+            "speaker": who,
+            "speaker_type": "organization",
+            "origin": who,
+            "attribution_quote": _clip_field(match.group(0), MAX_ATTRIBUTION_QUOTE_CHARS),
+        }
+    return claim
+
+
 def _quote_supports_claim(
     quote: object,
     claim: dict,
@@ -8162,6 +8327,7 @@ def facts(
             )
             for item in part
         ]
+        part = [_credit_lead_news(item, sentences, aliases) for item in part]
         # A claim whose cited sentence is hedged ("seemingly", "reportedly")
         # but whose value is not becomes a rumor before origins and merging
         # read its kind.
