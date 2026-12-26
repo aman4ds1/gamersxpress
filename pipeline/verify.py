@@ -786,6 +786,29 @@ def _statement_attribution_ok(
     return True, used_sentence
 
 
+RELATIVE_TIME_REASON = (
+    "the facts support it, but it uses {words}, which goes out of date: keep the sentence without "
+    "that word, or give the calendar date the facts state"
+)
+SPEAKER_REASON = (
+    "the facts support it, but as a statement by {speakers}: name that speaker in this same sentence"
+)
+
+
+def _speaker_reason(item: dict, by_id: dict[str, dict]) -> str:
+    """The repair reason for a statement whose sentence does not name who said it."""
+    speakers: list[str] = []
+    for fact_id in item.get("fact_ids") or []:
+        claim = by_id.get(str(fact_id)) or {}
+        if str(claim.get("kind") or "").strip().lower() != "statement":
+            continue
+        named = [name for name, _kind in _evidence_speakers(claim)] or [
+            str(claim.get(key) or "").strip() for key in ("speaker", "origin")
+        ]
+        speakers += [name for name in named if name and name.lower() != "unstated"][:1]
+    return SPEAKER_REASON.format(speakers=" and ".join(_dedupe(speakers)) or "the speaker the fact lists")
+
+
 def _numbered_facts(facts: dict) -> str:
     claims = facts.get("claims")
     if not isinstance(claims, list) or not claims:
@@ -1002,13 +1025,20 @@ def _model_check(
             body=body,
             sentence_start=sentence_start,
         )
-        if (
-            not _clause_supported(item)
-            or not attribution_ok
-            or _relative_time_hits(sentence or clause, relative_time_words)
-        ):
+        supported = _clause_supported(item)
+        time_words = _relative_time_hits(sentence or clause, relative_time_words)
+        if not supported or not attribution_ok or time_words:
             unsupported_clauses.append(clause)
-            unsupported_detail.append({"clause": clause, "sentence": best_sentence[:300]})
+            detail = {"clause": clause, "sentence": best_sentence[:300]}
+            # A code rule says what it objects to, so the repair fixes that and not the fact.
+            reasons = []
+            if supported and not attribution_ok:
+                reasons.append(_speaker_reason(item, by_id))
+            if supported and time_words:
+                reasons.append(RELATIVE_TIME_REASON.format(words=", ".join(map(repr, time_words))))
+            if reasons:
+                detail["reason"] = "; ".join(reasons)
+            unsupported_detail.append(detail)
         else:
             if used_sentence:
                 notes.append(f"speaker named in sentence: {clause}")

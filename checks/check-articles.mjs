@@ -192,10 +192,11 @@ export function checkArticle(article) {
   return { slug, title, descLength: description.length, words, sources: sources.length, h1Count, headings: headings.length, issues };
 }
 
-export function checkArticles(articles) {
+// `published`: articles a link may also point to but which are not checked (the pipeline checks one draft on its own).
+export function checkArticles(articles, published = []) {
   const results = articles.map((article) => checkArticle(article));
   const titlesBySlug = new Map(
-    articles.map((article) => [article.slug, typeof article.frontmatter?.title === 'string' ? article.frontmatter.title : '']),
+    [...published, ...articles].map((article) => [article.slug, typeof article.frontmatter?.title === 'string' ? article.frontmatter.title : '']),
   );
   articles.forEach((article, index) => results[index].issues.push(...internalLinkIssues(article.body, titlesBySlug)));
   const bySlug = new Map();
@@ -242,19 +243,27 @@ function printTable(results) {
   for (const row of rows) console.log(line(row));
 }
 
-export async function run(articlesDir = ARTICLES_DIR) {
-  const files = (await readdir(articlesDir)).filter((name) => name.endsWith('.md')).sort();
-  if (files.length === 0) {
-    console.log('check-articles: no articles in src/content/articles/ — nothing to check');
-    return;
-  }
+async function readArticles(articlesDir, files) {
   const articles = [];
   for (const file of files) {
     const raw = await readFile(join(articlesDir, file), 'utf8');
     articles.push(parseArticle(raw, file.replace(/\.md$/, '')));
   }
+  return articles;
+}
 
-  const results = checkArticles(articles);
+export async function run(articlesDir = ARTICLES_DIR, publishedDir = null) {
+  const files = (await readdir(articlesDir)).filter((name) => name.endsWith('.md')).sort();
+  if (files.length === 0) {
+    console.log('check-articles: no articles in src/content/articles/ — nothing to check');
+    return;
+  }
+  const articles = await readArticles(articlesDir, files);
+  const published = publishedDir
+    ? await readArticles(publishedDir, (await readdir(publishedDir)).filter((name) => name.endsWith('.md')))
+    : [];
+
+  const results = checkArticles(articles, published);
   const failures = results.filter((result) => result.issues.length > 0);
 
   console.log(`check-articles: ${results.length} article(s) in ${relative(process.cwd(), articlesDir).replaceAll('\\', '/')}\n`);

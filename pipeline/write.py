@@ -736,9 +736,35 @@ def _fold(text: str) -> str:
     return _norm(folded)
 
 
+#: An opening quotation mark: at the start or after a space or bracket, before a word ('27" screen' has none).
+_QUOTE_OPEN_RE = re.compile(r"(?:(?<=^)|(?<=[\s(\[]))[\"\u201c](?=\S)")
+_QUOTE_CLOSE_RE = re.compile(r"(?<=\S)[\"\u201d]")
+
+
+def _split_outside_quotes(text: str) -> list[str]:
+    """``text``'s sentences, keeping a quotation of several sentences whole.
+
+    '"I believe it's fine if they all leave. As long as the men keep playing, you know?"' was cut after
+    "leave.", and deleting the second half left a broken quote that said something else (Like a Dragon,
+    2026-12-19). A quotation that is never closed on its line splits as before.
+    """
+    sentences: list[str] = []
+    start = 0
+    for match in SENTENCE_SPLIT_RE.finditer(text):
+        if "\n" not in match.group(0):
+            opened = list(_QUOTE_OPEN_RE.finditer(text[start : match.start()]))
+            if opened and not _QUOTE_CLOSE_RE.search(text[start + opened[-1].end() : match.start()]):
+                if _QUOTE_CLOSE_RE.search(text[match.end() :].split("\n", 1)[0]):
+                    continue
+        sentences.append(text[start : match.start()].strip())
+        start = match.end()
+    sentences.append(text[start:].strip())
+    return [sentence for sentence in sentences if sentence]
+
+
 def _sentences(text: str) -> list[str]:
     """Sentences of ``text``; front-matter lines count as sentences of their own."""
-    return [part.strip() for part in SENTENCE_SPLIT_RE.split(text or "") if part.strip()]
+    return _split_outside_quotes(text or "")
 
 
 def _paragraph_sentence_groups(text: str) -> list[list[str]]:
@@ -750,11 +776,7 @@ def _paragraph_sentence_groups(text: str) -> list[list[str]]:
     """
     groups: list[list[str]] = []
     for chunk in re.split(r"\n\s*\n", str(text or "")):
-        sentences = [
-            part.strip()
-            for part in SENTENCE_SPLIT_RE.split(chunk)
-            if part.strip()
-        ]
+        sentences = _split_outside_quotes(chunk)
         if sentences:
             groups.append(sentences)
     return groups
@@ -777,6 +799,10 @@ def _starts_with_anaphoric(sentence: str) -> bool:
 REPAIR_MIN_CLAUSE_TOKENS = 4
 #: Share of a flagged clause's tokens a sentence must contain to be its source.
 REPAIR_CLAUSE_OVERLAP = 0.8
+#: A looser match still counts when that sentence stands clear of every other one by this margin
+#: ("Women now make up around 40 percent ..." for "Yokoyama said that roughly 40 percent ... are now women").
+REPAIR_CLAUSE_CLEAR_OVERLAP = 0.7
+REPAIR_CLAUSE_CLEAR_MARGIN = 0.3
 
 
 def _clause_tokens(text: str) -> tuple[str, ...]:
@@ -811,14 +837,19 @@ def _flagged_flags(sentences: list[str], flagged_clauses: list[Any]) -> list[boo
             continue
         best_index = 0
         best_score = 0.0
+        runner_up = 0.0
         for index, candidate in enumerate(sentence_tokens):
             if not candidate:
                 continue
             score = len(tokens & candidate) / len(tokens)
             if score > best_score:
+                runner_up = best_score
                 best_score = score
                 best_index = index
-        if sentences and best_score >= REPAIR_CLAUSE_OVERLAP:
+            else:
+                runner_up = max(runner_up, score)
+        clear = best_score >= REPAIR_CLAUSE_CLEAR_OVERLAP and best_score - runner_up >= REPAIR_CLAUSE_CLEAR_MARGIN
+        if sentences and (best_score >= REPAIR_CLAUSE_OVERLAP or clear):
             is_flagged[best_index] = True
     return is_flagged
 
@@ -1053,6 +1084,18 @@ def _same_speaker(first: str, second: str) -> bool:
     return len(surname) >= 3 and surname not in _GENERIC_NAME_WORDS and long[-1] == surname
 
 
+def _resemblance(first: str, second: str) -> float:
+    a, b = _content_words(first), _content_words(second)
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def _own_outlets(article: str) -> set[str]:
+    """Folded names of the outlets in the draft's front matter ``sources``."""
+    front = article[: len(article) - len(_body_of_article(article))]
+    block = re.search(r"^sources:[ \t]*\n((?:[ \t-].*\n?)*)", front.replace("\r\n", "\n"), re.M)
+    return {_fold(name.strip(" \"'")) for name in re.findall(r"name:[ \t]*(.+)", block.group(1))} if block else set()
+
+
 def _best_removal(sentence: str, pending: list[tuple[str, set[str]]]) -> int:
     """Index in ``pending`` of the removed sentence ``sentence`` most resembles (content-word overlap).
 
@@ -1103,8 +1146,17 @@ def _check_added_sentence(
     pending_sources: list[tuple[str, set[str]]],
     problems: list[str],
     original: str = "",
+    replaced: list[str] | None = None,
+    own_outlets: set[str] | None = None,
 ) -> None:
-    """A sentence the original did not have must be a complete, attributed one."""
+    """A sentence the original did not have must be a complete, attributed one.
+
+    ``replaced`` holds the removed sentences a replacement already stands in for. One flagged
+    sentence may become two, and the second must not be checked against another sentence's
+    speaker (Halo, 2026-12-19: "Nolan has also worked as a co-writer" was refused for dropping
+    Skydance). The verifier's speaker rule still checks every sentence of an accepted repair.
+    """
+    replaced = replaced if replaced is not None else []
     text = _norm(sentence)
     preview = text[:120]
     words = text.split()
@@ -1117,8 +1169,16 @@ def _check_added_sentence(
     elif not text.rstrip("\"')\u2019\u201d]").endswith((".", "!", "?")):
         problems.append(f"added sentence does not end with sentence punctuation: {preview!r}")
     if pending_sources:
-        _removed, sources = pending_sources.pop(_best_removal(sentence, pending_sources))
+        best = _best_removal(sentence, pending_sources)
+        if max((_resemblance(sentence, done) for done in replaced), default=0.0) > _resemblance(
+            sentence, pending_sources[best][0]
+        ):
+            return
+        removed, sources = pending_sources.pop(best)
+        replaced.append(removed)
         kept = _attributions(sentence)
+        # Outlets are never named in the body (prompts/repair.md rule 3), so dropping one is what was asked.
+        sources = sources - (own_outlets or set())
         if sources and not any(_same_speaker(source, name) for source in sources for name in kept):
             problems.append(
                 "replacement drops the attribution to "
@@ -1209,6 +1269,8 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
     # paired with the first removal (ARC Raiders, 2026-12-01: "Testing exposed
     # problems..." was checked against the next sentence's "Embark Studios said").
     pending_sources: list[tuple[str, set[str]]] = []
+    replaced: list[str] = []
+    own_outlets = _own_outlets(original)
     original_pos = 0
     repaired_pos = 0
     while original_pos < len(original_norm) and repaired_pos < len(repaired_norm):
@@ -1216,6 +1278,7 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
             original_pos += 1
             repaired_pos += 1
             pending_sources = []
+            replaced = []
             continue
         if original_norm[original_pos] not in repaired_norm[repaired_pos:]:
             sources = _attributions(original_sentences[original_pos]) if is_flagged[original_pos] else set()
@@ -1224,13 +1287,13 @@ def validate_repair(original: str, repaired: str, flagged_clauses: list[str]) ->
             continue
         if repaired_norm[repaired_pos] not in original_set:
             _check_added_sentence(
-                repaired_sentences[repaired_pos], pending_sources, problems, original_text
+                repaired_sentences[repaired_pos], pending_sources, problems, original_text, replaced, own_outlets
             )
         repaired_pos += 1
     while repaired_pos < len(repaired_norm):
         if repaired_norm[repaired_pos] not in original_set:
             _check_added_sentence(
-                repaired_sentences[repaired_pos], pending_sources, problems, original_text
+                repaired_sentences[repaired_pos], pending_sources, problems, original_text, replaced, own_outlets
             )
         repaired_pos += 1
 

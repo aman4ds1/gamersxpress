@@ -1616,3 +1616,61 @@ def test_a_repair_that_leaves_out_the_front_matter_gets_the_drafts_back(reply, e
 
     result = write_module.repair(FRONT + "The old body.", [], {}, prompt="p", run_state=RunState(), generate=generate)
     assert result.value == expected
+
+
+# --- repairs and deletions wrongly refused, 2026-12-19..23 -------------------------------
+
+HALO_DRAFT = (
+    "---\ntitle: Halo film\nsources:\n  - name: Eurogamer\n    url: https://e.example/1\n---\n\n"
+    "A Halo film is coming.\n\n"
+    "Nolan and Joy made Westworld, and Nolan scripted The Prestige too. "
+    "Skydance said the Halo film draws on the wider universe."
+)
+
+
+def test_a_flagged_sentence_split_in_two_is_not_checked_against_the_next_speaker():
+    repaired = HALO_DRAFT.replace(
+        "Nolan and Joy made Westworld, and Nolan scripted The Prestige too.",
+        "Nolan and Joy created the show Westworld. Nolan also worked on the script of The Prestige.",
+    ).replace("Skydance said the Halo film draws on the wider universe.",
+              "Skydance said the film uses the larger Halo universe.")
+    flagged = ["Nolan and Joy made Westworld, and Nolan scripted The Prestige too.",
+               "Skydance said the Halo film draws on the wider universe."]
+    assert write_module.validate_repair(HALO_DRAFT, repaired, flagged) == []
+    dropped = repaired.replace("Skydance said the film uses", "The film uses")
+    assert any("drops the attribution to skydance" in p
+               for p in write_module.validate_repair(HALO_DRAFT, dropped, flagged))
+
+
+def test_a_replacement_may_drop_the_storys_own_outlet_but_not_a_company():
+    for speaker, ok in (("Eurogamer", True), ("Skydance", False)):
+        draft = HALO_DRAFT.replace("Skydance said", f"{speaker} reported")
+        flagged = [f"{speaker} reported the Halo film draws on the wider universe."]
+        repaired = draft.replace(flagged[0], "The Halo film uses the larger universe of the games.")
+        assert (write_module.validate_repair(draft, repaired, flagged) == []) is ok
+
+
+def test_deleting_half_a_quotation_deletes_the_whole_sentence():
+    lead = "The studio spoke about its players this week in detail. It makes games. It is in Tokyo.\n\n"
+    quote = 'He added, "I believe it\'s fine if they all leave. As long as the men keep playing, you know?"'
+    article, removed = write_module.delete_flagged_sentences(
+        lead + quote + "\n\nThe next game is due in 2027.", ["As long as the men keep playing, you know?"])
+    assert removed == [quote] and article.count('"') == 0
+
+
+@pytest.mark.parametrize("text, count", [
+    ('He said, "One is here. Two is here." Then it ended. It did.', 2),
+    ('A 27" screen is sold. A 32" one is not.', 2),
+    ('He said, "One is here. It never closes.', 2),
+    ("He said, \u201cOne is here. Two is here.\u201d", 1),
+])
+def test_sentences_never_split_inside_a_closed_quotation(text, count):
+    assert len(write_module._sentences(text)) == count
+
+
+def test_a_reworded_clause_finds_its_sentence_only_when_one_stands_clear():
+    clause = "Women now make up around 40 percent of the series' players"
+    said = "Yokoyama said that roughly 40 percent of the series' players are now women."
+    assert write_module._flagged_flags(["Sales rose.", said], [clause]) == [False, True]
+    twin = "He said that roughly 60 percent of the series' players are now men."
+    assert write_module._flagged_flags([said, twin], [clause]) == [False, False]

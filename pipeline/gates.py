@@ -796,9 +796,12 @@ def _fold(text: str) -> str:
     return unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode("ascii").lower()
 
 
+_PS_SHORT_RE = re.compile(r"\bps([1-5])\b", re.I)
+
+
 def _entity_tokens(text: str) -> tuple[str, ...]:
-    """Lowercased ASCII alphanumeric tokens, accents folded away."""
-    return tuple(_ALNUM_RE.findall(_fold(text)))
+    """Lowercased ASCII alphanumeric tokens, accents folded away; "PS5" is "PlayStation 5" (Sony PS6, 2026-12-23)."""
+    return tuple(_ALNUM_RE.findall(_PS_SHORT_RE.sub(r"playstation \1", _fold(text))))
 
 
 def _is_subsequence(needle: tuple[str, ...], haystack: tuple[str, ...]) -> bool:
@@ -1331,10 +1334,16 @@ def default_site_checks(
     slug: str,
     *,
     checks_dir: str | Path | None = None,
+    articles_dir: str | Path | None = None,
     node: str = "node",
     runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
 ) -> tuple[bool, str]:
-    """Run ``checks/check-articles.mjs`` against the single article."""
+    """Run ``checks/check-articles.mjs`` against the single article.
+
+    The published articles are passed along as link targets only: checked alone, every
+    internal link read as "links to a missing article" (2026-12-17 to 2026-12-26).
+    """
+    published = Path(articles_dir) if articles_dir else DEFAULT_ARTICLES_DIR
     checks_dir = Path(checks_dir) if checks_dir else DEFAULT_CHECKS_DIR
     module = checks_dir / "check-articles.mjs"
     if not module.is_file():
@@ -1344,7 +1353,7 @@ def default_site_checks(
         (workdir / f"{slug}.md").write_text(article, encoding="utf-8")
         script = (
             f"const m = await import({json.dumps(module.as_uri())});"
-            f"await m.run({json.dumps(str(workdir))});"
+            f"await m.run({json.dumps(str(workdir))}, {json.dumps(str(published) if published.is_dir() else None)});"
         )
         try:
             proc = runner(
@@ -1411,7 +1420,7 @@ def run_gates(
     now = now or dt.datetime.now(dt.timezone.utc)
     link_checker = link_checker or default_link_checker
     if site_checks is None:
-        site_checks = lambda text, s: default_site_checks(text, s)  # noqa: E731
+        site_checks = lambda text, s: default_site_checks(text, s, articles_dir=articles_dir)  # noqa: E731
     if existing_articles is None:
         existing_articles = load_existing_articles(articles_dir)
 

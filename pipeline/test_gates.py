@@ -1612,3 +1612,19 @@ def test_offer_matching_treats_only_sale_specially_and_a_custom_phrase_list_keep
     assert gates._offer_in("discounted", "discount") and gates._offer_in("50% off", "% off")
     assert gates._offer_in("first-week sales", "sales")                   # a phrase with no pattern is a substring match
     assert set(gates._OFFER_WORD_PATTERNS) == {"sale"}
+
+
+@pytest.mark.parametrize("listed, top", [("PlayStation 5", "PS5"), ("PS5", "PlayStation 5")])
+def test_ps5_and_playstation_5_are_one_entity(listed, top):
+    facts = {"coherence": {"canonical_entities": [top]}}
+    assert gates.entity_mention_failures("Sony in no rush", [listed], f"The {top} still sells.", facts) == []
+    assert gates.entity_mention_failures("Sony in no rush", ["PS4"], f"The {top} still sells.", facts)
+
+
+def test_the_site_check_accepts_a_link_to_a_published_article(tmp_path):
+    (tmp_path / "halo-news.md").write_text(
+        "---\ntitle: The next Halo game has a new studio\n---\n\nText.\n", encoding="utf-8")
+    for slug, broken in (("halo-news", False), ("no-such-story", True)):
+        _ok, output = gates.default_site_checks(
+            f"---\ntitle: Draft\n---\n\n[Halo](/news/{slug}) is back.\n", "draft", articles_dir=tmp_path)
+        assert ("bad internal link" in output) is broken

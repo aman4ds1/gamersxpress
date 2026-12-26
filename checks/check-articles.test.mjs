@@ -218,3 +218,10 @@ test('checkArticles reports every bad internal link and passes the good ones', (
   const linkIssues = results[1].issues.filter((issue) => issue.startsWith('bad internal link'));
   assert.equal(linkIssues.length, 2);
 });
+
+test('a draft checked on its own may link to a published article, not to a missing one', () => {
+  const draft = parseArticle(rawArticle({ body: `## One\n\n[Halo](/news/halo-news) ${FILLER}` }), 'draft');
+  const published = parseArticle(rawArticle({ title: 'The next Halo game is made by a new studio here' }), 'halo-news');
+  assert.deepEqual(checkArticles([draft], [published]).map((result) => result.issues), [[]]);
+  assert.match(checkArticles([draft])[0].issues[0], /links to a missing article/);
+});

@@ -2699,3 +2699,14 @@ def test_the_studio_added_after_its_own_quote_passes_verification(tmp_path):
     clause = "We are grateful to our community"
     article = f'Playstack is the publisher.\n\nCold Symmetry said: "It is rewarding." The studio added: "{clause}."\n'
     assert run_statement_check(tmp_path, article, clause, SHELL_SHEET).passed is True
+
+
+@pytest.mark.parametrize("article, clause, words", [
+    ("Production of RTX 5090 has not been discontinued.", NVIDIA_CLAUSE, "name that speaker"),
+    ("Nvidia said production of RTX 5090 has now not been discontinued.", NVIDIA_CLAUSE, "'now'"),
+])
+def test_a_code_rule_tells_the_writer_what_it_objects_to(tmp_path, article, clause, words):
+    report = run_statement_check(tmp_path, article + "\n", clause)
+    assert report.passed is False
+    detail = next(item for item in report.unsupported_detail if item["clause"] == clause)
+    assert words in detail["reason"] and "facts support it" in detail["reason"]
