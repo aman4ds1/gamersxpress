@@ -895,13 +895,14 @@ score:
     after_hours: 12
     min_score: 55
     max_candidates: 2
-  max_candidates_per_run: 3
+  max_candidates_per_run: 5
   # One call per extracted source, plus one verification call per candidate with
   # two or more contributing sources (the facts-stage grouping call), plus one
-  # restatement call for a candidate that would otherwise stay unconfirmed. Most
-  # candidates cost 3 to 5 calls, so 15 covers about three attempts per run; the
+  # restatement call for a candidate that would otherwise stay unconfirmed. The
   # rest are tried by the next run (October 2026: lowered from 5 and 20 to cut
-  # free-tier usage).
+  # free-tier usage; candidates back to 5 on 2026-12-26, owner-approved: 49 of the
+  # 59 searches that found nothing stopped at three with about half the 15 calls
+  # unspent, and no run hit a rate limit in the extraction role).
   model_call_budget: 15
   # Cost control (pipeline/facts.py): extract claims from at most this many
   # sources per candidate, chosen by tier first, then one per distinct owner,
@@ -1035,6 +1036,15 @@ score:
     - "^(?:the )?\\d+ .{0,20}\\bmust-play\\b"
     - "^(?!.*\\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\\b)(?:the )?(?:\\d+ )?best .{0,40}\\bgames (?:of|in) 20\\d\\d\\b"
     - "^what time (?:is|are|does|do|will|can)\\b"
+    # Questions, checklists and rankings (owner-approved 2026-12-26). Checked on 1,300
+    # live pool titles: 49 match, none a news report.
+    - "^(?:can|could|should|would|will|is|are|does|do|did|has|have|why|how|who|where|when)\\b.*\\?$"
+    - "\\bevery .{0,60}\\b(?:so far|explained)$"
+    - "^all .{0,50}\\b(?:skins|locations|codes)\\b(?!.*\\b(?:removed|delayed|banned|leaked)\\b)"
+    - "^\\d+ (?:things|games|reasons|ways|moments|secrets|easter eggs)\\b.{0,20}\\b(?:we|you|that|to)\\b"
+    - "^(?:the )?best .{0,30}\\bgames to play\\b"
+    - "(?:,\\s*ranked\\b(?! (?:mode|play|match|queue|season))|\\branked$|\\branked from\\b)"
+    - "^(?!.*\\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\\b)the (?:\\d+ )?(?:best|worst) .{0,60}\\b20\\d\\d\\b"
   # Reviews, previews and hands-on (owner-requested 2026-12-23): a game review's
   # headline claim is an opinion and never confirms. Kept when the outlet is
   # trusted for own_tests (it can confirm its own benchmarks). [] turns a list off.

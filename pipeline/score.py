@@ -155,6 +155,15 @@ DEFAULT_EXCLUDE_TITLE_PATTERNS = [
     r"^(?:the )?\d+ .{0,20}\bmust-play\b",
     r"^(?!.*\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\b)(?:the )?(?:\d+ )?best .{0,40}\bgames (?:of|in) 20\d\d\b",
     r"^what time (?:is|are|does|do|will|can)\b",
+    # Questions, checklists and rankings (owner-approved 2026-12-26). Checked on 1,300
+    # live pool titles: 49 match, none a news report.
+    r"^(?:can|could|should|would|will|is|are|does|do|did|has|have|why|how|who|where|when)\b.*\?$",
+    r"\bevery .{0,60}\b(?:so far|explained)$",
+    r"^all .{0,50}\b(?:skins|locations|codes)\b(?!.*\b(?:removed|delayed|banned|leaked)\b)",
+    r"^\d+ (?:things|games|reasons|ways|moments|secrets|easter eggs)\b.{0,20}\b(?:we|you|that|to)\b",
+    r"^(?:the )?best .{0,30}\bgames to play\b",
+    r"(?:,\s*ranked\b(?! (?:mode|play|match|queue|season))|\branked$|\branked from\b)",
+    r"^(?!.*\b(?:best[- ]?selling|sales|charts?|awards?|wins?|won|nominees?|nominated)\b)the (?:\d+ )?(?:best|worst) .{0,60}\b20\d\d\b",
 ]
 
 #: Reviews, previews and hands-on pieces (owner-requested 2026-12-23). A game

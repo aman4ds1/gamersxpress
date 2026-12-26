@@ -1366,3 +1366,25 @@ def test_review_lists_in_config_match_the_code_and_can_be_turned_off():
     assert score.load_exclude_review_url_patterns(config) == score.DEFAULT_EXCLUDE_REVIEW_URL_PATTERNS
     item = {"title": "Reshine Review", "link": "https://a.example/1", "source_name": "The Xbox Hub"}
     assert score.filter_excluded_items([item], review_patterns=[], review_url_patterns=[]) == [item]
+
+
+@pytest.mark.parametrize("title, dropped", [
+    ("Can Jason & Lucia Cheat On Each Other in GTA 6?", True),
+    ("Every Legend of Zelda Movie Character and Cast Member Confirmed So Far", True),
+    ("All Marvel skins in Fortnite history", True),
+    ("16 Things We Noticed In The Legend Of Zelda Movie Trailer", True),
+    ("The Best Games To Play After Finishing GTA 6", True),
+    ("Every Harry Potter Movie, Ranked", True),
+    ("The 10 Worst Games Of 2026 According To Metacritic", True),
+    # News that shares a word with them.
+    ("Valve Surprises Deadlock Players With 67 Christmas-Themed Items That Destroy The Game's Ranked Mode", False),
+    ("Valorant Matchmaking Changes Confirmed for January as Riot Puts Ranked First in 2027", False),
+    ("All Fortnite Marvel skins removed from the shop", False),
+    ("The best-selling games of 2026 in the US, according to Circana", False),
+    ("Who's Next? studio shuts down after 10 years", False),
+    ("10 games join PlayStation Plus in January", False),
+    ("Squadron 42 gets a new trailer and June 2027 release date", False),
+])
+def test_questions_checklists_and_rankings_never_take_a_candidate_slot(title, dropped):
+    for patterns in (score.DEFAULT_EXCLUDE_TITLE_PATTERNS, score.load_exclude_title_patterns()):
+        assert any(re.search(pattern, title, re.I) for pattern in patterns) is dropped
