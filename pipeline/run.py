@@ -945,19 +945,30 @@ def run(
         # single-source story must reach min_score). It stops after
         # max_candidates_per_run stories (or when none are left).
         with timings.stage("score"):
-            candidates = list(clusters) if manual else score_stage.pick_candidates(
-                clusters,
-                max_candidates=max_candidates,
-                max_candidates_per_entity=max_candidates_per_entity,
-                min_score=min_score,
-                min_score_corroborated=min_score_corroborated,
-                weights=weights,
-                performance=performance,
-                min_sources=readiness_min_sources,
-                min_distinct_owners=min_distinct_owners,
-                blocked_topics=score_stage.load_blocked_topics(raw_config),
-                gaming_scene_keywords=score_stage.load_gaming_scene_keywords(raw_config),
-            )
+            def _pick(pickable: list[dict], limit: int) -> list[dict]:
+                return score_stage.pick_candidates(
+                    pickable,
+                    max_candidates=limit,
+                    max_candidates_per_entity=max_candidates_per_entity,
+                    min_score=min_score,
+                    min_score_corroborated=min_score_corroborated,
+                    weights=weights,
+                    performance=performance,
+                    min_sources=readiness_min_sources,
+                    min_distinct_owners=min_distinct_owners,
+                    blocked_topics=score_stage.load_blocked_topics(raw_config),
+                    gaming_scene_keywords=score_stage.load_gaming_scene_keywords(raw_config),
+                )
+
+            if manual:
+                candidates = list(clusters)
+            else:
+                # A story given one more try after the confirmation rules changed only
+                # takes a slot fresh stories leave empty.
+                candidates = _pick([c for c in clusters if not c.get("rules_retry")], max_candidates)
+                retries = [c for c in clusters if c.get("rules_retry")]
+                if retries and len(candidates) < max_candidates:
+                    candidates += _pick(retries, max_candidates - len(candidates))
             # Single-source fallback (owner-requested 2026-12-04, docs/PLAN.md stage 4): a category with no
             # article for a while may also try stories from one trusted outlet, after the normal candidates.
             if not manual:

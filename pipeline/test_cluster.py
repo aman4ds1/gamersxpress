@@ -1179,10 +1179,48 @@ def test_readiness_shortfalls_do_not_count_toward_the_unconfirmed_cap():
 def test_unconfirmed_entries_from_before_the_cap_count_their_attempts():
     items, cluster_id = _unconfirmed_story()
     failed = {"stories": {}, "unconfirmed": {cluster_id: {
-        "reason": "unconfirmed", "attempts": 3,
+        "reason": "unconfirmed", "attempts": 3, "rules": cluster.CONFIRMATION_RULES,
         "last_attempt": (NOW - dt.timedelta(hours=30)).isoformat(),
     }}}
     assert cluster.cluster_items(items, now=NOW, failed=failed) == []
+
+
+def test_a_blocked_story_gets_one_more_try_when_the_confirmation_rules_change(monkeypatch):
+    # Squadron 42 stayed blocked after the matching-figures rule went live (2026-12-26).
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}}
+    for hours in (30, 2):
+        cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=hours), verdict=True)
+    assert cluster.cluster_items(items, now=NOW, failed=failed) == []
+
+    monkeypatch.setattr(cluster, "CONFIRMATION_RULES", "newer")
+    retried = cluster.cluster_items(items, now=NOW, failed=failed)
+    assert [(c["id"], c["rules_retry"]) for c in retried] == [(cluster_id, True)]
+    # Judged by the new rules and still unconfirmed: blocked again, also after the cooldown.
+    cluster.record_unconfirmed(failed, cluster_id, now=NOW, verdict=True)
+    assert cluster.cluster_items(items, now=NOW + dt.timedelta(hours=30), failed=failed) == []
+
+
+def test_an_entry_from_before_the_rules_were_stamped_is_retried():
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}, "unconfirmed": {cluster_id: {
+        "reason": "unconfirmed", "attempts": 2, "verdicts": 2, "last_attempt": NOW.isoformat(),
+    }}}
+    assert cluster.cluster_items(items, now=NOW, failed=failed)[0]["rules_retry"] is True
+
+
+def test_a_rules_change_does_not_retry_a_story_short_of_sources(monkeypatch):
+    items, cluster_id = _unconfirmed_story()
+    failed = {"stories": {}}
+    cluster.record_unconfirmed(failed, cluster_id, now=NOW - dt.timedelta(hours=2))
+    failed["unconfirmed"][cluster_id]["reason"] = "insufficient sources"
+    monkeypatch.setattr(cluster, "CONFIRMATION_RULES", "newer")
+    assert cluster.cluster_items(items, now=NOW, failed=failed) == []
+
+
+def test_a_fresh_story_is_not_marked_as_a_retry():
+    items, _cluster_id = _unconfirmed_story()
+    assert "rules_retry" not in cluster.cluster_items(items, now=NOW)[0]
 
 
 def test_a_new_source_gives_an_unconfirmed_story_a_fresh_try():

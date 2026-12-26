@@ -536,6 +536,29 @@ def test_all_candidates_unconfirmed_is_nothing_without_breaker_change(tmp_path):
     assert all(c["reason"] == "unconfirmed" for c in report["candidates"])
 
 
+def test_rules_retries_only_take_the_slots_fresh_stories_leave(tmp_path, monkeypatch):
+    paths = make_paths(tmp_path)
+    titles = ["Gears of War game film casting announced", "Rocket League introduces a new game mode"]
+    stories = [
+        [item(title, f"https://c.example/{index}{side}", owner=f"owner-{index}{side}", age_hours=index + 1)
+         for side in "ab"]
+        for index, title in enumerate(titles)
+    ]
+
+    def always_unconfirmed(gathered, *, id=None, output_dir=None, generate=None,
+                           run_state=None, now=None, title=None, entities=None, **kwargs):
+        raise run_module.facts_stage.UnconfirmedStory(f"not confirmed: {title}")
+
+    def tried(items):
+        run_with_items(tmp_path, items, facts_fn=always_unconfirmed)
+        return [entry["title"] for entry in latest_candidates_report(paths)["candidates"]]
+
+    assert tried(stories[0]) == titles[:1]
+    # The newer, blocked story would score first; as a retry it goes last.
+    monkeypatch.setattr(run_module.cluster, "CONFIRMATION_RULES", "newer")
+    assert tried(stories[0] + stories[1]) == [titles[1], titles[0]]
+
+
 def test_unconfirmed_cluster_skipped_until_membership_changes(tmp_path):
     paths = make_paths(tmp_path)
     base = [

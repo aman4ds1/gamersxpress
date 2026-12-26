@@ -73,6 +73,11 @@ DEFAULT_FAILED_MAX_ATTEMPTS = 3
 #: the same pages and almost always fails the same way; a story that gains a
 #: source gets a new id and a fresh try. 0 = no limit.
 DEFAULT_UNCONFIRMED_MAX_ATTEMPTS = 2
+#: The confirmation rules in force. Change this when a change to the facts stage can
+#: confirm stories it used to reject: every story blocked under another value is then
+#: tried once more (owner-requested 2026-12-26). Leave it for any other change, since
+#: each retry spends model calls.
+CONFIRMATION_RULES = "2026-12-26-matching-figures"
 
 SEEN_COOLDOWN = dt.timedelta(days=7)
 DEFAULT_STALE_AFTER = dt.timedelta(days=7)
@@ -1460,6 +1465,8 @@ def record_unconfirmed(
     entry["reason"] = "unconfirmed"
     entry["last_attempt"] = now.isoformat()
     entry["attempts"] = int(entry.get("attempts") or 0) + 1
+    # The rules that judged it: a story gets one more try when they change.
+    entry["rules"] = CONFIRMATION_RULES
     # Always present on new entries, so only entries written before verdicts
     # were counted fall back to their attempts in cluster_items.
     entry["verdicts"] = int(entry.get("verdicts") or 0) + (1 if verdict else 0)
@@ -1662,7 +1669,9 @@ def cluster_items(
     A story whose article failed twice waits ``failed_cooldown`` before its next
     try, and one that failed ``failed_max_attempts`` times is not tried again.
     An unchanged source set the facts stage found unconfirmed
-    ``unconfirmed_max_attempts`` times is not tried again either.
+    ``unconfirmed_max_attempts`` times is not tried again either, except once after
+    the confirmation rules change (:data:`CONFIRMATION_RULES`): that cluster carries
+    ``rules_retry: True`` so the run can put it behind fresh stories.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
     trusted = trusted_source_names()
@@ -1719,6 +1728,7 @@ def cluster_items(
                     logger.info("skipping cluster %s: failed attempts within cooldown", cluster_id)
                     continue
         unconfirmed = failed.get("unconfirmed") or {}
+        rules_retry = False
         if str(cluster_id) in unconfirmed:
             entry = unconfirmed[str(cluster_id)]
             # Entries written before verdicts were counted: an entry whose last
@@ -1727,14 +1737,19 @@ def cluster_items(
                 verdicts = int(entry.get("verdicts") or 0)
             else:
                 verdicts = int(entry.get("attempts") or 0) if entry.get("reason") == "unconfirmed" else 0
-            if unconfirmed_max_attempts and verdicts >= unconfirmed_max_attempts:
+            rules_retry = (
+                verdicts > 0
+                and entry.get("reason") == "unconfirmed"
+                and entry.get("rules") != CONFIRMATION_RULES
+            )
+            if not rules_retry and unconfirmed_max_attempts and verdicts >= unconfirmed_max_attempts:
                 logger.info(
                     "skipping cluster %s: unconfirmed %d times with the same sources (limit %d)",
                     cluster_id, verdicts, unconfirmed_max_attempts,
                 )
                 continue
             last_attempt = _parse_time(unconfirmed[str(cluster_id)].get("last_attempt"))
-            if last_attempt is not None and (now - last_attempt) < failed_cooldown:
+            if not rules_retry and last_attempt is not None and (now - last_attempt) < failed_cooldown:
                 logger.info("skipping cluster %s: unconfirmed within cooldown", cluster_id)
                 continue
         if _seen_url_overlap(seen, member_urls) or _seen_entity_type_match(
@@ -1746,6 +1761,8 @@ def cluster_items(
         ):
             logger.info("skipping cluster %s: already covered", cluster_id)
             continue
+        if rules_retry:
+            logger.info("cluster %s: one more try, the confirmation rules changed", cluster_id)
         ages = [age for age in (_age_hours(item, now) for item in members) if age is not None]
         newest = max((str(item.get("published") or "") for item in members), default="")
         clusters.append(
@@ -1761,6 +1778,7 @@ def cluster_items(
                 "tiers": sorted({item.get("tier") for item in members if item.get("tier") is not None}),
                 "owners": sorted({item.get("owner") for item in members if item.get("owner")}),
                 "trusted": any(str(item.get("source_name") or "").strip().lower() in trusted for item in members),
+                **({"rules_retry": True} if rules_retry else {}),
             }
         )
 
