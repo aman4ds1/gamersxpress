@@ -5588,7 +5588,7 @@ def test_shadow_mode_stores_both_verdicts_and_logs_disagreement(monkeypatch, cap
     # No verbatim quote: legacy confirms from the origin, the evidence rule does
     # not, so the two verdicts disagree.
     for payload in payloads:
-        payload["claims"][0]["quote"] = ""
+        payload["claims"][0]["quote"] = "words the article never prints"
         payload["claims"][0]["attribution_quote"] = ""
     generate, _calls = grouping_generate(payloads, [])
     result = facts.facts(
@@ -5617,7 +5617,7 @@ def test_grouping_is_skipped_when_the_budget_is_spent(monkeypatch, tmp_path):
     use_mode(monkeypatch, "evidence")
     sources, payloads = acme_scenario(2)
     for payload in payloads:
-        payload["claims"][0]["quote"] = ""
+        payload["claims"][0]["quote"] = "words the article never prints"
         payload["claims"][0]["attribution_quote"] = ""
     generate, calls = grouping_generate(payloads, [["c0", "c1"]])
     run_state = RunState()

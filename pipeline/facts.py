@@ -6773,6 +6773,265 @@ def evidence_confirmation(
     return result
 
 
+#: Month names and their usual short forms, for reading a date out of a sentence.
+_MONTH_NUMBERS = {
+    name: number
+    for number, names in enumerate(
+        ("january jan", "february feb", "march mar", "april apr", "may", "june jun", "july jul",
+         "august aug", "september sept sep", "october oct", "november nov", "december dec"), 1
+    )
+    for name in names.split()
+}
+_MONTH_NAME_RE = "|".join(sorted(_MONTH_NUMBERS, key=len, reverse=True))
+_FIGURE_DATE_RE = re.compile(
+    rf"\b(?:(?P<day1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<month1>{_MONTH_NAME_RE})\b\.?(?:,?\s+(?P<year1>20\d\d)\b)?"
+    rf"|(?P<month2>{_MONTH_NAME_RE})\b\.?\s+(?P<day2>\d{{1,2}})(?:st|nd|rd|th)?\b(?!\d)(?:,?\s+(?P<year2>20\d\d)\b)?"
+    rf"|(?P<month3>{_MONTH_NAME_RE})\b\.?,?\s+(?P<year3>20\d\d)\b)",
+    re.I,
+)
+_FIGURE_WORDS = {
+    word: number
+    for number, word in enumerate(
+        "one two three four five six seven eight nine ten".split(), 1
+    )
+}
+_FIGURE_SCALES = {"k": 10**3, "thousand": 10**3, "million": 10**6, "m": 10**6, "billion": 10**9, "bn": 10**9}
+_FIGURE_NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+_FIGURE_MONEY_RE = re.compile(
+    rf"(?P<sign>[$\u00a3\u20ac\u20b9\u00a5])\s?(?P<number>{_FIGURE_NUMBER})(?:\s?(?P<scale>thousand|million|billion|bn|k|m)\b)?", re.I
+)
+_FIGURE_COUNT_RE = re.compile(
+    rf"(?<![\w.,$\u00a3\u20ac\u20b9\u00a5])(?:(?P<number>{_FIGURE_NUMBER})|(?P<word>{'|'.join(_FIGURE_WORDS)}))"
+    r"(?:[\s-]?(?P<scale>thousand|million|billion)\b|\s?(?P<unit>%|percent\b|fps\b|hz\b|[gt]b\b))",
+    re.I,
+)
+_FIGURE_LARGE_RE = re.compile(r"(?<![\w.,$\u00a3\u20ac\u20b9\u00a5])\d{1,3}(?:,\d{3})+(?![\w,]|\.\d)")
+
+
+def _specific_figures(text: object) -> set[str]:
+    """The dates, prices and counts ``text`` states, each in one spelling.
+
+    "30th June 2027" and "June 30, 2027" are both ``2027-06-30``; "one million" and
+    "1,000,000" are both ``1000000``. A bare small number, a year alone or a name with a
+    number in it ("Squadron 42", "GTA 6") is not specific and is left out.
+    """
+    body = str(text or "")
+    found: set[str] = set()
+    for match in _FIGURE_DATE_RE.finditer(body):
+        part = match.groupdict()
+        month = part["month1"] or part["month2"] or part["month3"]
+        # "may 10" is a verb and a number; the month is always capitalized.
+        if not month[:1].isupper():
+            continue
+        day = part["day1"] or part["day2"]
+        year = part["year1"] or part["year2"] or part["year3"] or "????"
+        date = f"{year}-{_MONTH_NUMBERS[month.lower()]:02d}"
+        found.add(f"{date}-{int(day):02d}" if day else date)
+
+    def amount(number: str, scale: object) -> str:
+        value = float(number.replace(",", "")) * _FIGURE_SCALES.get(str(scale or "").lower(), 1)
+        return f"{value:.2f}".rstrip("0").rstrip(".")
+
+    for match in _FIGURE_MONEY_RE.finditer(body):
+        found.add(match.group("sign") + amount(match.group("number"), match.group("scale")))
+    for match in _FIGURE_COUNT_RE.finditer(body):
+        number = match.group("number") or str(_FIGURE_WORDS[match.group("word").lower()])
+        unit = (match.group("unit") or "").lower().replace("percent", "%")
+        found.add(amount(number, match.group("scale")) + unit)
+    for match in _FIGURE_LARGE_RE.finditer(body):
+        if not re.match(r"[\s-]?(?:thousand|million|billion)\b", body[match.end():], re.I):
+            found.add(amount(match.group(0), None))
+    # "June 2027 ... June 30, 2027" in one claim is one date, said twice.
+    return {
+        figure for figure in found if not any(other.startswith(figure + "-") for other in found)
+    }
+
+
+#: Wording that makes a figure a rumor, a guess or someone else's report.
+_FIGURE_RUMOR_RE = re.compile(
+    r"\b(?:leak(?:s|ed|er|ers)?|rumou?r(?:s|ed)?|insiders?|speculat\w+|datamin\w+|unconfirmed|unannounced|"
+    r"seems?|seemed|appears|apparently|might|could|likely|probably|possibly|expect(?:s|ed)?|estimat\w+|predict\w+|analysts?)\b",
+    re.I,
+)
+_FIGURE_RELAY_RE = re.compile(
+    r"\b(?:according to|via|citing|cites|as reported by|reported by|first reported|reports that|"
+    r"spotted by|sources? (?:say|said|told|claims?))\b",
+    re.I,
+)
+#: News about a person's life, job or conduct never rests on two unattributed reports.
+_FIGURE_PEOPLE_RE = re.compile(
+    r"\b(?:dies|died|dead|death|passed away|passes away|obituary|aged|arrest\w*|charged with|sued|sues|lawsuit|"
+    r"accus\w+|alleg\w+|harass\w+|assault\w*|abuse\w*|convict\w*|sentenced|fired|resign\w*|steps? down|stepped down|"
+    r"retir(?:es|ed|ing)|is leaving|has left|has joined|married|divorc\w+|diagnos\w+)\b",
+    re.I,
+)
+#: Outlets the pipeline does not follow but that others often relay.
+_RELAYED_OUTLETS = (
+    "Bloomberg", "Reuters", "Variety", "Deadline", "The Hollywood Reporter", "Game File", "IGN", "GamesRadar",
+    "GamesIndustry.biz", "Windows Central", "VideoCardz", "Phoronix", "Famitsu", "Nikkei", "Wccftech", "MP1st",
+    "Digital Foundry", "The Game Post", "Axios", "The New York Times", "The Wall Street Journal", "Financial Times",
+)
+
+
+def _outlet_mentions(text: object) -> set[str]:
+    """Every news outlet ``text`` names (case-sensitive: "Polygon" is one, "polygon" is not)."""
+    names = {name for name in _RELAYED_OUTLETS}
+    for entry in load_config().get("sources") or []:
+        if isinstance(entry, dict) and str(entry.get("tier")) != "1":
+            names.add(str(entry.get("name") or "").split(" (")[0].strip())
+    body = str(text or "")
+    return {name for name in names if name and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", body)}
+
+
+def _matching_figures_enabled() -> bool:
+    value = (load_config().get("facts") or {}).get("matching_figures", False)
+    return value if isinstance(value, bool) else False
+
+
+#: Market trackers: a figure of theirs that two outlets repeat is still one origin.
+_ANALYST_FIRMS = frozenset({
+    "circana", "npd", "npd group", "alinea analytics", "sensor tower", "appmagic", "newzoo", "vg insights",
+})
+
+
+def _plain_figures(claim: dict, source: dict, entities: list[str] | None) -> set[str]:
+    """The specific figures ``claim`` states in its outlet's own plain words, or an empty set."""
+    evidence = claim.get("evidence")
+    if not isinstance(evidence, dict) or not evidence.get("quote_found") or not str(source.get("text") or "").strip():
+        return set()
+    if claim.get("kind") not in ("confirmed", "reported") or is_absence_claim(claim):
+        return set()
+    if evidence.get("anonymous") or evidence.get("self_reference") or evidence.get("reason") in (
+        "quote does not support claim", "absence claim",
+    ):
+        return set()
+    try:
+        if int(source.get("tier") or 3) >= 3:
+            return set()
+    except (TypeError, ValueError):
+        return set()
+    # Plainly stated, or credited to a company: a person's or an analyst firm's figure
+    # repeated by two outlets is still one origin.
+    speaker = str(claim.get("speaker") or "").strip()
+    if speaker and not _is_product_origin(speaker, entities):
+        key = _origin_key(speaker)
+        known = load_organizations() | frozenset(load_organization_aliases())
+        if key in _ANALYST_FIRMS or not (key in known or _has_corporate_suffix(speaker)):
+            return set()
+    quote = str(claim.get("quote") or "")
+    wording = " ".join(str(part or "") for part in (quote, claim.get("claim"), claim.get("value"), source.get("title")))
+    if (
+        _FIGURE_RUMOR_RE.search(wording)
+        or _find_hedge(wording, _rumor_hedge_words())
+        or _FIGURE_RELAY_RE.search(quote)
+        or _FIGURE_PEOPLE_RE.search(wording)
+    ):
+        return set()
+    # The claim itself must state the figure, and so must the outlet's own sentence: a
+    # figure beside the claim, or one worked out from "today", is not what it says.
+    figures = _specific_figures(claim.get("value"))
+    return figures if figures <= _specific_figures(quote) else set()
+
+
+def _figure_topic(claim: dict, entities: list[str] | None) -> set[str]:
+    """What a claim is about, without the story's names and figures ("release", "date")."""
+    words = _topic_words(f"{claim.get('claim', '')} {claim.get('value', '')}")
+    for entity in entities or []:
+        words -= _topic_words(entity)
+    return words
+
+
+def _names_story(claim: dict, entities: list[str] | None) -> bool:
+    """True when a claim names the story's subject, in full or by the end of its name.
+
+    The stored name can be a headline phrase ("Star Citizen Spinoff Squadron 42"); its
+    last two words ("Squadron 42") name the game too, and "Theft Auto V" is never "VI".
+    """
+    if _claim_primary_entities(claim, entities):
+        return True
+    text = f" {_grounding_normalize(claim.get('claim'))} {_grounding_normalize(claim.get('value'))} "
+    tails = (_grounding_normalize(entity).split()[-2:] for entity in entities or [])
+    return any(len(tail) == 2 and f" {' '.join(tail)} " in text for tail in tails)
+
+
+def matching_figures_confirmation(
+    claims: list[dict],
+    central: dict,
+    by_url: dict[str, dict],
+    *,
+    title: object = "",
+    entities: list[str] | None = None,
+    others: Iterable[dict] = (),
+) -> dict | None:
+    """Two separately owned outlets state the same figure for the central fact, or None.
+
+    Owner-approved 2026-12-26: PC Gamer and GamingOnLinux both gave June 30, 2027 as
+    Squadron 42's release date, and the story was held because neither sentence named the
+    studio. ``claims`` are the claims already accepted as the central fact. One of them,
+    on the central claim's own topic, and a claim from another owner -- accepted too, or
+    one of ``others`` that names the story's entity and is on the same topic -- must state
+    exactly the same dates, prices and counts in their own words (:func:`_plain_figures`:
+    no rumor wording, no relayed report, nothing about a person). The central claim may
+    add no figure of its own, no accepted claim may contradict the date, and neither
+    article may name the other outlet or an outlet both name.
+    """
+    stated = f"{title} {central.get('claim', '')} {central.get('value', '')}"
+    if (
+        _FIGURE_RUMOR_RE.search(stated)
+        or _find_hedge(stated, _rumor_hedge_words())
+        or _FIGURE_PEOPLE_RE.search(stated)
+        or central.get("kind") not in ("confirmed", "reported")
+    ):
+        return None
+
+    def stating(candidates: Iterable[dict]) -> list[tuple[dict, dict, set[str]]]:
+        found = []
+        for claim in candidates or []:
+            source = by_url.get(_source_url_key(claim.get("source_url"))) or {}
+            figures = _plain_figures(claim, source, entities)
+            if figures:
+                found.append((claim, source, figures))
+        return found
+
+    accepted_ids = {id(claim) for claim in claims or []}
+    rows = stating(claims)
+    partners = rows + [
+        row
+        for row in stating(claim for claim in others if id(claim) not in accepted_ids)
+        if _names_story(row[0], entities)
+    ]
+    central_topic = _figure_topic(central, entities)
+
+    def covered(figure: str, by: set[str]) -> bool:
+        return any(other == figure or other.startswith(figure + "-") for other in by)
+
+    central_figures = _specific_figures(central.get("value")) | _specific_figures(central.get("claim"))
+    for claim, source, figures in rows:
+        topic = _figure_topic(claim, entities)
+        if claim is not central and len(topic & central_topic) < 2:
+            continue
+        for other, other_source, other_figures in partners:
+            if _claim_owner(claim, by_url) == _claim_owner(other, by_url) or figures != other_figures:
+                continue
+            if id(other) not in accepted_ids and len(topic & _figure_topic(other, entities)) < 2:
+                continue
+            if not all(covered(figure, figures) for figure in central_figures):
+                continue
+            dates = {figure for figure in figures if re.match(r"[\d?]{4}-\d\d", figure)}
+            if dates and any(
+                re.match(r"[\d?]{4}-\d\d", figure) and not covered(figure, dates)
+                for _claim, _source, row in rows
+                for figure in row
+            ):
+                continue
+            names = [str(item.get("source_name") or "").strip() for item in (source, other_source)]
+            first, second = _outlet_mentions(source.get("text")), _outlet_mentions(other_source.get("text"))
+            if names[1] in first or names[0] in second or (first & second) - set(names):
+                continue
+            return {"figures": sorted(figures), "outlets": names}
+    return None
+
+
 def _merge_stated_employers(identities: dict[str, str], by_url: dict[str, dict]) -> dict[str, str]:
     """Merge a person into the organization a source's own text says they work for.
 
@@ -7558,6 +7817,56 @@ def _quote_borrow_sentence(
     return None
 
 
+def _headline_claim_sentence(
+    claim: dict, sentences: list[str], entities: list[str] | None
+) -> int | None:
+    """The body sentence behind a claim that repeats the headline and cites nothing.
+
+    "Linux 7.4 launches with HDMI 2.1 support" was stored word for word from the title
+    with no sentence id, so it failed as quote missing although the article states it
+    (12 of 34 unconfirmed stories, 2026-12-26). Only a claim that restates the headline,
+    with no literal quote of its own, is looked up; the sentence must hold at least half
+    of the claim's content words and must not say the opposite ("has no release date").
+    """
+    if claim.get("quote") or claim.get("attribution_quote") or not sentences:
+        return None
+    value = _topic_words(claim.get("value"))
+    if len(value) < 3 or len(value & _topic_words(sentences[0])) < 0.7 * len(value):
+        return None
+    best = _best_body_sentence_for(claim, sentences, entities)
+    if best is None:
+        return None
+    label = gates._content_words(
+        _grounding_normalize(f"{claim.get('claim', '')} {claim.get('value', '')}")
+    )
+    sentence = sentences[best]
+    shared = label & gates._content_words(_grounding_normalize(sentence))
+    if len(shared) < 0.5 * len(label):
+        return None
+    if re.search(r"\b(?:no|not|never|without|yet to)\b|n['\u2019]t\b", sentence, re.I):
+        return None
+    return best
+
+
+def _credit_quote_subject(claim: dict, sentence: str) -> dict:
+    """Credit a looked-up sentence to the known organization that says it, when one does.
+
+    "NetEase has announced that ..." names its own speaker. Only a claim with no speaker,
+    of a kind a company may state, is credited, and only to a name in ``data/orgs.json``
+    that is the subject of an attribution cue in that same sentence.
+    """
+    if str(claim.get("speaker") or "").strip() or claim.get("kind") not in FIRST_PARTY_KINDS:
+        return claim
+    known = load_organizations() | frozenset(load_organization_aliases())
+    for match in _SUBJECT_CUE_RE.finditer(sentence):
+        words = match.group("origin").split()
+        for start in range(len(words)):
+            who = " ".join(words[start:])
+            if who[:1].isupper() and _origin_key(who) in known:
+                return {**claim, "speaker": who, "speaker_type": "organization", "origin": who}
+    return claim
+
+
 def _coreference_span_offset(subject: str) -> int | None:
     """Start offset inside ``subject`` of its coreference role phrase.
 
@@ -7824,7 +8133,12 @@ def _cite_claim_evidence(
     quote_ids = _sentence_ids(claim.get("quote_ids"))
     attribution_ids = _sentence_ids(claim.get("attribution_ids"))
     if not quote_ids and not attribution_ids:
-        return claim
+        best = _headline_claim_sentence(claim, sentences, entities)
+        if best is None:
+            return claim
+        claim = {**claim, "quote_ids": [best], "remapped_from_title": True}
+        claim = _credit_quote_subject(claim, sentences[best])
+        quote_ids = [best]
     if quote_ids == [0]:
         best = _best_body_sentence_for(claim, sentences, entities)
         if best is not None:
@@ -8256,7 +8570,7 @@ def facts(
         max_sources,
         # The grouping prompt/schema and the confirmation mode decide the sheet's
         # grouping and verdict blocks, so a change in either re-extracts.
-        confirmation_mode, min_first_party,
+        confirmation_mode, min_first_party, _matching_figures_enabled(),
         GROUPING_INSTRUCTION, GROUPING_SCHEMA, GROUPING_LABEL_CHARS,
     )
     path = output_dir / f"{name}.json"
@@ -8694,6 +9008,35 @@ def facts(
                 min_single_origin_owners=single_origin_owners,
             )
             evidence_conf["restatements"] = list(restatement["accepted"])
+
+    # Last, and only for a story every rule above left unconfirmed: two owners stating the
+    # same date, price or count for the central fact in plain words.
+    if (
+        evidence_conf is not None
+        and confirmation_mode == "evidence"
+        and not evidence_conf.get("confirmed")
+        and central is not None
+        and not (tier1_present and preferred_central is None)
+        and _matching_figures_enabled()
+    ):
+        members = list(evidence_central_claims(grouping, central_group))
+        members += list(restatement["claims"]) if restatement is not None else []
+        members += [claim for _score, claim in corroborating if claim not in members]
+        matching = matching_figures_confirmation(
+            members, central, sources_by_url, title=title, entities=canonical, others=kept
+        )
+        if matching is not None:
+            evidence_conf = {
+                **evidence_conf,
+                "confirmed": True,
+                "rule": "matching-figures",
+                "reason": (
+                    f"{' and '.join(matching['outlets'])} each state the same "
+                    f"{', '.join(matching['figures'])} for the central fact"
+                ),
+                "matching_figures": matching,
+            }
+            logger.info("story %s: confirmed by matching figures %s", name, matching)
 
     # legacy keeps deciding in legacy and shadow; evidence decides in evidence.
     confirmation = evidence_conf if confirmation_mode == "evidence" else legacy_confirmation

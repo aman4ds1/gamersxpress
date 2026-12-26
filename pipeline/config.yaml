@@ -286,6 +286,10 @@ facts:
   # dates contradict, and it names a primary entity. Raise it to demand closer
   # wording; lower it to accept looser paraphrases.
   corroboration_overlap: 0.5
+  # Two outlets with different owners that state the same date, price or count for the
+  # central fact confirm it even when neither names who announced it (owner-approved
+  # 2026-12-26, PLAN.md stage 6, rule label matching-figures). false turns it off.
+  matching_figures: true
   merge_hedge_words:
     - estimated
     - estimate
@@ -663,6 +667,10 @@ facts:
     - stating
     - claiming
     - telling
+    # Added 2026-12-26: "with Sony confirming that the game runs at 30fps" and "SEGA
+    # released a teaser video confirming that ..." failed as "no attribution cue".
+    - confirming
+    - announcing
     # Quote verbs studio blogs use after a quote (added 2026-11-30): Xbox Wire's
     # '"... how fun he is," reflects Dave Richard' failed as "no attribution cue".
     - reflects
