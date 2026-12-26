@@ -516,15 +516,94 @@ def _speaker_names(claim: dict, facts: dict) -> set[str]:
     return names
 
 
+_SAY_VERBS = (
+    r"(?:said|says|added|adds|told|tells|explained|explains|noted|notes|stated|states|"
+    r"confirmed|confirms|announced|announces|revealed|wrote|writes)"
+)
+_CONTINUED_SPEAKER_RE = re.compile(
+    rf"^\W*(?P<who>he|she|the (?:{_ROLE_NOUN_PATTERN}))\s+(?:(?:has|also|then|later)\s+){{0,2}}{_SAY_VERBS}\b",
+    re.I,
+)
+#: How many "He said ... He also said ..." sentences may stand between a sentence and its speaker.
+_CONTINUED_SPEAKER_MAX_LINKS = 3
+
+
+def _sheet_people(facts: dict) -> set[str]:
+    """Folded full names and surnames of the people the sheet records as speakers."""
+    people: set[str] = set()
+    for claim in facts.get("claims") or []:
+        if not isinstance(claim, dict):
+            continue
+        found = [name for name, kind in _evidence_speakers(claim) if kind == "person"]
+        if facts_module._normalize_speaker_type(claim.get("speaker_type")) == "person":
+            found.append(str(claim.get("speaker") or ""))
+        for name in found:
+            folded = _fold(name).strip()
+            if folded:
+                people |= {folded, folded.split()[-1]}
+    return people
+
+
+def _continues_named_speaker(
+    sentence: str, names: set[str], body: str, sentence_start: int, facts: dict
+) -> bool:
+    """True when "He said ..." or "The studio added ..." follows on from a named speaker.
+
+    'Cold Symmetry said: "To see a million players ..." The studio added: "We're immensely
+    grateful ..."' (2026-12-26): the second quote was rejected because a publisher was named
+    two paragraphs up. The sentence just before, in the same paragraph, must credit one of
+    ``names`` with a speaking verb, or itself continue such a sentence. "He" and "she" only
+    stand for a person, "the studio" never does, and a second possible speaker of that kind
+    in either sentence leaves it unresolved.
+    """
+    opening = _CONTINUED_SPEAKER_RE.match(_QUOTED_SPAN_RE.sub(" ", sentence))
+    if not opening:
+        return False
+    who = opening.group("who").lower()
+    personal = who in ("he", "she")
+    people = _sheet_people(facts)
+    wanted = {name for name in names if (_fold(name).strip() in people) == personal}
+    speakers = people if personal else {
+        speaker for speaker in _sheet_speakers(facts) if _fold(speaker).strip() not in people
+    }
+    rivals = {
+        speaker for speaker in speakers
+        if not any(_mentions(speaker, name) or _mentions(name, speaker) for name in wanted)
+    }
+    if not wanted or any(_mentions(_QUOTED_SPAN_RE.sub(" ", sentence), rival) for rival in rivals):
+        return False
+    paragraph = re.split(r"\n\s*\n", body[:sentence_start])[-1]
+    before = [part for part in _article_sentences(paragraph) if part.strip()]
+    for previous in list(reversed(before))[:_CONTINUED_SPEAKER_MAX_LINKS]:
+        plain = _QUOTED_SPAN_RE.sub(" ", previous)
+        if any(_mentions(plain, rival) for rival in rivals):
+            return False
+        if any(
+            re.search(
+                rf"(?<!\w){re.escape(_fold(name).strip())}(?:,[^,]{{1,60}},)?\s+(?:(?:has|have|also)\s+){{0,2}}{_SAY_VERBS}\b",
+                _fold(plain),
+            )
+            for name in wanted
+        ):
+            return True
+        link = _CONTINUED_SPEAKER_RE.match(plain)
+        if not link or link.group("who").lower() != who:
+            return False
+    return False
+
+
 def _sentence_names_speaker(
     sentence: str,
     names: set[str],
     body: str,
     sentence_start: int,
+    facts: dict | None = None,
 ) -> bool:
     if not sentence or not names:
         return False
     if any(_mentions(sentence, name) for name in names):
+        return True
+    if facts and _continues_named_speaker(sentence, names, body, sentence_start, facts):
         return True
     aliases = facts_module.load_origin_aliases()
     for match in _ROLE_PHRASE_RE.finditer(sentence):
@@ -691,7 +770,7 @@ def _statement_attribution_ok(
         if any(_mentions(clause, name) for name in names):
             satisfied.append(names)
             continue
-        if _sentence_names_speaker(sentence, names, body, sentence_start):
+        if _sentence_names_speaker(sentence, names, body, sentence_start, facts):
             used_sentence = True
             satisfied.append(names)
             continue
@@ -1101,6 +1180,9 @@ _TIME_RE = re.compile(
     r"(?<![\w.])(\d{1,2}):(\d{2})(?::\d{2})?\s?(am|pm|utc|gmt|pt|pst|pdt|et|est|edt|bst|ist)?(?![\w])",
     re.I,
 )
+#: "PlayStation 5" is a name, not the number 5. The facts may write it "PS5".
+_PLAYSTATION_RE = re.compile(r"\bPlayStation\s?([1-5])(?![\w]|[.,]\d)", re.I)
+_PS_SHORT_RE = re.compile(r"\bPS([1-5])\b", re.I)
 _VERSION_RE = re.compile(r"(?<![\w.])v?(\d+\.\d+\.\d+(?:\.\d+)?)(?![\w.])")
 _NUMBER_RE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\w])")
 
@@ -1217,6 +1299,10 @@ def _time(match: re.Match) -> str:
     return f"{match.group(1)}:{match.group(2)}{match.group(3) or ''}".lower()
 
 
+def _playstation(match: re.Match) -> str:
+    return f"ps{match.group(1)}"
+
+
 def _version(match: re.Match) -> str:
     return match.group(1)
 
@@ -1236,6 +1322,7 @@ def _month_number(name: str) -> str:
 
 
 _STEPS: list[tuple[re.Pattern, Callable[[re.Match], str | list[tuple[str, str]]]]] = [
+    (_PLAYSTATION_RE, _playstation),
     (_PRICE_RE, _money),
     (_PRICE_SUFFIX_RE, _money_suffix),
     (_SCALE_NUMBER_RE, _scale_number),
@@ -1368,7 +1455,9 @@ def code_check(article: Any, facts: dict, config: dict) -> dict:
     """Check the article body's values against the facts sheet (model-independent)."""
     _front, body = _split_front_matter(_as_text(article))
     article_values = extract_values(body, config)
-    facts_tokens = {value["token"] for value in extract_values(_facts_text(facts), config)}
+    facts_text = _facts_text(facts)
+    facts_tokens = {value["token"] for value in extract_values(facts_text, config)}
+    facts_tokens |= {_playstation(match) for match in _PS_SHORT_RE.finditer(facts_text)}
 
     unmatched: list[str] = []
     detail: list[dict] = []

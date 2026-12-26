@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -537,7 +538,22 @@ def repair(
     """Ask the writer once to delete or re-ground the verifier's unsupported clauses."""
     if prompt is None:
         prompt = build_repair_prompt(article, unsupported_clauses, facts, template_path=prompt_path)
-    return generate("writer", prompt, run_state=run_state, **kwargs)
+    return _restore_front_matter(article, generate("writer", prompt, run_state=run_state, **kwargs))
+
+
+def _restore_front_matter(article: Any, reply: Generation) -> Generation:
+    """Put the draft's front matter back on a repair that returned the body alone.
+
+    A repair may not change the front matter, so leaving it out loses nothing the draft does
+    not still hold; it made :func:`validate_repair` refuse a good repair (Mortal Shell 2,
+    2026-12-26). A reply with any front matter of its own is left as it is, and checked.
+    """
+    if not isinstance(article, str) or not isinstance(reply.value, str):
+        return reply
+    front = article[: len(article) - len(_body_of_article(article))]
+    if not front or not reply.value.strip() or reply.value.lstrip().startswith("---"):
+        return reply
+    return replace(reply, value=front.rstrip() + "\n\n" + reply.value.lstrip())
 
 
 # --- lengthen pass ---------------------------------------------------------------

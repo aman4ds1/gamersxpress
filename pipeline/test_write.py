@@ -1600,3 +1600,19 @@ def test_central_claim_values_reads_the_central_claim():
     ]}
     assert write_module.central_claim_values(facts) == [HALO_CENTRAL[0], "Halo film"]
     assert write_module.central_claim_values(None) == []
+
+
+FRONT = "---\ntitle: Shell sells\nsources:\n  - name: A\n---\n\n"
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ("The new body.", FRONT + "The new body."),
+    ("---\ntitle: Changed\n---\n\nThe new body.", "---\ntitle: Changed\n---\n\nThe new body."),
+    ("", ""),
+])
+def test_a_repair_that_leaves_out_the_front_matter_gets_the_drafts_back(reply, expected):
+    def generate(role, prompt, **kwargs):
+        return Generation(role=role, provider="mock", model="m", family="google", value=reply)
+
+    result = write_module.repair(FRONT + "The old body.", [], {}, prompt="p", run_state=RunState(), generate=generate)
+    assert result.value == expected

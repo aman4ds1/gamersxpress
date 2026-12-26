@@ -2648,3 +2648,54 @@ def test_write_report_keeps_the_first_pass_beside_the_latest(tmp_path):
     assert first["pass"] == 1
     assert latest["pass"] == 3
 
+
+
+# --- false rejections of 2026-12-20..26 ------------------------------------------------
+
+
+@pytest.mark.parametrize("article, value, ok", [
+    ("Out on PlayStation 5.", "PC, PS5 and Xbox Series X/S", True),
+    ("Out on PlayStation 5 Pro.", "PlayStation 5", True),
+    ("Out on PlayStation 4.", "PC and PS5", False),
+    ("Out on PlayStation 5 with 5 modes.", "PC and PS5", False),
+    ("Out on PlayStation 5.", "PC and Xbox", False),
+])
+def test_playstation_5_and_ps5_are_one_name(article, value, ok):
+    facts = {"claims": [{"claim": "Platforms", "value": value}]}
+    assert verify_module.code_check(article, facts, config())["ok"] is ok
+
+
+def _spoken(speaker, kind, value="We are grateful to our community"):
+    return {"claim": "Quote", "value": value, "kind": "statement", "origin": speaker,
+            "speaker": speaker, "speaker_type": kind, "source_url": "https://a.example/1"}
+
+
+SHELL_SHEET = {"id": "shell", "claims": [
+    _spoken("Cold Symmetry", "organization"), _spoken("Playstack", "organization", "Sales rose"),
+    _spoken("Marty Stratton", "person"), _spoken("Hugo Martin", "person", "An idea"),
+]}
+
+
+@pytest.mark.parametrize("names, before, sentence, ok", [
+    ({"cold symmetry"}, 'Cold Symmetry said: "It is rewarding."', 'The studio added: "We are grateful."', True),
+    ({"marty stratton"}, "Marty Stratton, the head of id Software, said it was explored.", "He also said it ended.", True),
+    ({"marty stratton"}, "Marty Stratton said it was explored. He said it ended.", '"We tried," he said.', True),
+    # Another speaker, two speakers, the wrong kind of speaker, or no speaker just before.
+    ({"cold symmetry"}, 'Playstack said: "It is rewarding."', 'The studio added: "We are grateful."', False),
+    ({"cold symmetry"}, "Cold Symmetry said so after Playstack did.", 'The studio added: "We are grateful."', False),
+    ({"marty stratton"}, "Marty Stratton said it was explored, unlike Hugo Martin.", "He also said it ended.", False),
+    ({"cold symmetry"}, "Cold Symmetry said it was explored.", "He also said it ended.", False),
+    ({"marty stratton"}, "Marty Stratton said it was explored.", "The studio added that it ended.", False),
+    ({"marty stratton"}, "Marty Stratton said it was explored. The game is old.", "He also said it ended.", False),
+    ({"marty stratton"}, "Marty Stratton said it was explored.\n\nThe rest is old.", "He also said it ended.", False),
+    ({"marty stratton"}, "Marty Stratton said it was explored.", "It ended years ago.", False),
+])
+def test_a_continued_speaker_is_the_one_quoted_just_before(names, before, sentence, ok):
+    body = f"{before} {sentence}"
+    assert verify_module._continues_named_speaker(sentence, names, body, body.rfind(sentence), SHELL_SHEET) is ok
+
+
+def test_the_studio_added_after_its_own_quote_passes_verification(tmp_path):
+    clause = "We are grateful to our community"
+    article = f'Playstack is the publisher.\n\nCold Symmetry said: "It is rewarding." The studio added: "{clause}."\n'
+    assert run_statement_check(tmp_path, article, clause, SHELL_SHEET).passed is True
