@@ -777,3 +777,9 @@ def test_an_official_link_keeps_its_page_title(tmp_path):
         robots_call=always_true, delay=0, official_domains=OFFICIAL,
     )
     assert (result["sources"][-1]["link"], result["sources"][-1]["title"]) == (official_url, "Squadron 42")
+
+
+def test_a_store_chart_page_is_not_followed_as_an_official_source():
+    # 2026-12-29: Steam's weekly chart became the "official source" of a Steam Deck sales estimate
+    page = '<a href="https://store.steampowered.com/charts/topsellers/US/2026-12-15">Steam Deck sales chart</a>'
+    assert gather.official_links(page, "https://kitguru.net/a", {"steampowered.com"}, "Steam Deck sales fall") == []

@@ -8856,3 +8856,37 @@ def test_an_official_page_named_by_two_outlets_is_on_topic():
     # Named by one outlet only (one entry of a list article): still off-topic.
     kept, dropped, _ = facts.coherence_check(claims, _party_sources("Another game."), title=title)
     assert (len(kept), len(dropped)) == (0, 1)
+
+
+# --- 2026-12-29: a chart page confirmed a sales estimate because both named the year ------------------------------
+
+@pytest.mark.parametrize(
+    "text, restated",
+    [
+        ("Weekly Top Sellers - For Tue, December 15, 2026 - Tue, December 22, 2026", False),
+        ("Valve warned in 2026 that the Steam Deck would be hard to find", False),
+        ("Steam Machine sales fell by 76% in 2026", False),
+        ("Steam Deck sales fell by 76% in 2026", True),
+    ],
+)
+def test_a_shared_year_does_not_restate_the_headline(text, restated):
+    title = "Steam Deck sales estimated to have fallen by 76% in 2026"
+    units = facts._headline_significant_units(title, ["Steam Deck"])
+    claim = {"claim": text, "value": text}
+    assert facts._headline_restated(claim, title=title, units=units, threshold=0.5) is restated
+
+
+def test_a_year_still_counts_when_the_headline_has_no_other_figure():
+    title = "Fable launches in 2027"
+    units = facts._headline_significant_units(title, ["Fable"])
+    claim = {"claim": "Fable launches in 2027", "value": "2027"}
+    assert facts._headline_restated(claim, title=title, units=units, threshold=0.5)
+
+
+def test_an_official_page_title_can_name_the_story_for_its_claim():
+    title = "PBA Pro Bowling 2027 Rolls Onto Xbox"
+    units = facts._headline_significant_units(title, [title])
+    claim = {"claim": "Online modes in the 2027 game", "value": "Ranked and Leagues"}
+    check = lambda page: facts._headline_restated(claim, title=title, units=units, threshold=0.5, source_title=page)
+    assert check("PBA Pro Bowling 2027 rolls onto PS5 December 17")
+    assert not check("Weekly Top Sellers 2027")

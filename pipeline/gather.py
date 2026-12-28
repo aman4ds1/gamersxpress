@@ -91,7 +91,7 @@ DEFAULT_MAX_OFFICIAL_LINKS = 2
 #: Paths that are never an announcement: a site's chrome, not its news.
 _OFFICIAL_SKIP_PATH_RE = re.compile(
     r"^/?$|/(?:login|signin|sign-in|account|privacy|legal|terms|cookies?|careers|jobs|"
-    r"support|help|contact|about|search|tag|tags|category|categories|author|shop|cart)(?:/|$)",
+    r"support|charts|help|contact|about|search|tag|tags|category|categories|author|shop|cart)(?:/|$)",
     re.I,
 )
 _HREF_RE = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#\s]+)["'][^>]*>(.*?)</a>""", re.I | re.S)

@@ -5432,25 +5432,50 @@ _HEADLINE_VERB_TOKENS = frozenset({
 })
 
 
+_YEAR_TOKEN_RE = re.compile(r"(?:19|20)\d\d")
+
+
+def _names_most_of(text: str, entity: str) -> bool:
+    """True when ``text`` names the entity, or at least two of its words.
+
+    A title-cased headline can turn into one long "entity" ("PBA Pro Bowling 2027 Rolls Onto Xbox") that no claim
+    repeats whole. Years and short words do not count, so "Steam Machine" does not name "Steam Deck".
+    """
+    if _claim_names_entity(text, entity):
+        return True
+    words = {word for word in _word_tokens(cluster.strip_diacritics(entity)) if len(word) > 2 and not word.isdigit()}
+    return len(words & _word_tokens(cluster.strip_diacritics(text))) >= 2
+
+
 def _headline_restated(
     claim: dict,
     *,
     title: str,
     units: list[tuple[str, str]],
     threshold: float,
+    source_title: str = "",
 ) -> bool:
     """Whether a claim restates enough of the headline to be its central claim.
 
     The story's canonical entities are set aside: a claim that only names the
     company or the game must never clear ``facts.min_central_overlap``. What the
     measure counts is the headline's *claim-specific* content -- its figures and
-    dates (the significant units that are not entities). When the headline has
+    dates (the significant units that are not entities); a bare year counts only
+    when the headline has no other, and the claim or
+    its page's own title (``source_title``) must name a story entity. When the headline has
     none (it is only entities and stop words), the old significant-unit measure
     applies, but only when the claim also states one of the headline's numbers,
     dates or verbs.
     """
     claim_specific = [(kind, value) for kind, value in units if kind != "entity"]
+    # A year is no figure of its own: Steam's "Weekly Top Sellers ... 2026" page once confirmed "Steam Deck
+    # sales estimated to have fallen by 76% in 2026" on the shared "2026" alone (2026-12-29).
+    claim_specific = [unit for unit in claim_specific if not _YEAR_TOKEN_RE.fullmatch(unit[1])] or claim_specific
     if claim_specific:
+        entities = [value for kind, value in units if kind == "entity"]
+        text = f"{str(claim.get('claim', ''))} {str(claim.get('value', ''))} {source_title}"
+        if entities and not any(_names_most_of(text, entity) for entity in entities):
+            return False
         return _claim_overlap_fraction(claim, claim_specific) >= threshold
     if _claim_overlap_fraction(claim, units) < threshold:
         return False
@@ -7150,6 +7175,7 @@ def _preferred_central_index(
         for source in sources
         if source.get("tier") == 1
     }
+    titles = {_source_url_key(source.get("link")): str(source.get("title") or "") for source in sources}
     best: Optional[tuple[int, str]] = None
     best_key = (0, 0, "")
     if tier1_urls:
@@ -7158,7 +7184,8 @@ def _preferred_central_index(
                 if _source_url_key(claim.get("source_url")) not in tier1_urls:
                     continue
                 if not _headline_restated(
-                    claim, title=title, units=units, threshold=threshold
+                    claim, title=title, units=units, threshold=threshold,
+                    source_title=titles.get(_source_url_key(claim.get("source_url")), ""),
                 ):
                     continue
                 score = _title_overlap_score(claim, title_tokens)
