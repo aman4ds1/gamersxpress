@@ -247,7 +247,7 @@ def load_entities(path: str | Path | None = None) -> list[dict]:
         if isinstance(entry, dict) and entry.get("canonical"):
             aliases = [str(a) for a in entry.get("aliases") or [] if str(a).strip()]
             entities.append({"canonical": str(entry["canonical"]), "aliases": aliases})
-    return entities
+    return [entity for entity in entities if not cluster.is_descriptor_name(entity["canonical"])]
 
 
 def save_entities(entities: list[dict], path: str | Path | None = None) -> Path:
@@ -310,6 +310,9 @@ def canonicalize_entities(
             continue
         key = _entity_key(name)
         canonical = index.get(key)
+        if canonical is None and cluster.is_descriptor_name(name):
+            logger.info("dropping entity %r: a description, not a name", name)
+            continue
         if canonical is None:
             if _support_key(name) not in facts_text:
                 logger.info("dropping entity %r: not supported by the facts sheet", name)
@@ -334,7 +337,8 @@ def canonicalize_text(text: str, entities: list[dict]) -> str:
     for entity in entities:
         canonical = entity["canonical"]
         for candidate in {canonical, *entity.get("aliases", [])}:
-            if candidate:
+            # A one-word name such as "Light" or "Desert" is also an ordinary word: never re-case it.
+            if candidate and not (candidate.lower() == canonical.lower() and re.fullmatch(r"[A-Z][a-z]+", canonical)):
                 mapping.setdefault(candidate.lower(), canonical)
     if not mapping:
         return text
@@ -617,11 +621,14 @@ def _mask_entities(text: str, entities: list[dict]) -> str:
 _TITLE_SUBTITLES = (": ", " - ", " \u2014 ", " \u2013 ", " | ")
 #: The shortest main part a title may keep when a subtitle is dropped.
 MIN_TITLE_KEEP = 20
+#: A trailing clause that only adds context: the title before it is still true and complete without it.
+_TITLE_TAIL_RE = re.compile(r" (?:with|including|alongside|featuring|following|amid) ", re.IGNORECASE)
 
 
 def fit_title(title: object, limit: int) -> str:
-    """Shorten an over-long title in code, never mid-word: drop the subtitle when the main part is still a title,
-    otherwise keep the whole words that fit. A title within the limit is returned unchanged (only spaces tidied)."""
+    """Shorten an over-long title in code: drop the subtitle, or a trailing "with ..." clause, when the main part is
+    still a title. Anything else is returned over-long for the model to rewrite, because cutting words off the end
+    changes the news: "okay to throw away PlayStation 5 boxes" once lost its "boxes" (2026-12-28)."""
     text = " ".join(str(title or "").split())
     if len(text) <= limit:
         return text
@@ -629,13 +636,18 @@ def fit_title(title: object, limit: int) -> str:
         head = text.split(separator, 1)[0].rstrip(" ,:;-\u2013\u2014|")
         if MIN_TITLE_KEEP <= len(head) <= limit:
             return head
-    kept = ""
-    for word in text.split(" "):
-        candidate = f"{kept} {word}".strip()
-        if len(candidate) > limit:
-            break
-        kept = candidate
-    return kept.rstrip(" ,:;-\u2013\u2014|") or text[:limit].rstrip()
+    for match in reversed(list(_TITLE_TAIL_RE.finditer(text))):
+        head = text[: match.start()].rstrip(" ,:;-\u2013\u2014|")
+        if MIN_TITLE_KEEP <= len(head) <= limit and not _QUALIFIER_RE.search(text[match.start():]):
+            return head
+    return text
+
+
+def _writer_title(article: Any) -> str:
+    """The title in the draft's own front matter, or an empty string."""
+    match = re.match(r"^---\r?\n(.*?)\r?\n---", _as_text(article), re.DOTALL)
+    line = re.search(r"^title:[ \t]*(.+?)[ \t]*\r?$", match.group(1), re.MULTILINE) if match else None
+    return line.group(1).strip("\"'") if line else ""
 
 
 #: Wording that says the same in fewer characters. Used only on a description that is over its limit.
@@ -974,6 +986,9 @@ def generate_seo(
         for field in ("title", "description", "imageAlt"):
             if isinstance(data.get(field), str):
                 normalized = canonicalize_text(data[field], entities)
+                # "PS5" -> "PlayStation 5" must not push a title that fits over its limit.
+                if field == "title" and len(normalized) > content_limits()["max_title"] >= len(data[field]):
+                    normalized = data[field]
                 if normalized != data[field]:
                     logger.info("seo normalized %s entity names: %r -> %r", field, data[field], normalized)
                 data[field] = normalized
@@ -983,6 +998,12 @@ def generate_seo(
         if repaired != data.get("title"):
             logger.info("seo repaired title: %r -> %r", data.get("title"), repaired)
             data["title"] = repaired
+        # Still too long on the last try: the draft's own title, which the fact checker has already read.
+        max_title = content_limits()["max_title"]
+        own_title = _writer_title(article)
+        if attempt == 1 and len(str(data.get("title") or "")) > max_title and 0 < len(own_title) <= max_title:
+            logger.info("seo title still too long: %r -> the draft's own %r", data.get("title"), own_title)
+            data["title"] = own_title
 
         # Repair the description's length in code too (a model that is told "162, max 160" often answers 162 again).
         limits = content_limits()

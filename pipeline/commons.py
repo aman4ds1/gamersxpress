@@ -383,7 +383,7 @@ def rank(info: dict, phrase: str) -> tuple:
 #: Commons errors that mean "busy, ask again shortly" (2026-12-15: a busy search cost the GTA 6 story its photo).
 BUSY_ERRORS = frozenset({"cirrussearch-too-busy-error", "maxlag", "ratelimited"})
 #: Seconds to wait before each retry of a busy answer; one try more than there are pauses.
-BUSY_PAUSES = (2.0, 5.0)
+BUSY_PAUSES = (2.0, 5.0, 12.0)
 #: Replaced in tests so they do not wait.
 _sleep = time.sleep
 

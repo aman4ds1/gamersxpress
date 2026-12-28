@@ -737,6 +737,34 @@ def _is_sentence_leading_junk(
     return True
 
 
+#: Words that describe a name in a headline and are not part of it: "Actor Lance Henriksen", "a Halo Movie".
+_DESCRIPTOR_LEADS = frozenset({"actor", "actress"})
+_DESCRIPTOR_TAILS = frozenset({"movie", "film"})
+_GENRE_ACRONYMS = frozenset({"mmo", "mmorpg"})
+
+
+def _strip_descriptors(tokens: list[str], title: str) -> list[str]:
+    """``tokens`` without the describing words around the name ("Warcraft TV" in "Warcraft TV show" is Warcraft)."""
+    folded = [strip_diacritics(token).lower() for token in tokens]
+    if len(tokens) > 1 and folded[0] in _DESCRIPTOR_LEADS:
+        tokens, folded = tokens[1:], folded[1:]
+    if len(tokens) > 1 and folded[-1] in _DESCRIPTOR_TAILS:
+        return tokens[:-1]
+    if len(tokens) > 1 and folded[-1] == "tv" and re.search(
+        rf"\b{re.escape(tokens[-2])}\s+tv\s+(?:show|series|adaptation)\b", str(title or ""), re.IGNORECASE
+    ):
+        return tokens[:-1]
+    return tokens
+
+
+def is_descriptor_name(name: object) -> bool:
+    """True for a saved name that is only a description: "Game", "MMO", "Actor Lance Henriksen", "Halo Movie"."""
+    words = strip_diacritics(str(name or "")).lower().split()
+    if len(words) == 1:
+        return words[0] in _GENRE_ACRONYMS or words[0] in {"game", "games", "gaming"}
+    return len(words) > 1 and (words[0] in _DESCRIPTOR_LEADS or (len(words) == 2 and words[-1] in _DESCRIPTOR_TAILS))
+
+
 def story_phrases(title: str) -> list[str]:
     """Full proper-name phrases in ``title``, in order of first appearance.
 
@@ -753,9 +781,11 @@ def story_phrases(title: str) -> list[str]:
     adverb_set = entity_adverb_lead_words()
     phrases: list[str] = []
     for tokens in _story_phrase_tokens(title):
-        cleaned = _clean_story_phrase(tokens)
+        cleaned = _strip_descriptors(_clean_story_phrase(tokens), title)
         if not cleaned or not any(char.isalpha() for char in "".join(cleaned)):
             continue
+        if len(cleaned) == 1 and strip_diacritics(cleaned[0]).lower() in _GENRE_ACRONYMS:
+            continue  # "MMO" is a genre, not a name
         # Peel trailing generic/platform/stop tokens off the end so "GTA 6 PC"
         # splits into the primary "GTA 6" and the generic "PC" instead of one
         # glued entity. The peeled tokens become their own phrases below, so a

@@ -1231,3 +1231,12 @@ def test_a_new_source_gives_an_unconfirmed_story_a_fresh_try():
     grown = items + [item("GTA 6 sets US launch record per Circana", "https://c.com/gta")]
     clusters = cluster.cluster_items(grown, now=NOW, failed=failed)
     assert len(clusters) == 1 and clusters[0]["id"] != cluster_id
+
+
+def test_describing_words_are_not_part_of_a_name():
+    assert cluster.story_phrases("Actor Lance Henriksen passes away at age 86") == ["Lance Henriksen"]
+    assert cluster.story_phrases("Xbox announces a Halo Movie and Warcraft TV show in development")[-2:] == ["Halo", "Warcraft"]
+    assert "MMO" not in cluster.story_phrases("Pearl Abyss is developing a brand new Desert series MMO")
+    assert cluster.story_phrases("Netflix takes on Apple TV with new games")[-1] == "Apple TV"
+    assert cluster.is_descriptor_name("Halo Movie") and cluster.is_descriptor_name("Game")
+    assert not cluster.is_descriptor_name("Epic Games") and not cluster.is_descriptor_name("Halo")

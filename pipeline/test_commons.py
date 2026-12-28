@@ -1077,7 +1077,7 @@ def test_a_busy_commons_is_asked_again(monkeypatch):
         return answers[len(calls) - 1]
 
     assert commons._api(fetch, action="query") == {"query": {}}
-    assert len(calls) == 3 and pauses == list(commons.BUSY_PAUSES)
+    assert len(calls) == 3 and pauses == list(commons.BUSY_PAUSES)[:2]
 
 
 def test_commons_still_busy_after_the_retries_is_an_error(monkeypatch):

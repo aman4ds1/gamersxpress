@@ -620,3 +620,22 @@ def test_the_same_sequel_is_not_captioned_as_an_earlier_game(tmp_path, store_nam
     })
     result = steam.find_hero(title=title, entities=[term], slug="s", public_dir=tmp_path, fetch=fake)
     assert result["hero"]["alt"] == f"Key art for {store_name} from its Steam store page"
+
+
+def test_a_series_word_shared_with_another_game_uses_the_headlines_company(tmp_path):
+    # 2026-12-27: "Desert" matched "Desert Stalker", an unrelated game
+    title = "Pearl Abyss is developing a brand new Desert series MMO"
+    fake = Fake({
+        search_url("Desert"): search_json((1, "Desert Stalker"), (2, "Crimson Desert")),
+        search_url("Pearl Abyss"): search_json(),
+        steam.DETAILS_URL.format(app_id=1): details_json(1, name="Desert Stalker", developers=["Zetan"], publishers=["Zetan"]),
+        steam.DETAILS_URL.format(app_id=2): details_json(2, name="Crimson Desert", developers=["Pearl Abyss"]),
+        steam.LIBRARY_HERO_URL.format(app_id=2): (200, "image/jpeg", jpg()),
+    })
+    result = steam.find_hero(title=title, entities=["Pearl Abyss", "Desert"], slug="d", public_dir=tmp_path, fetch=fake)
+    assert result["app_id"] == 2
+
+
+def test_a_movie_of_a_game_is_searched_by_the_games_name():
+    terms = steam.search_terms("Xbox announces a Halo Movie and Warcraft TV show in development", ["Xbox"], 3)
+    assert terms[0] == "Halo" and "Warcraft" in terms

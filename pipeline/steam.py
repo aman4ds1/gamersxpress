@@ -151,7 +151,12 @@ def proper_names(title: str, entities: list[str] | None) -> list[list[str]]:
 GENERIC_TERMS = frozenset({"game", "games", "studio", "studios", "entertainment", "interactive", "the"})
 #: A word after a name in the headline that says the story is about a game in that series ("the next Halo game").
 #: "games" is left out: "Epic Games" or "Riot Games" is a company, not a series.
-SERIES_CUES = frozenset({"game", "series", "franchise", "sequel", "entry", "remake", "remaster"})
+SERIES_CUES = frozenset({"game", "series", "franchise", "sequel", "entry", "remake", "remaster",
+                         "movie", "film"})
+
+
+#: How many of a series search's results are opened to see who makes them.
+MAX_SERIES_LOOKUPS = 5
 
 
 def series_names(title: str, terms: list[str]) -> list[str]:
@@ -197,6 +202,25 @@ def series_match(items: list[dict], series: str) -> dict | None:
     for item in items:
         tokens = normalize(item.get("name"))
         if needle and len(tokens) > len(needle) and tokens[: len(needle)] == needle:
+            return item
+    return None
+
+
+def series_match_by_company(items: list[dict], series: str, names: list[list[str]], fetch: Fetch) -> dict | None:
+    """The first game with the series word in its name that is made or published by a company the story names.
+
+    "Pearl Abyss is developing a new Desert series MMO" is about Crimson Desert, not "Desert Stalker", an
+    unrelated game Steam also lists for "Desert" (2026-12-27).
+    """
+    needle = normalize(series)
+    companies = [name for name in names if name != needle]
+    for item in [item for item in items if _contains(normalize(item.get("name")), needle)][:MAX_SERIES_LOOKUPS]:
+        try:
+            details = game_details(item["id"], fetch)
+        except SteamError:
+            continue
+        makers = [normalize(maker) for key in ("developers", "publishers") for maker in (details or {}).get(key) or []]
+        if any(_contains(maker, company) for maker in makers for company in companies):
             return item
     return None
 
@@ -333,7 +357,8 @@ def find_hero(
             if game:
                 break
             if series_game is None and term in series:
-                series_game = series_match(results, term)
+                series_game = (series_match_by_company(results, term, proper_names(title, entities), fetch)
+                               or series_match(results, term))
         if game is None and series_game is None:
             # a sequel not on Steam yet ("Wolfenstein 3"): an earlier game of the same series, captioned as such.
             # The series name is searched on its own: "Wolfenstein 3" ranks the 1992 Wolfenstein 3D first.

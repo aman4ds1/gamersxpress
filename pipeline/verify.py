@@ -153,6 +153,14 @@ DEFAULT_COMPANY_CLAIM_TERMS: tuple[str, ...] = (
 #: matches.
 _MULTIPLIER_RE = re.compile(r"\b\d[\d.,]*(?:\s*[x\u00d7]|\s+times)\b", re.I)
 
+#: How often something was viewed or played is a count, not a multiplier ("viewed more than 830,000 times").
+_EVENT_COUNT_RE = re.compile(
+    r"\b(?:viewed|watched|downloaded|installed|played|streamed|shared|liked|reposted|visited|wishlisted)"
+    r"(?:\s+(?:more|less|fewer|than|over|about|around|nearly|almost|roughly|some|at|least)){0,3}"
+    r"\s+\d[\d.,]*(?:\s+(?:thousand|million|billion))?\s+times\b(?!\s+(?:the|as|more|less|faster|higher|better)\b)",
+    re.I,
+)
+
 #: Tokens within this many positions of a comparison term count as numeric
 #: performance claims.
 _COMPANY_CLAIM_DISTANCE = 3
@@ -1540,7 +1548,7 @@ def _numeric_performance_claim(sentence: str, term_spans: list[tuple[str, ...]])
     tokens = re.findall(r"[a-z0-9]+", sentence.lower())
     if not any(any(char.isdigit() for char in token) for token in tokens):
         return False
-    if _MULTIPLIER_RE.search(sentence):
+    if _MULTIPLIER_RE.search(_EVENT_COUNT_RE.sub(" ", sentence)):
         return True
     number_at = [
         index for index, token in enumerate(tokens) if any(char.isdigit() for char in token)

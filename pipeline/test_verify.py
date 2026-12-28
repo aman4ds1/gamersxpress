@@ -2710,3 +2710,24 @@ def test_a_code_rule_tells_the_writer_what_it_objects_to(tmp_path, article, clau
     assert report.passed is False
     detail = next(item for item in report.unsupported_detail if item["clause"] == clause)
     assert words in detail["reason"] and "facts support it" in detail["reason"]
+
+
+# --- 2026-12-28: a false rejection ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The post has been viewed more than 830,000 times.",
+        "The trailer was watched over 12 million times.",
+    ],
+)
+def test_a_view_count_is_not_a_performance_claim(sentence):
+    assert verify_module._company_claim_check(f"{sentence}\n", config()) == []
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    ["Levels load 3 times as fast.", "It was played 3 times faster in tests.", "The chip delivers 4 times the frame rate."],
+)
+def test_a_real_multiplier_is_still_flagged(sentence):
+    assert verify_module._company_claim_check(f"{sentence}\n", config()) == [sentence]

@@ -973,11 +973,30 @@ def test_a_long_title_with_a_subtitle_keeps_its_main_part():
         "Nintendo Switch 2 price rises in Europe"
 
 
-def test_a_long_title_without_a_subtitle_is_cut_at_a_whole_word():
-    text = "Phantom Blade Zero sells four million copies in the first seventy two hours of release"
-    fitted = seo.fit_title(text, 65)
-    assert len(fitted) <= 65 and text.startswith(fitted)
-    assert text[len(fitted)] == " "                       # the cut falls between words, never inside one
+def test_a_long_title_never_loses_words_that_change_the_news():
+    # 2026-12-28: this became "PlayStation UK tells fans it is okay to throw away PlayStation 5"
+    text = "PlayStation UK tells fans it is okay to throw away PlayStation 5 boxes"
+    assert seo.fit_title(text, 65) == text
+
+
+def test_a_long_title_may_lose_a_trailing_with_clause():
+    assert seo.fit_title("NVIDIA launches GeForce RTX 5090 at $1,999 with more memory for high-end gaming PCs", 65) == \
+        "NVIDIA launches GeForce RTX 5090 at $1,999"
+
+
+def test_a_with_clause_that_carries_a_qualifier_is_kept():
+    text = "Studio announces its next big open world game with no release date expected before 2029"
+    assert seo.fit_title(text, 65) == text
+
+
+def test_the_writers_title_is_found_in_the_front_matter():
+    assert seo._writer_title('---\ntitle: "PS5 Boxes: What Changed"\ntags: []\n---\n\nBody') == "PS5 Boxes: What Changed"
+    assert seo._writer_title("Body only") == ""
+
+
+def test_one_word_names_never_recase_ordinary_words():
+    names = [{"canonical": "Light", "aliases": []}, {"canonical": "PlayStation 5", "aliases": ["PS5"]}]
+    assert seo.canonicalize_text("a light PS5 stand", names) == "a light PlayStation 5 stand"
 
 
 def test_a_title_within_the_limit_is_only_tidied():
