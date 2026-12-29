@@ -8890,3 +8890,72 @@ def test_an_official_page_title_can_name_the_story_for_its_claim():
     check = lambda page: facts._headline_restated(claim, title=title, units=units, threshold=0.5, source_title=page)
     assert check("PBA Pro Bowling 2027 rolls onto PS5 December 17")
     assert not check("Weekly Top Sellers 2027")
+
+
+def _draw_a_lie(role_text, *, role="The developer", role_type="person", title="Indie dev fights AI clones"):
+    """Polygon names Bluespy Studios; Dexerto quotes only a role (run 52438484198)."""
+    polygon, dexerto = "https://polygon.com/draw", "https://dexerto.com/draw"
+    texts = {
+        polygon: "Perhaps anticipating this, Bluespy Studios announced that it had published an official Roblox version.",
+        dexerto: role_text,
+    }
+    by_url = {
+        facts._source_url_key(url): {
+            "source_name": name, "link": url, "owner": owner, "tier": 2, "text": texts[url], "title": title,
+        }
+        for url, name, owner in [(polygon, "Polygon", "valnet"), (dexerto, "Dexerto", "dexerto")]
+    }
+
+    def claim(url, speaker, speaker_type, quote, cue, kind):
+        return {
+            "claim": "Draw a Lie on Roblox", "source_url": url, "speaker": speaker, "origin": "unstated",
+            "affiliation": "", "speaker_type": speaker_type, "kind": kind, "quote": quote,
+            "attribution_quote": cue, "evidence": {"ok": True, "quote_found": True},
+        }
+
+    named = claim(polygon, "Bluespy Studios", "organization", texts[polygon], "Bluespy Studios announced", "confirmed")
+    role_claim = claim(
+        dexerto, role, role_type,
+        'The developer replied: "In order to prevent this, we published our official Roblox version,"',
+        "developer replied", "statement",
+    )
+    return named, role_claim, by_url
+
+
+_ROLE_REPLY = (
+    "The developer replied: \u201cIn order to prevent this, we published our official Roblox version,\u201d "
+    "alongside a link."
+)
+
+
+@pytest.mark.parametrize("role, role_type", [("The developer", "person"), ("the indie developer", "organization")])
+def test_a_role_phrase_is_the_same_company_not_a_second_origin(role, role_type):
+    text = "Bluespy Studios, the developer of a card game, launched their own version.\n\n" + _ROLE_REPLY
+    named, role_claim, by_url = _draw_a_lie(text, role=role, role_type=role_type)
+    result = facts.evidence_confirmation([named, role_claim], by_url, aliases={})
+    assert result["origins"] == ["bluespy studios"]
+    assert result["rule"] == "first-party"
+
+
+@pytest.mark.parametrize("before", ["", "Acme Studios and Bluespy Studios both make card games. "])
+def test_a_role_phrase_with_no_single_company_never_confirms(before):
+    named, role_claim, by_url = _draw_a_lie(before + _ROLE_REPLY)
+    result = facts.evidence_confirmation([named, role_claim], by_url, aliases={}, allow_single_origin=True)
+    assert result["origins"] == ["bluespy studios"]
+    assert result["confirmed"] is False
+
+
+def test_two_unresolved_role_phrases_are_not_a_first_party_company():
+    _, role_claim, by_url = _draw_a_lie(_ROLE_REPLY, role_type="organization")
+    for source_row in by_url.values():
+        source_row["text"] = _ROLE_REPLY
+    other = {**role_claim, "source_url": "https://polygon.com/draw"}
+    result = facts.evidence_confirmation([role_claim, other], by_url, aliases={}, allow_single_origin=True)
+    assert result["confirmed"] is False and result["origins"] == []
+
+
+def test_a_studio_name_is_not_a_bare_role():
+    for name in ("Bluespy Studios", "Team Cherry", "The Game Company", "Independent Games Studio"):
+        assert facts._is_bare_role(name, {}) is False, name
+    for role in ("The developer", "developer", "its studio", "a solo dev", "the publisher"):
+        assert facts._is_bare_role(role, {}) is True, role

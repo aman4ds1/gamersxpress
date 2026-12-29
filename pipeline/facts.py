@@ -6590,6 +6590,57 @@ def trusted_outlet_confirmation(
     return None
 
 
+#: Plain describing words a role phrase may carry and still name no one
+#: ("the indie developer", "a solo dev").
+_ROLE_DESCRIPTORS = frozenset({"indie", "independent", "solo", "small", "original"})
+
+
+def _is_bare_role(speaker: object, aliases: dict[str, str]) -> bool:
+    """True when a speaker is only a role ("The developer"), never a name.
+
+    Stricter than :func:`_is_coreference_phrase`, which also accepts a longer
+    capture that merely ends in a role noun and so would match "Bluespy Studios".
+    """
+    key = _origin_key(speaker)
+    if not key or _is_known_origin_name(key, aliases):
+        return False
+    words = key.split()
+    while words and (words[0] in _COREFERENCE_LEADERS or words[0] in _ROLE_DESCRIPTORS):
+        words.pop(0)
+    return " ".join(words) in _COREFERENCE_NOUNS
+
+
+def _role_speaker_organization(claim: dict, source: dict, aliases: dict[str, str]) -> str:
+    """The one organization a claim's bare-role speaker stands for in its source, or "".
+
+    The claim's quote is located in the source text, and the role phrase resolves
+    by :func:`_nearest_preceding_organization`: only when a single organization
+    is named before it. Anything else stays unresolved.
+    """
+    text = str(source.get("text") or "")
+
+    def find(phrase: object, start: int = 0) -> int:
+        words = re.findall(r"\w+", str(phrase or ""))
+        if not words:
+            return -1
+        match = re.compile(r"\b" + r"\W+".join(map(re.escape, words)) + r"\b", re.IGNORECASE).search(text, start)
+        return match.start() if match else -1
+
+    quote_at = find(claim.get("quote"))
+    cue_at = find(claim.get("attribution_quote"), max(quote_at, 0))
+    if cue_at < 0:
+        cue_at = quote_at if quote_at >= 0 else find(claim.get("attribution_quote"))
+    if cue_at < 0:
+        return ""
+    return _nearest_preceding_organization(
+        text,
+        cue_at,
+        aliases,
+        title=str(source.get("title") or ""),
+        outlet=str(source.get("source_name") or ""),
+    )
+
+
 def evidence_confirmation(
     claims: list[dict],
     by_url: dict[str, dict],
@@ -6609,7 +6660,9 @@ def evidence_confirmation(
     ("remedy", "remedy entertainment") counts as one speaker. A claim whose
     affiliation names an organization counts as that organization, so a person
     and the employer the evidence states are one identity. Two distinct persons
-    or organizations with different names stay distinct.
+    or organizations with different names stay distinct. A bare role ("The
+    developer") is not a name: it counts as the one organization its own source
+    names before it, or not at all.
 
     When those rules fail, ``trusted-outlet`` confirms a central fact that is one trusted
     outlet's own first-hand work (see :func:`trusted_outlet_confirmation`).
@@ -6666,6 +6719,19 @@ def evidence_confirmation(
         source = by_url.get(_source_url_key(claim.get("source_url"))) or {}
         if _is_publication(speaker, source) and not first_party:
             continue
+        speaker_type = str(claim.get("speaker_type") or "none")
+        affiliation = str(claim.get("affiliation") or "").strip()
+        if (
+            not first_party
+            and affiliation.lower() in ("", UNSTATED_ORIGIN)
+            and _is_bare_role(speaker, aliases)
+        ):
+            # "The developer" beside "Bluespy Studios" is one company, not two
+            # independent origins (Draw a Lie, 2026-12-29).
+            speaker = _role_speaker_organization(claim, source, aliases)
+            if not speaker:
+                continue
+            speaker_type = "organization"
         owner = _claim_owner(claim, by_url)
         # A stated affiliation names the organization a speaker works for, so
         # the person and that organization are one identity -- but only when the
@@ -6673,8 +6739,7 @@ def evidence_confirmation(
         # resolves to the owner's canonical organization.
         identity_source = speaker
         affiliated_org = ""
-        affiliation = str(claim.get("affiliation") or "").strip()
-        if claim.get("speaker_type") == "person" and affiliation.lower() in ("", UNSTATED_ORIGIN):
+        if speaker_type == "person" and affiliation.lower() in ("", UNSTATED_ORIGIN):
             affiliation = _led_organization(source.get("text"), speaker, known_orgs, aliases)
         if first_party and not affiliation:
             owner = _claim_owner(claim, by_url)
@@ -6692,7 +6757,6 @@ def evidence_confirmation(
         canonical = canonicalize_origin(identity_source, aliases)
         if canonical == UNSTATED_ORIGIN:
             continue
-        speaker_type = str(claim.get("speaker_type") or "none")
         # A named person speaks for their organization -- and so counts toward
         # its first-party confirmation -- only when this claim's own verified
         # evidence names that organization next to them.
@@ -6719,7 +6783,7 @@ def evidence_confirmation(
                 owner,
                 speaker_type,
                 str(claim.get("kind") or ""),
-                str(claim.get("speaker") or claim.get("origin") or "").strip(),
+                str(speaker or "").strip(),
                 str(source.get("source_name") or "").strip(),
             )
         )
