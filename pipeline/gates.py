@@ -1271,6 +1271,10 @@ def _mention_tokens(name: str) -> tuple[str, ...]:
     return tuple(token for token in _entity_tokens(name) if token != "s")
 
 
+#: Headline words the extraction can take for a name; no article lists them as an entity.
+_CATEGORY_WORDS = frozenset({"game", "games", "gaming"})
+
+
 def entity_mention_failures(
     title: str,
     entities: Iterable[str],
@@ -1303,6 +1307,7 @@ def entity_mention_failures(
         top_tokens = _mention_tokens(top)
         if (
             top_tokens
+            and top.lower() not in _CATEGORY_WORDS  # "Pre-Releases Game on Roblox" names no game
             and _contains_run(text_tokens, top_tokens)
             and not any(_name_covers(_mention_tokens(name), top_tokens) for name in names)
         ):

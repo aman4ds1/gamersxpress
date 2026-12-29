@@ -2682,3 +2682,31 @@ def test_refused_social_drafts_never_fail_the_run(tmp_path, monkeypatch):
     assert result.status == "completed" and result.exit_code == 0
     assert result.report["social"]["made"] is False and "2028" in result.report["social"]["reason"]
     assert not (tmp_path / "state" / "social").exists()
+
+
+def test_the_editor_is_told_which_sentences_copy_the_sources():
+    # 2026-12-29: two stories were rejected mostly for copied wording, which used up their one repair.
+    seen = {}
+
+    def edit_fn(draft, facts, *, run_state, generate, copied=None):
+        seen["copied"] = copied
+        generation = _writer_generation(value=draft)
+        run_state.record(generation)
+        return generation
+
+    copied = "Several developers dropped out of the demo festival in October to avoid potential copycats."
+    draft = _EDIT_FRONT + copied + " Acme revealed the Widget on May 2."
+
+    def run(source_texts):
+        state = providers.RunState()
+        writer = _writer_generation(value=draft)
+        state.record(writer)
+        return run_module._edit_draft(
+            draft, {}, writer, run_state=state, generate=None, edit_fn=edit_fn, source_texts=source_texts
+        )[1]
+
+    report = run([copied])
+    assert seen["copied"] == [copied]
+    assert report["copied_before"] == 1 and report["copied_after"] == 1
+    assert run(["Nothing in this text matches the draft at all, so there is no copying to report."])["copied_before"] == 0
+    assert seen["copied"] is None

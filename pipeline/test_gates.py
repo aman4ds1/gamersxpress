@@ -1628,3 +1628,15 @@ def test_the_site_check_accepts_a_link_to_a_published_article(tmp_path):
         _ok, output = gates.default_site_checks(
             f"---\ntitle: Draft\n---\n\n[Halo](/news/{slug}) is back.\n", "draft", articles_dir=tmp_path)
         assert ("bad internal link" in output) is broken
+
+
+@pytest.mark.parametrize("word", ["Game", "Games"])
+def test_a_category_word_is_never_a_required_entity(word):
+    # "Indie Studio Pre-Releases Game on Roblox" (2026-12-29): the demand for 'Game' also kept a short
+    # draft from its lengthen pass, which runs only when the word floor is the one complaint.
+    facts = clean_facts()
+    facts["coherence"]["canonical_entities"] = [word, "Apex Controller"]
+    failures = gates.entity_mention_failures(
+        f"Studio releases {word} with Apex Controller", ["Apex Controller"], "", facts
+    )
+    assert failures == []

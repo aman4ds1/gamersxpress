@@ -595,16 +595,22 @@ def _edit_draft(
     run_state: RunState,
     generate: Callable[..., Generation],
     edit_fn: Callable[..., Generation],
+    source_texts: list[str] | None = None,
 ) -> tuple[str, dict]:
     """The editor pass (docs/PLAN.md stage 7): the edited draft when it passes, else ``draft`` unchanged.
 
     Returns ``(text, report)``. The edit is kept only when it came from the writer's own model family (so
     the verifier's independence is unchanged) and :func:`write.validate_edit` finds nothing wrong. Any
     provider error, a different family or a refused edit keeps the writer's draft and its family on
-    ``run_state``; the editor never fails a run.
+    ``run_state``; the editor never fails a run. When the draft copies ``source_texts`` over the publish
+    gate's limit, the editor is told which sentences to reword, so the one repair is left for real errors.
     """
+    copied = [item["clause"] for item in verify_stage.overlap_check(draft, source_texts)]
+    if copied:
+        logger.info("editor pass asked to reword %d copied sentence(s)", len(copied))
     try:
-        generation = edit_fn(draft, facts, run_state=run_state, generate=generate)
+        extra = {"copied": copied} if copied else {}
+        generation = edit_fn(draft, facts, run_state=run_state, generate=generate, **extra)
     except Exception as exc:  # noqa: BLE001 - an optional polish step must never end the run
         logger.warning("editor pass skipped (the draft is kept): %s", exc)
         run_state.generations["writer"] = writer
@@ -626,7 +632,9 @@ def _edit_draft(
     changed = write_stage._norm(edited) != write_stage._norm(draft)
     logger.info("editor pass %s", "applied" if changed else "made no change")
     return edited, {**report, "applied": True, "changed": changed,
-                    "draft_chars": len(draft), "edited_chars": len(edited)}
+                    "draft_chars": len(draft), "edited_chars": len(edited),
+                    "copied_before": len(copied),
+                    "copied_after": len(verify_stage.overlap_check(edited, source_texts))}
 
 
 def _social_drafts(
@@ -1267,6 +1275,7 @@ def run(
                 draft, outcome = _edit_draft(
                     draft, facts, writer, run_state=run_state, generate=generate,
                     edit_fn=edit_fn or write_stage.edit,
+                    source_texts=gates_stage.gathered_texts(gathered),
                 )
             edit_report.update(outcome)
         with timings.stage("verify"):

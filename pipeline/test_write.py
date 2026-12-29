@@ -1227,8 +1227,8 @@ def test_a_single_origin_story_tells_the_writer_to_name_the_speaker_and_no_outle
     assert "Romain Toutain" in note
     assert "Open by naming Romain Toutain" in note
     assert "Do not name any outlet" in note
-    assert "never state a claim in the publication's own voice" in note
-    assert "Do not call it confirmed" in note
+    assert "Never credit Romain Toutain with any other claim" in note
+    assert "Do not call the story confirmed" in note
     assert "Eurogamer" not in note and "Xbox Wire" not in note
 
 
@@ -1674,3 +1674,51 @@ def test_a_reworded_clause_finds_its_sentence_only_when_one_stands_clear():
     assert write_module._flagged_flags(["Sales rose.", said], [clause]) == [False, True]
     twin = "He said that roughly 60 percent of the series' players are now men."
     assert write_module._flagged_flags([said, twin], [clause]) == [False, False]
+
+
+# --- rejected drafts of 2026-12-27 and 2026-12-29 -----------------------------------------------------------
+
+
+def test_the_single_origin_note_never_credits_the_speaker_with_other_claims():
+    # Zelda movie, run 52045617693: told to write every claim as Miyamoto's statement, the writer credited him
+    # with the cast list, the trailer's length and the release date.
+    note = write_module.single_origin_note(single_origin_sheet())
+    assert "Write every claim" not in note
+    assert "Never credit Romain Toutain with any other claim" in note
+    assert "marked central" in note
+
+
+NVME_FLAGGED = (
+    "Microsoft says it plans to maintain compliance with the NVMe 2.0 spec, released in 2021.",
+    "Separate testing by StorageReview revealed large gains in random read performance, scaling as high as 64.89%.",
+)
+
+
+def test_a_speakers_own_plan_or_finding_keeps_the_attribution():
+    # Windows 11 NVMe, run 52450615724: both sound rewrites were refused, so the draft was rejected.
+    original = repair_article(*NVME_FLAGGED, OVERVIEW_SENTENCE)
+    repaired = repair_article(
+        "Microsoft intends to stay in line with NVMe 2.0, a specification published in 2021.",
+        "StorageReview ran its own tests and found sizeable random read improvements, peaking at 64.89%.",
+        OVERVIEW_SENTENCE,
+    )
+    assert write_module.validate_repair(original, repaired, list(NVME_FLAGGED)) == []
+
+
+@pytest.mark.parametrize("replacement", [
+    "Windows will stay in line with NVMe 2.0, a specification published in 2021.",
+    "Microsoft blocked the registry tweak that users found for the NVMe 2.0 driver in 2021.",
+])
+def test_a_rewrite_that_is_not_the_speakers_own_plan_or_finding_is_still_refused(replacement):
+    original = repair_article(NVME_FLAGGED[0], OVERVIEW_SENTENCE)
+    problems = write_module.validate_repair(
+        original, repair_article(replacement, OVERVIEW_SENTENCE), [NVME_FLAGGED[0]]
+    )
+    assert any("drops the attribution to microsoft" in problem for problem in problems), problems
+
+
+def test_the_editor_prompt_lists_copied_sentences_only_when_there_are_some():
+    plain = write_module.build_edit_prompt(EDIT_DRAFT, facts_sheet())
+    assert "Copied wording" not in plain and "{{copied_sentences}}" not in plain
+    told = write_module.build_edit_prompt(EDIT_DRAFT, facts_sheet(), copied=[EDIT_TAIL[1]])
+    assert "Copied wording" in told and f"   - {EDIT_TAIL[1]}" in told

@@ -226,10 +226,11 @@ def single_origin_note(facts: dict) -> str:
         return ""
     return (
         f"This story rests on one named source, {speaker}, and nothing independent confirms it. "
-        f"Write every claim as {speaker}'s statement, in the same sentence "
-        f"(\"{speaker} said ...\", \"according to {speaker}\"); never state a claim in the "
-        f"publication's own voice. Open by naming {speaker}. Do not name any outlet. "
-        "Do not call it confirmed."
+        f"Write the claim marked central, and every other claim whose origin is {speaker}, as "
+        f"{speaker}'s statement in the same sentence (\"{speaker} said ...\", \"according to "
+        f"{speaker}\"). Open by naming {speaker}. Never credit {speaker} with any other claim: "
+        "state it by its own kind and origin, directly when its origin is unstated. Do not name "
+        "any outlet. Do not call the story confirmed."
     )
 
 
@@ -689,6 +690,14 @@ _REPORTING_VERBS = (
     r"points\s+out|pointed\s+out|point\s+out"
 )
 _ATTRIBUTION_VERB_RE = re.compile(rf"\b({_NAME})\s+(?:{_REPORTING_VERBS})\b")
+#: A replacement also keeps its speaker as the subject of their own plan or finding: "Microsoft says it plans
+#: to ..." -> "Microsoft intends to ...", "testing by StorageReview revealed" -> "StorageReview ran its own tests
+#: and found ..." (both refused 2026-12-29). Read only on the replacement's side, so it demands nothing new of a repair.
+_OWN_ACT_RE = re.compile(
+    rf"\b({_NAME})\s+(?:(?:also|still)\s+)?(?:"
+    r"(?:intends|intend|plans|plan|aims|aim|expects|expect|hopes|hope)\b"
+    r"|(?:(?:ran|conducted|performed|did)\s+(?:[a-z]+\s+){1,4}and\s+)?(?:found|measured|recorded)\b)"
+)
 #: "<Source>, <role>, said": a short appositive between the name and the verb keeps the speaker
 #: ("Aleksander Grøndal, executive producer of Arc Raiders, said ..."; ARC Raiders, 2026-12-02).
 _ATTRIBUTION_APPOSITIVE_RE = re.compile(rf"\b({_NAME}),\s+[^,.;:!?]{{1,80}},\s+(?:{_REPORTING_VERBS})\b")
@@ -1067,6 +1076,11 @@ def _attributions(sentence: str) -> set[str]:
     return found
 
 
+def _own_acts(sentence: str) -> set[str]:
+    """Folded names a replacement keeps as the subject of their own plan or finding."""
+    return {_fold(match.group(1).strip(" \t.,:;")) for match in _OWN_ACT_RE.finditer(sentence)}
+
+
 def _same_speaker(first: str, second: str) -> bool:
     """True when two folded speaker names are the same, or one is the other's distinctive surname.
 
@@ -1176,7 +1190,7 @@ def _check_added_sentence(
             return
         removed, sources = pending_sources.pop(best)
         replaced.append(removed)
-        kept = _attributions(sentence)
+        kept = _attributions(sentence) | _own_acts(sentence)
         # Outlets are never named in the body (prompts/repair.md rule 3), so dropping one is what was asked.
         sources = sources - (own_outlets or set())
         if sources and not any(_same_speaker(source, name) for source in sources for name in kept):
@@ -1354,6 +1368,8 @@ DEFAULT_EDITOR_PROMPT_PATH = PROJECT_ROOT / "prompts" / "editor.md"
 
 #: An edit keeps at least this share of the draft's body words: it removes repetition, not content.
 EDIT_MIN_KEPT_SHARE = 0.7
+#: Where the editor prompt lists the draft's copied sentences (nothing when there are none).
+COPIED_TOKEN = "{{copied_sentences}}"
 #: An edit may grow the body by at most this share: it tightens, never pads.
 EDIT_MAX_GROWTH_SHARE = 0.05
 
@@ -1362,23 +1378,45 @@ _EDIT_QUOTE_RE = re.compile(r"[\"“]([^\"“”]{3,})[\"”]")
 _EDIT_WORD_RE = re.compile(r"[A-Za-z][\w'’&-]*")
 
 
+def _copied_note(copied: list[str] | None) -> str:
+    """The editor's extra task when the draft copies its sources, or "" when it does not."""
+    sentences = [_norm(sentence) for sentence in copied or [] if str(sentence).strip()]
+    if not sentences:
+        return ""
+    return (
+        "\n7. **Copied wording.** The sentences below repeat a source's wording, and the article is rejected "
+        "if they stay as they are. Rebuild each one with a new structure and your own words, so no run of "
+        "eight words survives. Keep its exact meaning: every figure, date, name, speaker and hedge stays, "
+        "nothing gets stronger or weaker, and a quotation inside it stays word for word.\n"
+        + "\n".join(f"   - {sentence}" for sentence in sentences)
+    )
+
+
 def build_edit_prompt(
     article: str,
     facts: Any,
     *,
+    copied: list[str] | None = None,
     template: str | None = None,
     template_path: str | Path = DEFAULT_EDITOR_PROMPT_PATH,
 ) -> str:
-    """The editor prompt: the draft and the numbered facts the writer used, never source prose."""
+    """The editor prompt: the draft and the numbered facts the writer used, never source prose.
+
+    ``copied`` lists the draft's own sentences that repeat source wording, for the editor to reword.
+    """
     _reject_source_prose(facts, "facts")
     if template is None:
         template = load_template(template_path)
-    for token in (ARTICLE_TOKEN, FACTS_SHEET_TOKEN):
+    for token in (ARTICLE_TOKEN, FACTS_SHEET_TOKEN, COPIED_TOKEN):
         if token not in template:
             raise ValueError(f"editor prompt template has no {token} placeholder: {template_path}")
     sheet = _numbered_facts(writer_view(facts))
     # Substitute the article last so its own text is never rescanned for tokens.
-    return template.replace(FACTS_SHEET_TOKEN, sheet).replace(ARTICLE_TOKEN, str(article or ""))
+    return (
+        template.replace(COPIED_TOKEN, _copied_note(copied))
+        .replace(FACTS_SHEET_TOKEN, sheet)
+        .replace(ARTICLE_TOKEN, str(article or ""))
+    )
 
 
 def edit(
@@ -1386,6 +1424,7 @@ def edit(
     facts: Any,
     *,
     run_state: RunState,
+    copied: list[str] | None = None,
     prompt: str | None = None,
     generate: Callable[..., Generation] = default_generate,
     prompt_path: str | Path = DEFAULT_EDITOR_PROMPT_PATH,
@@ -1393,7 +1432,7 @@ def edit(
 ) -> Generation:
     """Ask the writer role once to copy-edit ``article``; check the result with :func:`validate_edit`."""
     if prompt is None:
-        prompt = build_edit_prompt(article, facts, template_path=prompt_path)
+        prompt = build_edit_prompt(article, facts, copied=copied, template_path=prompt_path)
     return generate("writer", prompt, run_state=run_state, **kwargs)
 
 
