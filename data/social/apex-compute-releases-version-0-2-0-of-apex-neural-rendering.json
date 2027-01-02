@@ -1,0 +1,16 @@
+{
+  "slug": "apex-compute-releases-version-0-2-0-of-apex-neural-rendering",
+  "url": "https://gamersxpress.com/news/apex-compute-releases-version-0-2-0-of-apex-neural-rendering/",
+  "x_post": "A DLSS substitute now works on AMD, Intel and Apple Silicon chips. Apex Neural Rendering 0.2.0 adds Super Resolution and Ray Reconstruction.",
+  "x_reply": "Release timeline, supported GPUs and the performance claims:\nhttps://gamersxpress.com/news/apex-compute-releases-version-0-2-0-of-apex-neural-rendering/",
+  "reddit_title": "Apex Compute releases version 0.2.0 of Apex Neural Rendering",
+  "reddit_body": "- Apex Compute has released version 0.2.0 of Apex Neural Rendering (ANR), adding Super Resolution and Ray Reconstruction to the Frame Generation technology ANR already offered.\n- ANR serves as a substitute for Nvidia DLSS and works on Nvidia, AMD and Intel graphics processors as well as Apple Silicon chips, while Nvidia officially limits DLSS to its own RTX cards.\n- Apex Compute says its upscaler is up to 30% faster than DLSS Super Resolution, a figure timed only on the AI pass on an RTX 5090 at 4K, and these performance figures have yet to be independently verified.\n\nFull story: https://gamersxpress.com/news/apex-compute-releases-version-0-2-0-of-apex-neural-rendering/",
+  "reddit_bullets": [
+    "Apex Compute has released version 0.2.0 of Apex Neural Rendering (ANR), adding Super Resolution and Ray Reconstruction to the Frame Generation technology ANR already offered.",
+    "ANR serves as a substitute for Nvidia DLSS and works on Nvidia, AMD and Intel graphics processors as well as Apple Silicon chips, while Nvidia officially limits DLSS to its own RTX cards.",
+    "Apex Compute says its upscaler is up to 30% faster than DLSS Super Resolution, a figure timed only on the AI pass on an RTX 5090 at 4K, and these performance figures have yet to be independently verified."
+  ],
+  "model": "claude-haiku-5-5",
+  "family": "anthropic",
+  "made_at": "2027-01-02T21:08:00+00:00"
+}
